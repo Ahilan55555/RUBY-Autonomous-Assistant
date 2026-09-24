@@ -21,6 +21,7 @@ from modules.voice.tts import (
     speak
 )
 
+from core.bootstrap import initialize_runtime
 
 class AgentController:
     
@@ -40,7 +41,7 @@ class AgentController:
 
         command
     ):
-        
+        initialize_runtime()
         chat_starters = [
 
             "hello",

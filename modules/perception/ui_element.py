@@ -4,21 +4,18 @@ def create_ui_element(
     role,
     bounds,
     states=None,
-    node=None
+    node=None,
+    application=None,
+    document=None
 ):
 
     return {
-
         "source": source,
-
         "name": name,
-
         "role": role,
-
         "bounds": bounds,
-
         "states": states,
-
-        "node": node
-
+        "node": node,
+        "application": application,
+        "document": document
     }

@@ -17,6 +17,10 @@ from core.handlers import (
     handle_reminder
 )
 
+from core.conversation_manager import (
+    ConversationManager
+)
+
 from modules.automation.apps import (
     open_firefox,
     open_sublime
@@ -72,6 +76,8 @@ import time
 import threading
 
 chat_agent = ChatAgent()
+
+conversation_manager = ConversationManager()
 
 
 COMMAND_WORDS = [
@@ -139,13 +145,89 @@ async def handle_command(command):
 
     try:
 
+        follow_up_answer = ""
+
         command = command.strip()
 
         if not command:
             return
 
-        save_command(command)
+        # --------------------------------
+        # CONVERSATION CONTINUATION
+        # --------------------------------
 
+        if conversation_manager.has_pending():
+
+            resolution = (
+                conversation_manager
+                .resolve(command)
+            )
+            print(
+                "[DEBUG Resolution]",
+                resolution
+            )
+
+            if resolution is None:
+                return
+
+            if resolution["type"] == "cancel":
+
+                print(
+                    "\nAssistant:\n"
+                )
+
+                print(
+                    "Okay, cancelled."
+                )
+
+                return
+
+            if resolution["type"] == "invalid_answer":
+
+                print(
+                    "\nAssistant:\n"
+                )
+
+                print(
+                    resolution["question"]
+                )
+
+                return
+
+            if resolution["type"] == "continue":
+
+                command = resolution["command"]
+
+                print(
+                    "[Conversation] "
+                    "Continuing previous task:"
+                )
+
+                print(
+                    command
+                )
+
+            elif resolution["type"] == "answer":
+
+                command = (
+                    resolution["command"]
+                )
+
+                follow_up_answer = (
+                    resolution["answer"]
+                )
+
+                print(
+                    "[Conversation] "
+                    "Continuing previous task "
+                    "with answer:"
+                )
+
+                print(
+                    follow_up_answer
+                )
+
+        save_command(command)
         store_experience(command)
 
         command_lower = command.lower()
@@ -270,9 +352,97 @@ async def handle_command(command):
 
         planner = AdaptivePlanner()
 
-        plan = planner.recover(
+        planner_context = {}
+
+        if follow_up_answer:
+
+            planner_context["follow_up_answer"] = (
+                follow_up_answer
+            )
+
+        print(
+            "[DEBUG Router Context]",
+            planner_context
+        )
+        print(
+            "[DEBUG Router Command]",
             command
         )
+
+        plan = planner.recover(
+            command,
+            context=planner_context
+        )
+                # --------------------------------
+        # PLANNER CLARIFICATION
+        # --------------------------------
+                # ---------------------------------
+        # Conversation Response
+        # ---------------------------------
+
+        if (
+            isinstance(plan, dict)
+            and plan.get("status") == "conversation"
+        ):
+
+            response = plan.get(
+                "response",
+                ""
+            )
+
+            print("\nAssistant:\n")
+            print(response)
+
+            threading.Thread(
+                target=speak,
+                args=(response,),
+                daemon=True
+            ).start()
+
+            return
+        if (
+            isinstance(plan, dict)
+            and plan.get("status") == "clarification"
+        ):
+
+            question = (
+                plan.get("question")
+                or plan.get("message")
+                or plan.get("clarification")
+            )
+
+            if not question:
+
+                question = (
+                    "I need more information "
+                    "to continue."
+                )
+
+            conversation_manager.set_clarification(
+                original_command=command,
+                question=question,
+                resolution=plan.get(
+                    "resolution",
+                    ""
+                ),
+                context=plan
+            )
+
+            print(
+                "\nAssistant:\n"
+            )
+
+            print(
+                question
+            )
+
+            threading.Thread(
+                target=speak,
+                args=(question,),
+                daemon=True
+            ).start()
+
+            return
 
         if not plan:
 

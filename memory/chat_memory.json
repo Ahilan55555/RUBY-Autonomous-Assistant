@@ -1,22 +1,14 @@
 {
     "messages": [
-        "Assistant: I'm doing well, thanks! How about you?",
-        "User: not well",
-        "Assistant: I'm sorry to hear that. Is there anything specific you'd like to talk about or any help you need?",
-        "User: how r u",
-        "Assistant: I'm doing well, thanks! How are you feeling now?",
-        "Assistant: Hello! How can I assist you today?",
-        "Assistant: Hello! How can I assist you today?",
-        "User: how r u",
-        "Assistant: I'm doing well, thanks! How are you feeling now?",
-        "Assistant: Hi there! How can I help you today?",
-        "User: how r u",
-        "Assistant: I'm doing well, thanks! How about you?",
-        "User: open youtube",
-        "Assistant: Sure, I can guide you on how to open YouTube. On most devices, you can search for 'YouTube' in your app store or find it on your home screen if it's installed. Would you like some more specific steps for your device?",
-        "User: click New chat",
-        "Assistant: Sure, let's start a new conversation! What would you like to talk about?",
-        "User: click New chat",
-        "Assistant: Sure, let's start a new conversation! What would you like to discuss today?"
+        "Assistant: Opening GPT now. What specifically are you trying to do or find?",
+        "User: open youtubbe",
+        "Assistant: Opening YouTube now. What video with 8 letters in the title would you like to search for?",
+        "User: open youtubbe",
+        "Assistant: Opening YouTube now. What specific video with 8 letters in the title are you looking for?",
+        "User: open youtubbe",
+        "User: open youtubbe",
+        "Assistant: Opening YouTube now. What specific video with 8 letters in the title are you looking for?",
+        "User: open youtubbe",
+        "Assistant: Opening YouTube now. What specific video with 8 letters in the title are you looking for?"
     ]
 }

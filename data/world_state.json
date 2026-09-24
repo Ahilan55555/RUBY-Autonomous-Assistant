@@ -1,26 +1,22 @@
 {
     "active_app": "firefox",
     "active_window": null,
-    "current_website": "youtube",
+    "current_website": "google",
     "current_url": null,
     "current_page": null,
     "working_directory": null,
     "last_goal": null,
     "last_task": {
         "intent": "browser",
-        "target": "search_youtube",
-        "query": "hello"
+        "target": "open_url",
+        "query": "https://www.youtube.com"
     },
     "last_action": null,
     "last_result": {
         "success": true,
-        "decision": {
-            "action": "continue",
-            "reason": "Unknown browser state."
-        },
         "result": {
-            "action": "continue",
-            "reason": "Unknown browser state."
+            "action": "completed",
+            "reason": "Capability executed successfully."
         }
     },
     "last_search": null,

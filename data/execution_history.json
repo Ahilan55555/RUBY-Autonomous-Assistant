@@ -5730,5 +5730,1189 @@
                 "reason": "Unknown browser state."
             }
         }
+    },
+    {
+        "timestamp": "2026-08-20 15:23:26.468042",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Search '"
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:23:57.126182",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "ChatGPT | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:24:21.596182",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Search '"
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:24:41.868199",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search |"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Search '"
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:25:00.145793",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "send"
+        },
+        "result": {
+            "success": true,
+            "method": "accessibility",
+            "text": "send",
+            "x": 1858,
+            "y": 1005
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:25:40.926087",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:26:27.005925",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:26:58.352159",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:27:18.328183",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Send"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Send'"
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:27:43.044405",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "send"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'send'"
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:28:04.975252",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": true,
+            "method": "accessibility",
+            "text": "Search",
+            "x": 1510,
+            "y": 182
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:37:02.609012",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | math"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:37:35.857916",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | math"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:38:12.596387",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "math"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:39:22.619672",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:40:33.902029",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "3blue1brown"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:40:38.704296",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "3blue1brown"
+        },
+        "result": {
+            "success": true,
+            "method": "accessibility",
+            "text": "3blue1brown",
+            "x": 1585,
+            "y": 711
+        }
+    },
+    {
+        "timestamp": "2026-08-20 15:40:43.572023",
+        "task": {
+            "intent": "screen",
+            "target": "double_click_text",
+            "query": "play"
+        },
+        "result": {
+            "success": false,
+            "error": "OpenCV(4.13.0) :-1: error: (-5:Bad argument) in function 'imread'\n> Overload resolution failed:\n>  - Expected 'filename' to be a str or path-like object\n>  - Expected 'filename' to be a str or path-like object\n>  - Expected 'filename' to be a str or path-like object\n"
+        }
+    },
+    {
+        "timestamp": "2026-08-20 16:39:33.898654",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 16:39:53.899141",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 16:40:42.996188",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "text box | hello"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'text box '"
+        }
+    },
+    {
+        "timestamp": "2026-08-20 16:41:42.071399",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Ask | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-20 16:42:12.004422",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "send"
+        },
+        "result": {
+            "success": true,
+            "method": "accessibility",
+            "text": "send",
+            "x": 1858,
+            "y": 1005
+        }
+    },
+    {
+        "timestamp": "2026-08-21 15:25:00.724248",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-21 15:25:38.435772",
+        "task": {
+            "intent": "browser",
+            "target": "ask_chatgpt",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-21 15:38:57.479699",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Search'"
+        }
+    },
+    {
+        "timestamp": "2026-08-21 15:42:51.828219",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Search'"
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:39:16.218568",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "leetcode.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:40:13.434932",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "leetcode.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:41:11.566419",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "past tasks and conversations"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'past tasks and conversations'"
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:41:48.089387",
+        "task": {
+            "intent": "browser",
+            "target": "ask_chatgpt",
+            "query": "what are we speaking"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:43:39.455580",
+        "task": {
+            "intent": "browser",
+            "target": "ask_chatgpt",
+            "query": "who am i"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:44:44.167712",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:45:10.026267",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:45:52.510318",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:46:25.243745",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:47:00.440633",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "video"
+        },
+        "result": {
+            "success": true,
+            "method": "accessibility",
+            "text": "video",
+            "x": 1176,
+            "y": 1014
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:47:31.472394",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "volume button"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'volume button'"
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:47:49.607384",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Pause"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Pause'"
+        }
+    },
+    {
+        "timestamp": "2026-08-21 18:48:28.160361",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "exit"
+        },
+        "result": {
+            "success": false,
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-08-21 22:01:14.090297",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: search"
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:10:49.937328",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: search"
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:11:16.859150",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: search"
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:16:58.994827",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: search"
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:17:28.542037",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:24:36.955845",
+        "task": {
+            "intent": "screen",
+            "target": "scroll",
+            "query": "down"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:25:23.827924",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "takeaway video"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:26:12.237557",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "takeaway song"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:26:13.961404",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Takeaway Song - Official Music Video"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: takeaway song - official music video"
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:26:41.538483",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "om="
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: om="
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:26:43.284922",
+        "task": {
+            "intent": "screen",
+            "target": "scroll",
+            "query": "down"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:26:45.201369",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "third video"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: third video"
+        }
+    },
+    {
+        "timestamp": "2026-08-23 12:27:36.265901",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "video"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: video"
+        }
+    },
+    {
+        "timestamp": "2026-08-24 19:14:12.688055",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-24 19:15:00.511032",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-24 19:16:04.148345",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-08-24 19:17:02.447505",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Halo"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: halo"
+        }
+    },
+    {
+        "timestamp": "2026-08-24 19:17:30.037753",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Video"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: video"
+        }
+    },
+    {
+        "timestamp": "2026-09-15 18:52:36.802991",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-15 19:33:17.789129",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-17 22:09:04.940903",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search | hello"
+        },
+        "result": {
+            "success": false,
+            "error": "No usable visible firefox window found"
+        }
+    },
+    {
+        "timestamp": "2026-09-17 22:10:10.160936",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-19 20:52:38.904680",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-19 20:53:04.430290",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-19 21:07:32.164638",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-19 21:07:41.508170",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtubbe"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-22 21:53:09.438902",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtubbe"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-22 21:59:34.690993",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtubbe"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:25:33.834796",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:25:57.376474",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:26:31.129457",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "hi"
+        },
+        "result": {
+            "success": false,
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:26:54.669934",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "search|hi"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:27:20.083390",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search|hi"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:28:08.194966",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:28:50.280079",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:29:18.341480",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:29:43.229569",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:30:06.692159",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:31:20.503492",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtube"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:32:11.833720",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "youtubee"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-09-23 18:32:23.074175",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "https://www.youtube.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "action": "completed",
+                "reason": "Capability executed successfully."
+            }
+        }
     }
 ]

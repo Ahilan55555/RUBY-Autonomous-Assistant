@@ -18,7 +18,7 @@ async def assistant_loop():
 
     while True:
 
-        command = await asyncio.to_thread(input, ">>> ")
+        command = await asyncio.to_thread(input, ">>>")
 
         if command == "exit":
 

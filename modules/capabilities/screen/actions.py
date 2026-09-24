@@ -6,6 +6,8 @@ from core.world_state import get_state
 from modules.capabilities.base import Capability
 from modules.automation.mouse_controller import scroll
 from modules.perception.manager import PerceptionManager
+from modules.agents.reasoning_agent import ReasoningAgent
+from modules.agents.ui_agent import UIAgent
 from modules.automation.screen_actions import (
     click_text,
     double_click_text,
@@ -17,9 +19,15 @@ from modules.automation.screen_actions import (
 class ScreenCapability(Capability):
 
     def __init__(self):
-        self.perception = PerceptionManager()
-        self.last_execution = None
 
+        self.perception = PerceptionManager()
+
+        self.reasoner = ReasoningAgent()
+
+        self.ui_agent = UIAgent()
+
+        self.last_execution = None
+        
     def prepare(
         self,
         step,
@@ -274,11 +282,62 @@ class ScreenCapability(Capability):
 
         if capability == "screen.click_text":
 
-            return click_text(
-                parameters.get(
-                    "text"
+            target = parameters.get(
+                "text"
+            )
+
+            state = get_state()
+
+            app_name = state.get(
+                "active_app"
+            )
+
+            if not app_name:
+
+                return {
+                    "success": False,
+                    "error": "No active application."
+                }
+
+            elements = self.perception.observe(
+                app_name
+            )
+
+            semantic_result = (
+                self.reasoner.find_semantic_target(
+                    elements,
+                    target,
+                    action="click"
                 )
             )
+
+            if not semantic_result.get(
+                "success",
+                False
+            ):
+
+                return semantic_result
+
+            element = semantic_result[
+                "element"
+            ]
+
+            result = self.ui_agent.click(
+                element
+            )
+
+            if result.get("success"):
+
+                result["method"] = "semantic_ui"
+                result["target"] = target
+                result["semantic"] = semantic_result.get(
+                    "semantic"
+                )
+                result["score"] = semantic_result.get(
+                    "score"
+                )
+
+            return result
 
 
         # ---------------------------------

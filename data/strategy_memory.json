@@ -48,8 +48,8 @@
         "failure": 9
     },
     "screen": {
-        "success": 55,
-        "failure": 18
+        "success": 78,
+        "failure": 42
     },
     "keyboard": {
         "success": 26,
@@ -72,7 +72,7 @@
         "failure": 1
     },
     "browser": {
-        "success": 60,
-        "failure": 51
+        "success": 93,
+        "failure": 52
     }
 }

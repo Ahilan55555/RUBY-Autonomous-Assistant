@@ -3,6 +3,7 @@ import asyncio
 
 event_queue = asyncio.PriorityQueue()
 
+
 async def event_worker():
 
     try:
@@ -10,7 +11,10 @@ async def event_worker():
         while True:
 
             priority, event = await event_queue.get()
-            print(f"Processing priority {priority}")
+
+            print(
+                f"Processing priority {priority}"
+            )
 
             event_type = event["type"]
 
@@ -24,7 +28,17 @@ async def event_worker():
 
                     args = event["args"]
 
-                    handler(command, args)
+                    if args:
+                        result = handler(
+                            command,
+                            args
+                        )
+                    else:
+                        result = handler()
+
+                    print(
+                        f"[HANDLER RESULT] {result}"
+                    )
 
                 elif event_type == "fixed_command":
 
@@ -32,15 +46,24 @@ async def event_worker():
 
                     handler = event["handler"]
 
-                    handler()
+                    result = handler()
+
+                    print(
+                        f"[FIXED HANDLER RESULT] {result}"
+                    )
 
                 else:
 
-                    print(f"Unknown event type: {event_type}")
+                    print(
+                        f"Unknown event type: "
+                        f"{event_type}"
+                    )
 
             except Exception as e:
 
-                print(f"Worker Error: {e}")
+                print(
+                    f"Worker Error: {e}"
+                )
 
             finally:
 
@@ -48,4 +71,6 @@ async def event_worker():
 
     except asyncio.CancelledError:
 
-        print("\nEvent worker stopped.\n")
+        print(
+            "\nEvent worker stopped.\n"
+        )

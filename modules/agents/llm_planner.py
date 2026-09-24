@@ -13,8 +13,6 @@ from core.schemas.plan_schema import (
     Plan
 )
 
-
-
 from core.capability_registry_v2 import (
     planner_capabilities,
     has_capability
@@ -26,6 +24,70 @@ from modules.agents.context_agent import (
 
 
 class LLMPlanner:
+    # ============================================================
+    # TARGET CLARIFICATION
+    # ============================================================
+
+    def _check_target_clarification(
+        self,
+        goal
+    ):
+
+        text = goal.strip().lower()
+
+        known_targets = {
+            "youtube": "YouTube",
+            "google": "Google",
+            "github": "GitHub",
+            "chatgpt": "ChatGPT"
+        }
+
+        words = text.split()
+
+        for word in words:
+
+            for known_target, display_name in known_targets.items():
+
+                if (
+                    word != known_target
+                    and len(word) >= 5
+                    and abs(len(word) - len(known_target)) <= 2
+                ):
+
+                    differences = sum(
+                        a != b
+                        for a, b in zip(
+                            word,
+                            known_target
+                        )
+                    )
+
+                    differences += abs(
+                        len(word) - len(known_target)
+                    )
+
+                    if differences <= 2:
+
+                        corrected_goal = text.replace(
+                            word,
+                            known_target,
+                            1
+                        )
+
+                        return {
+                            "status": "clarification",
+                            "question": (
+                                f"Do you mean {display_name}?"
+                            ),
+                            "resolution": corrected_goal
+                        }
+
+        return None
+
+    # ============================================================
+    # JSON PARSING
+    # ============================================================
+
     def _parse_json(
         self,
         response
@@ -33,16 +95,18 @@ class LLMPlanner:
 
         response = response.strip()
 
+        # Remove markdown code fences if the model adds them.
         if response.startswith("```"):
 
             lines = response.splitlines()
 
             if lines:
-
                 lines = lines[1:]
 
-            if lines and lines[-1].strip() == "```":
-
+            if (
+                lines
+                and lines[-1].strip() == "```"
+            ):
                 lines = lines[:-1]
 
             response = "\n".join(
@@ -53,38 +117,210 @@ class LLMPlanner:
             response
         )
 
-    def plan(
+    # ============================================================
+    # NORMALIZE STATUS
+    # ============================================================
+
+    def _handle_special_status(
         self,
-        goal,
-        context=None
+        data
     ):
 
-        llm_start = time.time()
+        if not isinstance(data, dict):
+            return None
 
-        # ---------------------------------
-        # Build Planning Context
-        # ---------------------------------
+        status = data.get(
+            "status"
+        )
 
-        if context is None:
+        if status in {
+            "conversation",
+            "clarification",
+            "unsupported"
+        }:
+            return data
 
-            context = (
-                ContextAgent()
-                .planner_context()
+        return None
+
+    # ============================================================
+    # VALIDATE TASK
+    # ============================================================
+
+    def _validate_task(
+        self,
+        item
+    ):
+
+        if not isinstance(
+            item,
+            dict
+        ):
+            print(
+                "[Planner] Invalid task object:",
+                item
             )
 
-        runtime_capabilities = planner_capabilities()
+            return None
 
-        # ---------------------------------
-        # Planner Prompt
-        # ---------------------------------
+        intent = item.get(
+            "intent",
+            ""
+        )
 
-        prompt = f"""
-You are Ruby's planning engine.
+        target = item.get(
+            "target",
+            ""
+        )
 
-Your only responsibility is to convert a user's goal into a valid executable plan.
+        query = item.get(
+            "query",
+            ""
+        )
+
+        if not isinstance(
+            intent,
+            str
+        ):
+            return None
+
+        if not isinstance(
+            target,
+            str
+        ):
+            return None
+
+        if not isinstance(
+            query,
+            str
+        ):
+            query = str(
+                query
+            )
+
+        intent = intent.strip()
+        target = target.strip()
+        query = query.strip()
+
+        if not intent or not target:
+
+            print(
+                "[Planner] Invalid task:",
+                item
+            )
+
+            return None
+
+        # --------------------------------------------------------
+        # Capabilities whose execution requires a query.
+        # --------------------------------------------------------
+
+        query_required = {
+
+            "screen": {
+                "scroll",
+                "click_text",
+                "double_click_text",
+                "right_click_text",
+                "type_at_text"
+            },
+
+            "browser": {
+                "open_url",
+                "search_google",
+                "search_youtube",
+                "ask_chatgpt"
+            }
+        }
+
+        if (
+            intent in query_required
+            and target in query_required[intent]
+            and not query
+        ):
+
+            print(
+                "[Planner] Missing query:",
+                item
+            )
+
+            return None
+
+        # --------------------------------------------------------
+        # Capability validation.
+        # --------------------------------------------------------
+
+        if not has_capability(
+            intent,
+            target
+        ):
+
+            print(
+                "[Planner] Unknown capability:",
+                intent,
+                target
+            )
+
+            return None
+
+        return Task(
+            intent=intent,
+            target=target,
+            query=query
+        )
+    def _format_capability_contract(
+        self
+    ):
+
+        capabilities = planner_capabilities()
+
+        lines = []
+
+        for capability in capabilities:
+
+            intent = capability["intent"]
+            target = capability["target"]
+            purpose = capability["purpose"]
+            limitations = capability["limitations"]
+
+            lines.append(
+                f"- intent={intent} | "
+                f"target={target} | "
+                f"purpose={purpose} | "
+                f"limitations={limitations}"
+            )
+
+        return "\n".join(lines)
+    # ============================================================
+    # BUILD PROMPT
+    # ============================================================
+
+    def _build_prompt(
+        self,
+        goal,
+        context,
+        runtime_capabilities
+    ):
+
+        capability_contract = (
+            self._format_capability_contract()
+        )
+
+        return f"""
+You are Ruby's goal interpretation and planning engine.
+
+Your job is to understand the user's actual request and convert
+it into either:
+
+1. ordinary conversation,
+2. an executable plan,
+3. a clarification request, or
+4. an unsupported response.
+
+You are NOT a general chat model in this stage.
+You are NOT allowed to invent actions that Ruby cannot execute.
 
 ========================================
-CURRENT GOAL
+USER GOAL
 ========================================
 
 {goal}
@@ -95,280 +331,574 @@ CURRENT CONTEXT
 
 {context}
 
+FOLLOW-UP ANSWER HANDLING
+
+If CURRENT CONTEXT contains "follow_up_answer", it is the user's
+answer to a question Ruby asked during the previous task.
+
+Use that answer together with USER GOAL to continue the previous task.
+
+Do NOT treat the follow-up answer as a new independent goal.
+
+Do NOT repeat the clarification if the answer provides enough
+information to continue.
+
+If the answer is still insufficient, return a clarification request.
+
 ========================================
-RUNTIME V2 CAPABILITIES
+AVAILABLE RUNTIME CAPABILITIES
 ========================================
 
 {runtime_capabilities}
 
 ========================================
-PLANNING RULES
+AVAILABLE ACTION CONTRACT
 ========================================
 
-1. You are selecting from Ruby's available runtime capabilities.
+The following intent/target pairs are the ONLY executable actions.
 
-2. ONLY use an exact intent and target combination present
-   in RUNTIME CAPABILITIES.
+You are choosing from an existing API.
 
-3. NEVER invent an intent.
+You MUST copy the intent and target values EXACTLY.
 
-4. NEVER invent a target.
+AVAILABLE ACTIONS:
 
-5. NEVER invent a capability.
+{capability_contract}
 
-6. Choose the capability whose purpose and examples best
-   match the user's request.
+IMPORTANT:
 
-7. Prefer an existing capability over manually constructing
-   low-level actions.
+- "intent" MUST be copied exactly from an available action.
+- "target" MUST be copied exactly from an available action.
+- NEVER create a new intent.
+- NEVER create a new target.
+- NEVER rename an intent.
+- NEVER rename a target.
+- NEVER use a capability/class name as an intent.
+- NEVER convert a natural-language action into your own action name.
 
-8. Prefer the smallest plan that completely satisfies the goal.
-
-9. A task may use multiple capabilities when the user's goal
-   genuinely requires multiple steps.
-
-10. Do not add unnecessary steps.
-
-11. Do not assume an application unless the user's request
-    or current context establishes it.
-
-12. Do not assume a website unless the user specifies it
-    or the capability itself requires one.
-
-13. Preserve explicit user constraints.
-
-14. If the user explicitly names a destination, application,
-    website, or tool, respect that choice.
-
-15. If the request is ambiguous and different capabilities
-    would produce meaningfully different results, ask for
-    clarification.
-
-16. If no available capability can perform the request,
-    return a clarification explaining that the capability
-    is unavailable.
-
-17. Every generated task MUST correspond to an available
-    runtime capability.
-
-18. Do not create placeholder tasks.
-
-19. Do not generate capabilities that are not listed.
-
-20. Return ONLY valid JSON.
+If no available action matches the user's goal,
+return "unsupported".
 
 ========================================
-CAPABILITY SELECTION GUIDANCE
+ACTION INTERPRETATION
 ========================================
 
-Use the capability purpose and examples as the primary
-source for deciding which capability to select.
+The user's wording and the runtime action names are different things.
+
+First determine WHAT the user wants to do.
+
+Then select the existing intent/target pair that performs that goal.
 
 Examples:
 
+If the user says:
+"open some website"
+
+and the runtime provides:
+
+intent=browser
+target=open_url
+
+then use:
+
+intent=browser
+target=open_url
+
+The website itself is variable user data and belongs in "query".
+
+---
+
+If the user says:
+
+"click Search"
+
+this means:
+
+action = click
+target text = Search
+
+If the runtime provides:
+
+intent=screen
+target=click_text
+
+then use:
+
+intent=screen
+target=click_text
+query=Search
+
+Do NOT interpret "Search" as a search-engine request.
+
+The user's requested ACTION has priority over words contained
+inside the object or target.
+
+---
+
+If the user says:
+
 "scroll down"
-→ screen / scroll
 
-"scroll up the page"
-→ screen / scroll
+and the runtime provides:
 
-"click the text box"
-→ screen / click_text
+intent=screen
+target=scroll
 
-"double click the file"
-→ screen / double_click_text
+then the direction belongs in query:
 
-"right click the folder"
-→ screen / right_click_text
+intent=screen
+target=scroll
+query=down
 
-"open wikipedia.org"
-→ browser / open_url
+Do not leave query empty when the capability requires it.
 
-"search python on google"
-→ browser / search_google
+---
+
+If a capability already performs a complete operation internally,
+do not decompose it into lower-level actions.
+
+For example, if:
+
+intent=browser
+target=search_youtube
+
+means "Search YouTube",
+
+then:
 
 "search robotics on youtube"
-→ browser / search_youtube
 
-"ask ChatGPT what is PID"
-→ browser / ask_chatgpt
+should use:
 
-"run pwd in the terminal"
-→ terminal / [available target]
+intent=browser
+target=search_youtube
+query=robotics
 
-"close Firefox"
-→ window / close
+Do not create separate actions such as:
 
-"maximize Firefox"
-→ window / maximize
+open youtube
+google search robotics
+type robotics
+press enter
+========================================
+CORE RULES
+========================================
 
-The examples above illustrate capability selection.
-They do NOT authorize capabilities that are absent
-from RUNTIME CAPABILITIES.
+1. Understand the user's actual goal before selecting actions.
+
+2. The runtime capabilities listed above are the complete set of
+   executable capabilities currently available to Ruby.
+
+3. ONLY select capabilities that exist in the supplied runtime
+   capability list.
+
+4. NEVER invent an intent.
+
+5. NEVER invent a target.
+
+6. NEVER invent a capability.
+
+7. NEVER invent parameters or information that the user did not
+   provide unless that information is directly required and
+   unambiguous from the selected capability.
+
+8. Capability descriptions define what a capability does.
+
+9. Capability examples are illustrative only.
+   They are NOT fixed command patterns.
+
+10. Generalize from capability purpose, target, limitations,
+    and required parameters.
+
+11. Extract variable information from the user's request.
+
+12. Different users may express the same goal using completely
+    different wording.
+
+13. Do not require the user to use Ruby's example wording.
+
+14. Do not match commands only by memorized phrases.
+
+15. Preserve the user's explicit destination, application,
+    website, object, query, constraints, and requested action.
+
+16. Do not silently replace one destination, application,
+    website, object, or action with another.
+
+17. Use current context only when it is genuinely relevant.
+
+18. Do not assume an application, website, destination, or tool
+    merely because it happens to appear in current context.
+
+19. Prefer the smallest executable plan that completely satisfies
+    the user's goal.
+
+20. A goal may require multiple tasks when multiple actions are
+    genuinely necessary.
+
+21. Do not create unnecessary tasks.
+
+22. If one available capability already performs a complete
+    operation, do not add redundant lower-level tasks.
+
+23. If the user's meaning is clear despite informal wording,
+    interpret the meaning instead of unnecessarily asking for
+    clarification.
+
+24. Minor spelling, spacing, capitalization, or formatting
+    variations may be interpreted normally when they do not
+    change the intended target.
+
+25. NEVER silently correct, autocorrect, guess, or normalize
+    a misspelled website, application, destination, or tool name
+    when the correction changes the explicit target provided
+    by the user.
+
+26. If a website, application, destination, or tool name appears
+    misspelled but closely resembles a known name, return a
+    clarification request UNLESS CURRENT CONTEXT contains a
+    follow_up_answer from the user that provides additional
+    information for continuing the previous task.
+27. For example, if the user says:
+    "open youtubbe"
+
+    and YouTube is the apparent intended destination, return:
+
+    {{
+        "status": "clarification",
+        "question": "Do you mean YouTube?",
+        "resolution": "open youtube"
+    }}
+
+    Do NOT return an executable plan directly.
+
+28. Never silently guess between materially different targets.
+
+29. If no available capability can perform the requested action,
+    return an unsupported response.
+
+30. Ordinary conversation must NOT be converted into an action.
+
+31. Return ONLY valid JSON.
+
+========================================
+GENERALIZATION
+========================================
+
+Treat user requests as natural language goals.
+
+Do NOT memorize specific examples.
+
+For example, a request may contain:
+
+- a destination,
+- an action,
+- an object,
+- a query,
+- constraints,
+- or several sequential actions.
+
+These values can vary freely.
+
+The planner must extract the values from the actual user request
+and place them into the parameters required by the selected
+capability.
+
+Do not assume that a capability can perform something merely
+because an example sounds similar.
+
+The capability's declared purpose and limitations are authoritative.
+
+========================================
+CONVERSATION
+========================================
+
+If the user is simply talking to Ruby and is not requesting an
+executable action, return:
+
+{{
+    "status": "conversation",
+    "response": "..."
+}}
+
+Do NOT invent an executable task.
+
+========================================
+CLARIFICATION
+========================================
+
+If the user's request cannot be safely interpreted without
+additional information, return:
+
+{{
+    "status": "clarification",
+    "question": "...",
+    "resolution": "..."
+}}
+
+The question must be concise.
+
+Use an empty string for "resolution" when the user's answer is
+required before the action can be determined.
+
+Only ask for clarification when the ambiguity materially affects
+the action.
+
+Do not ask clarification merely because the user uses informal
+language.
+
+Do not silently change an explicit target when doing so could
+change the requested action.
+
+========================================
+UNSUPPORTED
+========================================
+
+If Ruby does not currently have a capability capable of performing
+the requested action, return:
+
+{{
+    "status": "unsupported",
+    "message": "..."
+}}
+
+Do not replace an unsupported action with an unrelated capability.
+
+========================================
+EXECUTABLE PLAN
+========================================
+
+For an executable request, return:
+
+{{
+    "status": "plan",
+    "goal": "...",
+    "tasks": [
+        {{
+            "intent": "...",
+            "target": "...",
+            "query": "..."
+        }}
+    ]
+}}
+
+Every task MUST correspond to an available runtime capability.
 
 ========================================
 TASK PARAMETERS
 ========================================
 
-The "query" field contains the user-provided information
-required by the selected capability.
+The "query" field contains the user-provided information required
+by the selected capability.
 
-Do not unnecessarily modify the user's query.
+Preserve the user's information.
+
+Do not unnecessarily rewrite or summarize the query.
+
+If a capability requires a query, do not leave it empty.
 
 ========================================
-SCREEN CAPABILITY PARAMETERS
+SCREEN CAPABILITIES
 ========================================
 
-For screen/click_text:
+For:
 
-The query MUST contain the exact visible text
-that Ruby should locate using OCR.
+screen / click_text
 
-If the user explicitly names visible text,
-extract that text into query.
+"query" must contain the visible text Ruby should locate using
+OCR.
 
-Example:
+For:
 
-User:
-click Search
+screen / double_click_text
 
-Correct:
+"query" must contain the visible text Ruby should locate.
 
-{{
-    "intent": "screen",
-    "target": "click_text",
-    "query": "Search"
-}}
+For:
 
-User:
-click the "Submit" button
+screen / right_click_text
 
-Correct:
+"query" must contain the visible text Ruby should locate.
 
-{{
-    "intent": "screen",
-    "target": "click_text",
-    "query": "Submit"
-}}
+For:
 
-Do NOT leave query empty.
+screen / type_at_text
 
-If the user describes a UI element semantically
-rather than naming visible text, such as:
+"query" must contain:
 
-"click the text box"
-"click the search field"
-"click the login button"
+visible target | text to type
 
-do NOT invent the text displayed by that element.
+Do not invent visible UI text that the user did not provide.
 
-Return a clarification instead if no exact visible
-text is provided.
+If the target cannot be determined safely, ask for clarification.
 
-For screen/double_click_text:
+========================================
+FINAL REQUIREMENT
+========================================
 
-query MUST contain the visible text to locate.
+Return ONLY one valid JSON object.
 
-For screen/right_click_text:
+Do not include:
 
-query MUST contain the visible text to locate.
-
-For screen/type_at_text:
-
-query MUST contain both:
-1. the visible text identifying the target
-2. the text to type
-
-Use this format:
-
-"visible target | text to type"
-
-Example:
-
-User:
-type robotics into Search
-
-Correct:
-
-{{
-    "intent": "screen",
-    "target": "type_at_text",
-    "query": "Search | robotics"
-}}
-
-For example:
-
-User:
-search robotics on youtube
-
-Correct:
-
-{{
-    "intent": "browser",
-    "target": "search_youtube",
-    "query": "robotics"
-}}
-
-User:
-open wikipedia.org
-
-Correct:
-
-{{
-    "intent": "browser",
-    "target": "open_url",
-    "query": "wikipedia.org"
-}}
-
-User:
-scroll down
-
-Correct:
-
-{{
-    "intent": "screen",
-    "target": "scroll",
-    "query": "down"
-}}
+- Markdown
+- explanations outside JSON
+- reasoning
+- comments
+- code fences
 """
 
-        # ---------------------------------
-        # Debug Output
-        # ---------------------------------
+    # ============================================================
+    # MAIN PLANNER
+    # ============================================================
 
-        print("\n========== CURRENT CONTEXT ==========")
-        print(context)
-        print("=====================================\n")
+    def plan(
+        self,
+        goal,
+        context=None
+    ):
 
-        print("\n========== RUNTIME V2 CAPABILITIES ==========")
-        print(runtime_capabilities)
-        print("=============================================\n")
+        llm_start = time.time()
 
-            
-        print("\n========== PLANNER PROMPT ==========")
-        print(prompt)
-        print("====================================\n")
+        goal = (
+            str(goal)
+            .strip()
+        )
 
-        # ---------------------------------
-        # Call LLM
-        # ---------------------------------
+        if not goal:
 
-        response = ask_llm(
+            return None
+
+        # --------------------------------------------------------
+        # Deterministic target clarification
+        # --------------------------------------------------------
+
+        if not (
+            context
+            and context.get("follow_up_answer")
+        ):
+
+            clarification = (
+                self._check_target_clarification(
+                    goal
+                )
+            )
+
+            if clarification is not None:
+
+                return clarification
+
+        
+        # --------------------------------------------------------
+        # Build planning context.
+        # --------------------------------------------------------
+
+        if context is None:
+
+            context = (
+                ContextAgent()
+                .planner_context()
+            )
+        print(
+            "[DEBUG Planner Context]",
+            context
+        )
+        # --------------------------------------------------------
+        # Get Runtime V2 capabilities.
+        # --------------------------------------------------------
+
+        runtime_capabilities = (
+            planner_capabilities()
+        )
+
+        # --------------------------------------------------------
+        # Build prompt.
+        # --------------------------------------------------------
+
+        prompt = self._build_prompt(
+            goal=goal,
+            context=context,
+            runtime_capabilities=runtime_capabilities
+        )
+
+        # --------------------------------------------------------
+        # Debug information.
+        # --------------------------------------------------------
+
+        print(
+            "\n========== CURRENT CONTEXT =========="
+        )
+
+        print(
+            context
+        )
+
+        print(
+            "=====================================\n"
+        )
+
+        print(
+            "\n========== RUNTIME V2 CAPABILITIES =========="
+        )
+
+        print(
+            runtime_capabilities
+        )
+
+        print(
+            "=============================================\n"
+        )
+
+        print(
+            "\n========== PLANNER PROMPT =========="
+        )
+
+        print(
             prompt
         )
+
+        print(
+            "====================================\n"
+        )
+
+        # --------------------------------------------------------
+        # Call LLM.
+        # --------------------------------------------------------
+
+        try:
+
+            response = ask_llm(
+                prompt
+            )
+
+        except Exception as error:
+
+            print(
+                "[Planner] LLM error:",
+                error
+            )
+
+            return None
 
         print(
             "[LLM TIME]",
             time.time() - llm_start
         )
 
-        print("\n===== RAW PLAN =====")
-        print(response)
-        print("====================\n")
+        print(
+            "\n===== RAW PLAN ====="
+        )
 
-        # ---------------------------------
-        # Parse JSON
-        # ---------------------------------
+        print(
+            response
+        )
+
+        print(
+            "====================\n"
+        )
+
+        # --------------------------------------------------------
+        # Parse JSON.
+        # --------------------------------------------------------
 
         try:
 
@@ -376,7 +906,11 @@ Correct:
                 response
             )
 
-        except json.JSONDecodeError as error:
+        except (
+            json.JSONDecodeError,
+            TypeError,
+            AttributeError
+        ) as error:
 
             print(
                 "[Planner] Invalid JSON:",
@@ -385,139 +919,105 @@ Correct:
 
             return None
 
-        # ---------------------------------
-        # Clarification
-        # ---------------------------------
+        if not isinstance(
+            data,
+            dict
+        ):
 
-        if data.get("status") == "clarification":
+            print(
+                "[Planner] LLM response is not an object."
+            )
 
-            return data
+            return None
 
-        # ---------------------------------
-        # Normalize Single Task
-        # ---------------------------------
+        # --------------------------------------------------------
+        # Special statuses.
+        #
+        # conversation
+        # clarification
+        # unsupported
+        # --------------------------------------------------------
+
+        special_status = (
+            self._handle_special_status(
+                data
+            )
+        )
+
+        if special_status is not None:
+
+            return special_status
+
+        # --------------------------------------------------------
+        # Normalize single-task output.
+        #
+        # This allows the model to return:
+        #
+        # {
+        #     "intent": "...",
+        #     "target": "...",
+        #     "query": "..."
+        # }
+        #
+        # without breaking the planner.
+        # --------------------------------------------------------
 
         if "intent" in data:
 
             data = {
+
+                "status": "plan",
 
                 "goal": goal,
 
                 "tasks": [
                     data
                 ]
-
             }
 
-        # ---------------------------------
-        # Validate and Build Tasks
-        # ---------------------------------
+        # --------------------------------------------------------
+        # Validate plan structure.
+        # --------------------------------------------------------
+
+        tasks_data = data.get(
+            "tasks",
+            []
+        )
+
+        if not isinstance(
+            tasks_data,
+            list
+        ):
+
+            print(
+                "[Planner] 'tasks' must be a list."
+            )
+
+            return None
+
+        # --------------------------------------------------------
+        # Validate and build tasks.
+        # --------------------------------------------------------
 
         tasks = []
 
-        for item in data.get(
-            "tasks",
-            []
-        ):
+        for item in tasks_data:
 
-            intent = item.get(
-                "intent",
-                ""
+            task = self._validate_task(
+                item
             )
 
-            target = item.get(
-                "target",
-                ""
-            )
-
-            query = item.get(
-                "query",
-                ""
-            )
-
-            # ---------------------------------
-            # Validate Task
-            # ---------------------------------
-
-            if not intent or not target:
-
-                print(
-                    "[Planner] Invalid task:",
-                    item
-                )
-
-                return None
-
-
-            # ---------------------------------
-            # Validate Required Query
-            # ---------------------------------
-
-            query_required = {
-                "screen": {
-                    "scroll",
-                    "click_text",
-                    "double_click_text",
-                    "right_click_text",
-                    "type_at_text"
-                },
-
-                "browser": {
-                    "open_url",
-                    "search_google",
-                    "search_youtube",
-                    "ask_chatgpt"
-                }
-            }
-
-
-            if (
-                intent in query_required
-                and target in query_required[intent]
-                and not query.strip()
-            ):
-
-                print(
-                    "[Planner] Missing query:",
-                    item
-                )
-
-                return None
-
-            # ---------------------------------
-            # Validate Capability
-            # ---------------------------------
-
-            if not has_capability(
-                intent,
-                target
-            ):
-
-                print(
-                    "[Planner] Unknown capability:",
-                    intent,
-                    target
-                )
+            if task is None:
 
                 return None
 
             tasks.append(
-
-                Task(
-
-                    intent=intent,
-
-                    target=target,
-
-                    query=query
-
-                )
-
+                task
             )
 
-        # ---------------------------------
-        # Reject Empty Plans
-        # ---------------------------------
+        # --------------------------------------------------------
+        # Empty executable plan.
+        # --------------------------------------------------------
 
         if not tasks:
 
@@ -532,9 +1032,10 @@ Correct:
                 ),
                 tasks=[]
             )
-        # ---------------------------------
-        # Build Plan
-        # ---------------------------------
+
+        # --------------------------------------------------------
+        # Build final Plan.
+        # --------------------------------------------------------
 
         return Plan(
 
@@ -544,5 +1045,4 @@ Correct:
             ),
 
             tasks=tasks
-
         )

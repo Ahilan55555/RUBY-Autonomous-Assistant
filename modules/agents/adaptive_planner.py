@@ -27,7 +27,13 @@ class AdaptivePlanner:
 
         self.llm = LLMPlanner()
 
-    def recover(self, goal):
+    def recover(
+    self,
+    goal,
+    context=None
+):
+
+        
         overall_start = time.time()
         start = time.time()
 
@@ -95,7 +101,7 @@ class AdaptivePlanner:
         # CONTEXT AWARENESS
         # -------------------------
 
-        context = (
+        runtime_context = (
 
             ContextAgent()
 
@@ -104,7 +110,7 @@ class AdaptivePlanner:
 
         state = (
 
-            context["situation"]
+            runtime_context["situation"]
 
             .get(
                 "state",
@@ -282,20 +288,44 @@ class AdaptivePlanner:
         planner_start = time.time()
 
         planner_context = {
-
             "active_app": active_app,
-
             "current_website": current_website
-
         }
 
-        plan = self.llm.plan(
+        if context:
+            planner_context.update(
+                context
+            )
 
-            goal,
-
-            planner_context
-
+        print(
+            "[DEBUG] LLM planner:",
+            type(self.llm),
+            self.llm.plan
         )
+
+        print(
+            "[DEBUG] Planner context:",
+            planner_context
+        )
+
+        plan = self.llm.plan(
+            goal,
+            planner_context
+        )
+
+
+
+        # ---------------------------------
+        # Clarification
+        # ---------------------------------
+
+        if (
+            isinstance(plan, dict)
+            and plan.get("status") == "clarification"
+        ):
+
+            return plan
+
         validator = PlannerValidator()
 
         validation = validator.validate(

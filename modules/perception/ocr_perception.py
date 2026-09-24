@@ -1,5 +1,9 @@
-from modules.vision.screen_capture import (
-    capture_screen
+from modules.vision.window_capture import (
+    capture_window_by_id
+)
+
+from modules.automation.window_controller import (
+    get_application_window_id
 )
 
 from modules.vision.ocr import (
@@ -11,13 +15,35 @@ from modules.perception.ui_element import (
 )
 
 
-def observe():
+def observe(
+    application=None,
+    document=None
+):
 
-    result = capture_screen(
-        "temp/perception.png"
-    )
+    # -----------------------------------------
+    # Capture the application window
+    # -----------------------------------------
 
-    if not result["success"]:
+    if application:
+
+        window = get_application_window_id(
+            application
+        )
+
+        if not window["success"]:
+            return []
+
+        window_id = window["window_id"]
+
+        result = capture_window_by_id(
+            window_id
+        )
+
+    else:
+
+        return []
+
+    if not result or not result.get("success"):
         return []
 
     boxes = read_screen_boxes(
@@ -28,13 +54,21 @@ def observe():
 
     for box in boxes:
 
+        text = box.get(
+            "text",
+            ""
+        ).strip()
+
+        if not text:
+            continue
+
         elements.append(
 
             create_ui_element(
 
                 source="ocr",
 
-                name=box["text"],
+                name=text,
 
                 role="text",
 
@@ -43,7 +77,15 @@ def observe():
                     "y": box["y"],
                     "width": box["w"],
                     "height": box["h"]
-                }
+                },
+
+                states=[],
+
+                node=None,
+
+                application=application,
+
+                document=document
 
             )
 

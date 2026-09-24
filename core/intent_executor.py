@@ -735,50 +735,62 @@ def execute_intent(task):
                 return result
 # SCREEN
 
+                # ---------------------------------
+        # SCREEN (Runtime V2)
+        # ---------------------------------
+
         elif intent == "screen":
 
-            if target == "click_text":
+            capability = get_capability(
+                intent,
+                target
+            )
 
-                result = click_text(
-                    query
-                )
-            elif target == "double_click_text":
-
-                result = double_click_text(
-                    query
-                )
-
-            elif target == "right_click_text":
-
-                result = right_click_text(
-                    query
-                )
-
-            elif target == "type_at_text":
-
-                parts = query.split(
-                    "|",
-                    1
-                )
-
-                if len(parts) != 2:
-
-                    return {
-                        "success": False,
-                        "error": "Format: textbox|text"
-                    }
-
-                result = type_at_text(
-                    parts[0],
-                    parts[1]
-                )
-
-            else:
+            if capability is None:
 
                 result = {
                     "success": False,
-                    "error": "Unknown screen target"
+                    "error": (
+                        f"Screen capability "
+                        f"'{target}' is not registered."
+                    )
                 }
+
+                record_execution(
+                    task,
+                    result
+                )
+
+                record_strategy(
+                    intent,
+                    False
+                )
+
+                return result
+
+            mission = Mission(
+                goal=query
+            )
+
+            result = pipeline.run(
+                capability,
+                task,
+                mission
+            )
+
+            print(result)
+
+            if not result["success"]:
+
+                record_execution(
+                    task,
+                    result
+                )
+
+                record_strategy(
+                    intent,
+                    False
+                )
 
                 return result
 

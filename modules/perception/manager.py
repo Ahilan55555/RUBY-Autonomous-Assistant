@@ -97,19 +97,14 @@ class PerceptionManager:
             clean.append(
 
                 create_ui_element(
-
                     source="accessibility",
-
                     name=element["name"],
-
                     role=element["role"],
-
                     bounds=element["bounds"],
-
                     states=element["states"],
-
-                    node=element["node"]
-
+                    node=element["node"],
+                    application=app,
+                    document=active_document
                 )
 
             )
@@ -163,19 +158,14 @@ class PerceptionManager:
             clean.append(
 
                 create_ui_element(
-
                     source="accessibility",
-
                     name=element["name"],
-
                     role=element["role"],
-
                     bounds=element["bounds"],
-
                     states=element["states"],
-
-                    node=element["node"]
-
+                    node=element["node"],
+                    application=app,
+                    document=active_document
                 )
 
             )
