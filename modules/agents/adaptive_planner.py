@@ -313,6 +313,16 @@ class AdaptivePlanner:
             planner_context
         )
 
+        # ---------------------------------
+        # Conversation
+        # ---------------------------------
+
+        if (
+            isinstance(plan, dict)
+            and plan.get("status") == "conversation"
+        ):
+            return plan
+
 
 
         # ---------------------------------

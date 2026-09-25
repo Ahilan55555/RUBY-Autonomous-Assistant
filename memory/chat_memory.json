@@ -1,14 +1,20 @@
 {
     "messages": [
-        "Assistant: Opening GPT now. What specifically are you trying to do or find?",
-        "User: open youtubbe",
-        "Assistant: Opening YouTube now. What video with 8 letters in the title would you like to search for?",
-        "User: open youtubbe",
-        "Assistant: Opening YouTube now. What specific video with 8 letters in the title are you looking for?",
-        "User: open youtubbe",
-        "User: open youtubbe",
-        "Assistant: Opening YouTube now. What specific video with 8 letters in the title are you looking for?",
-        "User: open youtubbe",
-        "Assistant: Opening YouTube now. What specific video with 8 letters in the title are you looking for?"
+        "User: open youtube and search hello",
+        "Assistant: Opening YouTube and searching for \"hello.\"",
+        "User: open yyoutube and search hello",
+        "Assistant: Opening YouTube and searching for \"hello.\"",
+        "User: open chatgpt and send hello",
+        "Assistant: Opening ChatGPT and sending \"hello.\"",
+        "User: open chatgpt and send hello",
+        "Assistant: Opening ChatGPT and sending \"hello.\"",
+        "User: open chatgpt and send hello",
+        "Assistant: Opening ChatGPT and sending \"hello.\"",
+        "User: open chatgpt and send hello",
+        "Assistant: Opening ChatGPT and sending \"hello.\"",
+        "User: open chatgpt and send hi",
+        "Assistant: Opening ChatGPT and sending \"hi.\"",
+        "User: open youtube and search hello",
+        "Assistant: Opening YouTube and searching for \"hello.\""
     ]
 }

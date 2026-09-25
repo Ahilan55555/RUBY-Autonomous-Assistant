@@ -16,6 +16,23 @@ class PlannerValidator:
                 "reason": "Planner returned no plan."
             }
 
+        if isinstance(plan, dict):
+
+            status = plan.get("status")
+
+            if status in {
+                "conversation",
+                "clarification",
+                "unsupported"
+            }:
+                return {
+                    "valid": True
+                }
+
+            return {
+                "valid": False,
+                "reason": "Planner returned an unknown response."
+            }
 
         for task in plan.tasks:
 
@@ -27,19 +44,12 @@ class PlannerValidator:
             if not valid:
 
                 return {
-
                     "valid": False,
-
                     "reason": "Capability does not exist.",
-
                     "intent": task.intent,
-
                     "target": task.target
-
                 }
 
         return {
-
             "valid": True
-
         }

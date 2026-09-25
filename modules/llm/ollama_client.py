@@ -288,7 +288,7 @@ Output:
       "target": "firefox"
     },
     {
-      "intent": "open_website",
+      "intent": "open_url",
       "target": "github"
     }
   ]
@@ -302,7 +302,7 @@ Output:
   "goal": "search youtube for robotics",
   "tasks": [
     {
-      "intent": "open_website",
+      "intent": "open_url",
       "target": "youtube"
     },
     {

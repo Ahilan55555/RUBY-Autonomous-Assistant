@@ -1,22 +1,26 @@
 {
     "active_app": "firefox",
     "active_window": null,
-    "current_website": "google",
+    "current_website": "youtube",
     "current_url": null,
     "current_page": null,
     "working_directory": null,
     "last_goal": null,
     "last_task": {
-        "intent": "browser",
-        "target": "open_url",
-        "query": "https://www.youtube.com"
+        "intent": "screen",
+        "target": "click_text",
+        "query": "search"
     },
     "last_action": null,
     "last_result": {
         "success": true,
+        "decision": {
+            "action": "continue",
+            "reason": "Screen action completed."
+        },
         "result": {
-            "action": "completed",
-            "reason": "Capability executed successfully."
+            "action": "continue",
+            "reason": "Screen action completed."
         }
     },
     "last_search": null,
