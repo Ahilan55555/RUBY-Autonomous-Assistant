@@ -41,5 +41,29 @@
             "success": false,
             "error": "Unknown semantic target: hello"
         }
+    },
+    {
+        "timestamp": "2026-09-27 19:22:22.465523",
+        "task": {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Terminal"
+        },
+        "result": {
+            "success": false,
+            "error": "Unknown semantic target: terminal"
+        }
+    },
+    {
+        "timestamp": "2026-09-27 19:22:31.416551",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Terminal|hello"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'Terminal'"
+        }
     }
 ]

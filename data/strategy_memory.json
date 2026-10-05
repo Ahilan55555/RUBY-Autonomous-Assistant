@@ -49,7 +49,7 @@
     },
     "screen": {
         "success": 83,
-        "failure": 46
+        "failure": 48
     },
     "keyboard": {
         "success": 26,

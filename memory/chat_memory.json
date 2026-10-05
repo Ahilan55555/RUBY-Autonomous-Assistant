@@ -1,20 +1,15 @@
 {
     "messages": [
-        "User: open youtube and search hello",
-        "Assistant: Opening YouTube and searching for \"hello.\"",
-        "User: open yyoutube and search hello",
-        "Assistant: Opening YouTube and searching for \"hello.\"",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello.\"",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello.\"",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello.\"",
-        "User: open chatgpt and send hello",
         "Assistant: Opening ChatGPT and sending \"hello.\"",
         "User: open chatgpt and send hi",
         "Assistant: Opening ChatGPT and sending \"hi.\"",
         "User: open youtube and search hello",
-        "Assistant: Opening YouTube and searching for \"hello.\""
+        "Assistant: Opening YouTube and searching for \"hello.\"",
+        "User: open teriminal",
+        "Assistant: Opening terminal.",
+        "User: open teriminal",
+        "Assistant: Opening terminal.",
+        "User: create a txt file called none",
+        "Assistant: Creating a text file named \"none\"."
     ]
 }

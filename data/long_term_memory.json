@@ -1,5 +1,5 @@
 {
-    "last_command": "thonk you",
+    "last_command": "type hello at a teriminal",
     "command_usage": {
         "open youtube": 11,
         "open youtubbe": 47,
@@ -45,6 +45,11 @@
         "yooutubee": 1,
         "search for hello in": 2,
         "i asked how r u then y r u asking again how r u": 1,
-        "thonk you": 1
+        "thonk you": 1,
+        "open teriminal": 2,
+        "create a txt file called none": 1,
+        "open sublime": 1,
+        "open terminal": 1,
+        "type hello at a teriminal": 1
     }
 }
