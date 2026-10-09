@@ -1,141 +1,161 @@
-from core.capability_registry import (
+from core.capability_registry_v2 import (
     register_capability
 )
-from core.capability_registry import (
+
+from core.capability_registry_v2 import (
     capabilities
 )
+
+from modules.capabilities.file.read import (
+    FileReadCapability
+)
+
+from modules.capabilities.file.create_folder import (
+    FileCreateFolderCapability
+)
+
+from modules.capabilities.file.create_file import FileCreateFileCapability
+
+from modules.capabilities.file.list import FileListCapability
+
+from modules.capabilities.file.write import FileWriteCapability
+
+from modules.capabilities.terminal.command import (
+    TerminalCommandCapability
+)
+
+from modules.capabilities.python.run import PythonRunCapability
 
 print(
     "REGISTER ID:",
     id(capabilities)
 )
-# Apps
-register_capability(
-    "open_app",
-    "firefox"
-)
 
-register_capability(
-    "open_app",
-    "sublime"
-)
 
-# Websites
-register_capability(
-    "open_website",
-    "github"
-)
-
-register_capability(
-    "open_website",
-    "youtube"
-)
-
-# Terminal
-register_capability(
-    "terminal",
-    "pwd"
-)
-
+# -----------------------------------------
 # Files
-register_capability(
-    "file",
-    "list"
-)
+# -----------------------------------------
 
 register_capability(
     "file",
-    "create_folder"
-)
-
-register_capability(
-    "file",
-    "create_file"
-)
-
-register_capability(
-    "file",
-    "delete_folder"
-)
-
-register_capability(
-    "file",
+    FileReadCapability(),
     "read"
 )
 
 register_capability(
     "file",
-    "write"
+    FileCreateFolderCapability(),
+    target="create_folder",
+    purpose="Create a directory at the specified path.",
+    limitations="The query must contain only the directory path. If the user provides a relative path or only a directory name, resolve it relative to the user's home directory. If the user provides an absolute path or a path beginning with ~, preserve that path.",
+    examples=[
+        "create a folder called test",
+        "create a directory named projects",
+        "make a new folder verification",
+        "create a folder projects/test",
+        "create a folder /tmp/test",
+        "create a folder ~/projects/test"
+    ]
 )
-
-# Project
 register_capability(
-    "project",
-    "analyze"
+    "file",
+    FileCreateFileCapability(),
+    target="create_file",
+    purpose="Create an empty file at the specified path.",
+    limitations=(
+    "The query must contain only the file path. "
+    "If the user provides a relative path or only a file name, "
+    "preserve it as a relative path and resolve it relative to "
+    "the user's home directory during execution. "
+    "If the user provides an absolute path or a path beginning "
+    "with ~, preserve that path. "
+    "Do not invent an absolute path when the user did not provide one. "
+    "Do not use this capability when the user wants content written "
+    "to the file."
+),
+    examples=[
+        "create a file called test.txt",
+        "create an empty file /tmp/test.txt",
+        "make a new file named notes.txt"
+    ]
 )
 
-# Search
 register_capability(
-    "google_search"
+    "file",
+    FileListCapability(),
+    "list"
 )
 
+register_capability(
+    "file",
+    FileWriteCapability(),
+    target="write",
+    purpose="Write the specified content to the specified file path. The file is created if it does not already exist.",
+    limitations="The query must contain: file_path|content",
+    examples=[
+        "write Hello to /tmp/test.txt",
+        "save Robotics to robotics.txt"
+    ]
+)
+
+# -----------------------------------------
+# Terminal
+# -----------------------------------------
+
+register_capability(
+    "terminal",
+    TerminalCommandCapability(),
+    target="pwd",
+    purpose="Get the current working directory.",
+    limitations="No additional query is required.",
+    examples=[
+        "show my current directory",
+        "what is my current directory",
+        "where am I in the terminal"
+    ]
+)
+
+register_capability(
+    "terminal",
+    TerminalCommandCapability(),
+    target="ls",
+    purpose="List files and directories in the current working directory.",
+    limitations="No additional query is required.",
+    examples=[
+        "list the files here",
+        "show the files in the current directory",
+        "list my current directory"
+    ]
+)
+
+register_capability(
+    "terminal",
+    TerminalCommandCapability(),
+    target="whoami",
+    purpose="Show the current operating-system user.",
+    limitations="No additional query is required.",
+    examples=[
+        "run whoami",
+        "show the current terminal user"
+    ]
+)
+
+# -----------------------------------------
 # Python
-register_capability(
-    "python"
-)
-
-# Mouse
-
-register_capability("mouse", "move")
-register_capability("mouse", "click")
-register_capability("mouse", "double_click")
-register_capability("mouse", "right_click")
-
-# Keyboard
-
-register_capability("keyboard", "type")
-register_capability("keyboard", "enter")
-register_capability("keyboard", "hotkey")
-
-# Windows
-
-register_capability("window", "focus")
-register_capability("window", "close")
-register_capability("window", "minimize")
-register_capability("window", "maximize")
-register_capability("window", "list")
-register_capability("window", "active")
+# -----------------------------------------
 
 register_capability(
-    "screen",
-    "click_text"
-)
-
-register_capability(
-    "screen",
-    "double_click_text"
-)
-
-register_capability(
-    "screen",
-    "right_click_text"
-)
-
-register_capability(
-    "screen",
-    "type_at_text"
-)
-register_capability(
-    "browser",
-    "search_google"
-)
-
-register_capability(
-    "browser",
-    "search_youtube"
-)
-
-register_capability(
-    "browser",
-    "ask_chatgpt"
+    "python",
+    PythonRunCapability(),
+    target="run",
+    purpose="Execute an existing Python file and capture its output and errors.",
+    limitations=(
+        "The query must contain the path to an existing Python file. "
+        "This capability executes Python files; it does not generate code."
+    ),
+    examples=[
+        "run the Python file test.py",
+        "execute /tmp/ruby_python_test.py",
+        "run /tmp/ruby_python_test.py"
+    ]
 )

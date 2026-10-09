@@ -1,10 +1,10 @@
 {
     "terminal": {
-        "success": 12,
-        "failure": 1
+        "success": 21,
+        "failure": 8
     },
     "python": {
-        "success": 0,
+        "success": 4,
         "failure": 1
     },
     "google_search": {
@@ -16,8 +16,8 @@
         "failure": 1
     },
     "file": {
-        "success": 5,
-        "failure": 3
+        "success": 59,
+        "failure": 26
     },
     "message": {
         "success": 0,
@@ -48,8 +48,8 @@
         "failure": 9
     },
     "screen": {
-        "success": 83,
-        "failure": 48
+        "success": 84,
+        "failure": 64
     },
     "keyboard": {
         "success": 26,
@@ -72,7 +72,7 @@
         "failure": 1
     },
     "browser": {
-        "success": 104,
+        "success": 106,
         "failure": 52
     }
 }

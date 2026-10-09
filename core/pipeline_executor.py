@@ -135,6 +135,10 @@ class PipelineExecutor:
         # ACTION-ONLY CAPABILITY
         # ---------------------------------
 
+        # ---------------------------------
+        # ACTION-ONLY CAPABILITY
+        # ---------------------------------
+
         if decision is None:
 
             capability.cleanup(
@@ -143,12 +147,8 @@ class PipelineExecutor:
 
             return {
                 "success": True,
-                "result": {
-                    "action": "completed",
-                    "reason": "Capability executed successfully."
-                }
+                "result": execution
             }
-
 
         # ---------------------------------
         # DECISION-BASED CAPABILITY

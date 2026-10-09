@@ -53,6 +53,19 @@ def record_execution(
 
         task = asdict(task)
 
+    elif isinstance(task, dict):
+
+        task = task
+
+    else:
+
+        task = {
+            "intent": getattr(task, "intent", None),
+            "target": getattr(task, "target", None),
+            "query": getattr(task, "query", None)
+        }
+
+    
     history.append(
         {
             "timestamp": str(

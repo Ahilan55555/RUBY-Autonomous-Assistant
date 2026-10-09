@@ -1,6 +1,7 @@
 import importlib
 import os
 import asyncio
+import core.register_capabilities
 from modules.memory.long_term_memory import load_memory
 from core.lifecycle_manager import (
 

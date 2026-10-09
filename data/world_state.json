@@ -1,28 +1,28 @@
 {
-    "active_app": "firefox",
+    "active_app": null,
     "active_window": null,
-    "current_website": "youtube",
+    "current_website": null,
     "current_url": null,
     "current_page": null,
     "working_directory": null,
     "last_goal": null,
     "last_task": {
-        "intent": "screen",
-        "target": "click_text",
-        "query": "search"
+        "intent": "file",
+        "target": "create_file",
+        "query": "/tmp/ruby_recovery_test/nested/recovery_test.txt"
     },
     "last_action": null,
     "last_result": {
         "success": true,
-        "decision": {
-            "action": "continue",
-            "reason": "Screen action completed."
-        },
         "result": {
-            "action": "continue",
-            "reason": "Screen action completed."
+            "success": true,
+            "message": "File '/tmp/ruby_recovery_test/nested/recovery_test.txt' created.",
+            "path": "/tmp/ruby_recovery_test/nested/recovery_test.txt"
         }
     },
     "last_search": null,
-    "screen_context": null
+    "screen_context": null,
+    "last_file_operation": "create_file",
+    "last_terminal_command": "ls",
+    "last_python_file": "/tmp/ruby_python_test.py"
 }

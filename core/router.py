@@ -7,6 +7,7 @@ from modules.memory.experience_manager import (
     store_experience
 )
 
+
 from core.handlers import (
     handle_create_folder,
     handle_delete_folder,
@@ -74,6 +75,7 @@ from core.code_handlers import (
 
 import time
 import threading
+from types import SimpleNamespace
 
 chat_agent = ChatAgent()
 
@@ -146,6 +148,7 @@ async def handle_command(command):
     try:
 
         follow_up_answer = ""
+        confirmation_context = None
 
         command = command.strip()
 
@@ -185,18 +188,23 @@ async def handle_command(command):
             if resolution["type"] == "invalid_answer":
 
                 print(
-                    "\nAssistant:\n"
+                    "[Conversation] Input is not a valid answer."
                 )
+
+                conversation_manager.clear()
 
                 print(
-                    resolution["question"]
+                    "[Conversation] Cancelling previous clarification "
+                    "and processing new input."
                 )
-
-                return
 
             if resolution["type"] == "continue":
 
                 command = resolution["command"]
+
+                confirmation_context = resolution.get(
+                    "context"
+                )
 
                 print(
                     "[Conversation] "
@@ -349,6 +357,49 @@ async def handle_command(command):
         # -------------------------
         # Planner Fallback
         # -------------------------
+        # --------------------------------
+        # APPROVED DIRECTORY CREATION
+        # --------------------------------
+
+        if confirmation_context:
+
+            parent_to_create = (
+                confirmation_context.get(
+                    "create_parent"
+                )
+            )
+
+            if parent_to_create:
+
+                print(
+                    "[Conversation] "
+                    f"Creating approved directory: "
+                    f"{parent_to_create}"
+                )
+
+                directory_task = SimpleNamespace(
+                    intent="file",
+                    target="create_folder",
+                    query=parent_to_create
+                )
+                directory_result = execute_intent(
+                    directory_task
+                )
+
+                if not directory_result.get(
+                    "success",
+                    False
+                ):
+
+                    print(
+                        "\nAssistant:\n"
+                    )
+
+                    print(
+                        "I could not create the directory."
+                    )
+
+                    return
 
         planner = AdaptivePlanner()
 
@@ -514,6 +565,43 @@ async def handle_command(command):
             result = execute_intent(
                 step
             )
+
+            # --------------------------------
+            # CAPABILITY CLARIFICATION
+            # --------------------------------
+
+            if (
+                isinstance(result, dict)
+                and result.get("status") == "clarification"
+            ):
+
+                question = result.get(
+                    "question",
+                    "I need your confirmation to continue."
+                )
+
+                conversation_manager.set_clarification(
+                    original_command=command,
+                    question=question,
+                    context=result,
+                    clarification_type="confirmation"
+                )
+
+                print(
+                    "\nAssistant:\n"
+                )
+
+                print(
+                    question
+                )
+
+                threading.Thread(
+                    target=speak,
+                    args=(question,),
+                    daemon=True
+                ).start()
+
+                return
 
             response = (
                 response_agent

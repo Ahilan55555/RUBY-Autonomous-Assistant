@@ -169,25 +169,7 @@ class AdaptivePlanner:
                 ]
             )
 
-        # -------------------------
-        # CURRENT DIRECTORY
-        # -------------------------
-
-        if "current directory" in goal_lower:
-
-            return Plan(
-
-                goal=goal,
-
-                tasks=[
-
-                    Task(
-                        intent="terminal",
-                        target="pwd"
-                    )
-                ]
-            )
-
+        
         # -------------------------
         # VOICE TROUBLESHOOTING
         # -------------------------

@@ -4,8 +4,8 @@ from pathlib import Path
 def create_folder(folder_name):
 
     try:
-
         Path(folder_name).mkdir(
+            parents=True,
             exist_ok=True
         )
 

@@ -1,15 +1,19 @@
 {
     "messages": [
-        "Assistant: Opening ChatGPT and sending \"hello.\"",
-        "User: open chatgpt and send hi",
-        "Assistant: Opening ChatGPT and sending \"hi.\"",
-        "User: open youtube and search hello",
-        "Assistant: Opening YouTube and searching for \"hello.\"",
-        "User: open teriminal",
-        "Assistant: Opening terminal.",
-        "User: open teriminal",
-        "Assistant: Opening terminal.",
-        "User: create a txt file called none",
-        "Assistant: Creating a text file named \"none\"."
+        "Assistant: Creating a folder named \"verification_test3\".",
+        "User: Create a folder named verification_test_a.",
+        "Assistant: Creating a folder named \"verification_test_a\".",
+        "User: Make a new directory called verification_test_b.",
+        "Assistant: Creating a directory called \"verification_test_b\".",
+        "User: Create a folder called verification_test",
+        "Assistant: Creating a folder called \"verification_test\".",
+        "User: Create a folder called verification_test",
+        "Assistant: Creating a folder called \"verification_test\".",
+        "User: Run whoami",
+        "Assistant: Running `whoami`... You are user `your_username`.",
+        "User: Run the Python file /tmp/ruby_python_test.py",
+        "Assistant: Running `/tmp/ruby_python_test.py`...",
+        "User: Run the Python file /tmp/ruby_python_test.py",
+        "Assistant: Running `/tmp/ruby_python_test.py`..."
     ]
 }

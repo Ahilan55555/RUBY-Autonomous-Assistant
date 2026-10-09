@@ -1,3 +1,5 @@
+from pathlib import Path
+
 class VerificationAgent:
 
     def text_exists(
@@ -107,3 +109,22 @@ class VerificationAgent:
             and
             "showing" in states
         )
+
+
+    def verify_path_exists(self, path):
+        try:
+            return Path(path).expanduser().exists()
+        except Exception:
+            return False
+
+    def verify_file_exists(self, path):
+        try:
+            return Path(path).expanduser().is_file()
+        except Exception:
+            return False
+
+    def verify_folder_exists(self, path):
+        try:
+            return Path(path).expanduser().is_dir()
+        except Exception:
+            return False

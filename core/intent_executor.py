@@ -362,13 +362,75 @@ def execute_intent(task):
 
             elif target == "create_folder":
 
-                result = create_folder(
-                    query
+                capability = get_capability(
+                    intent,
+                    target
+                )
+
+                if capability is None:
+                    result = {
+                        "success": False,
+                        "error": "File create_folder capability is not registered."
+                    }
+
+                    record_execution(
+                        task,
+                        result
+                    )
+
+                    record_strategy(
+                        intent,
+                        False
+                    )
+
+                    return result
+
+                mission = Mission(
+                    goal=query
+                )
+
+                result = pipeline.run(
+                    capability,
+                    task,
+                    mission
                 )
             elif target == "create_file":
 
-                result = create_file(
-                    query
+                capability = get_capability(
+                    intent,
+                    target
+                )
+
+                if capability is None:
+
+                    result = {
+                        "success": False,
+                        "error": (
+                            "File create_file capability "
+                            "is not registered."
+                        )
+                    }
+
+                    record_execution(
+                        task,
+                        result
+                    )
+
+                    record_strategy(
+                        intent,
+                        False
+                    )
+
+                    return result
+
+                mission = Mission(
+                    goal=query
+                )
+
+                result = pipeline.run(
+                    capability,
+                    task,
+                    mission
                 )
 
             elif target == "delete_folder":
@@ -379,8 +441,41 @@ def execute_intent(task):
 
             elif target == "read":
 
-                result = read_file(
-                    query
+                capability = get_capability(
+                    intent,
+                    target
+                )
+
+                if capability is None:
+
+                    result = {
+                        "success": False,
+                        "error": (
+                            "File read capability "
+                            "is not registered."
+                        )
+                    }
+
+                    record_execution(
+                        task,
+                        result
+                    )
+
+                    record_strategy(
+                        intent,
+                        False
+                    )
+
+                    return result
+
+                mission = Mission(
+                    goal=query
+                )
+
+                result = pipeline.run(
+                    capability,
+                    task,
+                    mission
                 )
 
             elif target == "write":
@@ -892,11 +987,21 @@ def execute_intent(task):
             "success": True
         }
 
-    task_to_store = (
-        asdict(task)
-        if is_dataclass(task)
-        else task
-    )
+    if is_dataclass(task):
+
+        task_to_store = asdict(task)
+
+    elif isinstance(task, dict):
+
+        task_to_store = task
+
+    else:
+
+        task_to_store = {
+            "intent": getattr(task, "intent", None),
+            "target": getattr(task, "target", None),
+            "query": getattr(task, "query", None)
+        }
 
     update_state(
         "last_task",
