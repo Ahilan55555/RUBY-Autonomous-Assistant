@@ -1,28 +1,24 @@
 {
-    "active_app": null,
+    "active_app": "firefox",
     "active_window": null,
-    "current_website": null,
+    "current_website": "youtube",
     "current_url": null,
     "current_page": null,
     "working_directory": null,
     "last_goal": null,
     "last_task": {
         "intent": "file",
-        "target": "create_file",
-        "query": "/tmp/ruby_recovery_test/nested/recovery_test.txt"
+        "target": "write",
+        "query": "write6.txt|Testing the file-writing capability"
     },
     "last_action": null,
     "last_result": {
         "success": true,
-        "result": {
-            "success": true,
-            "message": "File '/tmp/ruby_recovery_test/nested/recovery_test.txt' created.",
-            "path": "/tmp/ruby_recovery_test/nested/recovery_test.txt"
-        }
+        "message": "write6.txt written"
     },
     "last_search": null,
     "screen_context": null,
-    "last_file_operation": "create_file",
+    "last_file_operation": "write",
     "last_terminal_command": "ls",
     "last_python_file": "/tmp/ruby_python_test.py"
 }

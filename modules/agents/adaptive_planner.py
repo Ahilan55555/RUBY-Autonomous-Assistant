@@ -49,51 +49,51 @@ class AdaptivePlanner:
 
             print(strategy)
 
-        from core.experience_memory import (
-            get_best_strategy
-        )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:         from core.experience_memory import (
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             get_best_strategy
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:         )
 
-        strategy = get_best_strategy(
-            goal
-        )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:         strategy = get_best_strategy(
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             goal
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:         )
 
-        if strategy:
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:         if strategy:
 
-            print(
-                "[Adaptive Planner] "
-                "Using learned strategy."
-            )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             print(
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                 "[Adaptive Planner] "
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                 "Using learned strategy."
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             )
 
-            tasks = []
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             tasks = []
 
-            for step in strategy:
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             for step in strategy:
 
-                if step == "open firefox":
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                 if step == "open firefox":
 
-                    tasks.append(
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                     tasks.append(
 
-                        Task(
-                            intent="open_app",
-                            target="firefox"
-                        )
-                    )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                         Task(
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                             intent="open_app",
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                             target="firefox"
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                         )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                     )
 
-                elif step == "search troubleshooting":
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                 elif step == "search troubleshooting":
 
-                    tasks.append(
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                     tasks.append(
 
-                        Task(
-                            intent="google_search",
-                            query="voice assistant troubleshooting"
-                        )
-                    )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                         Task(
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                             intent="google_search",
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                             query="voice assistant troubleshooting"
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                         )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                     )
 
-            return Plan(
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             return Plan(
 
-                goal=goal,
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                 goal=goal,
 
-                tasks=tasks
-            )
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:                 tasks=tasks
+# TEMPORARILY DISABLED FOR CONVERSATION TESTING:             )
 
         goal_lower = goal.lower()
 

@@ -616,5 +616,445 @@
                 "path": "/tmp/ruby_recovery_test/nested/recovery_test.txt"
             }
         }
+    },
+    {
+        "timestamp": "2026-10-09 19:29:48.878991",
+        "task": {
+            "intent": "file",
+            "target": "write",
+            "query": "/tmp/ruby_v2_write_test.txt|Hello RUBY V2"
+        },
+        "result": {
+            "success": true,
+            "message": "/tmp/ruby_v2_write_test.txt written"
+        }
+    },
+    {
+        "timestamp": "2026-10-09 19:30:09.195185",
+        "task": {
+            "intent": "file",
+            "target": "write",
+            "query": "/tmp/ruby_v2_write_test.txt|Hello RUBY V2"
+        },
+        "result": {
+            "success": true,
+            "message": "/tmp/ruby_v2_write_test.txt written"
+        }
+    },
+    {
+        "timestamp": "2026-10-09 19:30:41.244876",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "AI distillation"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 09:02:29.509686",
+        "task": {
+            "intent": "file",
+            "target": "write",
+            "query": "/tmp/ruby_test.txt|Hello"
+        },
+        "result": {
+            "success": true,
+            "message": "/tmp/ruby_test.txt written"
+        }
+    },
+    {
+        "timestamp": "2026-10-10 09:48:56.568651",
+        "task": {
+            "intent": "file",
+            "target": "write",
+            "query": "/tmp/ruby_test.txt|Hello"
+        },
+        "result": {
+            "success": true,
+            "message": "/tmp/ruby_test.txt written"
+        }
+    },
+    {
+        "timestamp": "2026-10-10 10:16:56.011203",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "AI distillation"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 10:20:01.889833",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "hello"
+        },
+        "result": {
+            "success": false,
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-10 10:27:14.802870",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "AI distillation"
+        },
+        "result": {
+            "success": false,
+            "error": "atspi_error: The application no longer exists (0)"
+        }
+    },
+    {
+        "timestamp": "2026-10-10 10:39:53.840470",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "AI distillation"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:16:35.591138",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "hello"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:17:08.974669",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "test123.txt | hello"
+        },
+        "result": {
+            "success": false,
+            "error": "Could not find 'test123.txt'"
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:20:57.435895",
+        "task": {
+            "intent": "file",
+            "target": "write",
+            "query": "test123.txt|hello"
+        },
+        "result": {
+            "success": true,
+            "message": "test123.txt written"
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:23:39.846297",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "wikipedia.org"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "url": "https://wikipedia.org"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:23:59.149474",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "https://www.wikipedia.org"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "url": "https://www.wikipedia.org"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:24:16.396793",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "https://www.wikipedia.org"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "url": "https://www.wikipedia.org"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:24:34.932560",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "github.com"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "url": "https://github.com"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:25:02.620980",
+        "task": {
+            "intent": "browser",
+            "target": "open_url",
+            "query": "https://www.python.org"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "url": "https://www.python.org"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:25:36.926188",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "latest developments in chip design"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:26:40.936813",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "reinforcement learning"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:27:07.960275",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "difference between PCA and LDA"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:27:34.932610",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "C++ physics engines"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:28:58.845534",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "machine learning courses"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:29:22.365385",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "Fourier series"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:30:14.067892",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "explain AI distillation"
+        },
+        "result": {
+            "success": true,
+            "decision": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Unknown browser state."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:30:51.432790",
+        "task": {
+            "intent": "file",
+            "target": "create_file",
+            "query": "ruby_capability_tests"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "message": "File '/home/ahilan/ruby_capability_tests' created.",
+                "path": "/home/ahilan/ruby_capability_tests"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:31:07.078901",
+        "task": {
+            "intent": "file",
+            "target": "create_file",
+            "query": "projects/ruby_capability_tests"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "message": "File '/home/ahilan/projects/ruby_capability_tests' created.",
+                "path": "/home/ahilan/projects/ruby_capability_tests"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:31:16.347259",
+        "task": {
+            "intent": "file",
+            "target": "create_file",
+            "query": "empty1.txt"
+        },
+        "result": {
+            "success": true,
+            "result": {
+                "success": true,
+                "message": "File '/home/ahilan/empty1.txt' created.",
+                "path": "/home/ahilan/empty1.txt"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-10 11:31:44.616917",
+        "task": {
+            "intent": "file",
+            "target": "write",
+            "query": "write6.txt|Testing the file-writing capability"
+        },
+        "result": {
+            "success": true,
+            "message": "write6.txt written"
+        }
     }
 ]

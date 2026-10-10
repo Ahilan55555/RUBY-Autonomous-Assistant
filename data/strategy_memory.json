@@ -16,7 +16,7 @@
         "failure": 1
     },
     "file": {
-        "success": 59,
+        "success": 68,
         "failure": 26
     },
     "message": {
@@ -49,7 +49,7 @@
     },
     "screen": {
         "success": 84,
-        "failure": 64
+        "failure": 66
     },
     "keyboard": {
         "success": 26,
@@ -72,7 +72,7 @@
         "failure": 1
     },
     "browser": {
-        "success": 106,
-        "failure": 52
+        "success": 122,
+        "failure": 53
     }
 }

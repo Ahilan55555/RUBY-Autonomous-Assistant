@@ -1,19 +1,19 @@
 {
     "messages": [
-        "Assistant: Creating a folder named \"verification_test3\".",
-        "User: Create a folder named verification_test_a.",
-        "Assistant: Creating a folder named \"verification_test_a\".",
-        "User: Make a new directory called verification_test_b.",
-        "Assistant: Creating a directory called \"verification_test_b\".",
-        "User: Create a folder called verification_test",
-        "Assistant: Creating a folder called \"verification_test\".",
-        "User: Create a folder called verification_test",
-        "Assistant: Creating a folder called \"verification_test\".",
-        "User: Run whoami",
-        "Assistant: Running `whoami`... You are user `your_username`.",
-        "User: Run the Python file /tmp/ruby_python_test.py",
-        "Assistant: Running `/tmp/ruby_python_test.py`...",
-        "User: Run the Python file /tmp/ruby_python_test.py",
-        "Assistant: Running `/tmp/ruby_python_test.py`..."
+        "Assistant: Opening YouTube and searching for \"AI distillation\"\u2026 Results will be shown based on your browser's activity.",
+        "User: pen youtube and search 3blue1brown and play the firast video",
+        "Assistant: Opening YouTube and searching for \"3blue1brown\"\u2026 Playing the first video in the search results.",
+        "User: open youtube and search hello",
+        "Assistant: Opening YouTube and searching for \"hello\"... Playing the first video in the search results.",
+        "User: open youtube and search hello and play the first video",
+        "Assistant: Opening YouTube and searching for \"hello\"\u2026 Playing the first video in the search results.",
+        "User: open youtube and search helo",
+        "Assistant: Opening YouTube and searching for \"helo\"... Playing the first video in the search results.",
+        "User: open youtube and search hello",
+        "Assistant: Opening YouTube and searching for \"hello\"\u2026 Playing the first video in the search results.",
+        "User: open youtube and search hello",
+        "Assistant: Opening YouTube and searching for \"hello\"\u2026 Playing the first video in the search results.",
+        "User: create test123.txt and write hello in it",
+        "Assistant: Creating a file named `test123.txt` and writing \"hello\" into it. Done."
     ]
 }
