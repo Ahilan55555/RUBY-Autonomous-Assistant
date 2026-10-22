@@ -18,6 +18,9 @@ from modules.capabilities.browser.search import (
 from modules.capabilities.browser.open_url import (
     BrowserOpenURLCapability,
 )
+from modules.capabilities.browser.open_new_window import (
+    BrowserOpenNewWindowCapability,
+)
 from modules.capabilities.screen.actions import (
     ScreenCapability
 )
@@ -121,6 +124,19 @@ def initialize_runtime():
 
         ]
     )
+    register_capability(
+        intent="browser",
+        target="open_new_window",
+        capability=BrowserOpenNewWindowCapability(),
+        purpose="Open a separate Firefox browser window.",
+        limitations="Requires Firefox to be installed.",
+        examples=[
+            "open another Firefox window",
+            "open a new Firefox window",
+            "launch another Firefox window"
+        ]
+    )
+
     register_capability(
 
         intent="browser",

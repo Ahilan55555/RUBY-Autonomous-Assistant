@@ -92,28 +92,31 @@ class PipelineExecutor:
 
             if isinstance(execution, dict):
 
-                if not execution.get(
-                    "success",
-                    False
-                ):
+                if not execution.get("success", False):
 
-                    capability.cleanup(
-                        mission
-                    )
+                    capability.cleanup(mission)
 
-                    return execution
+                    return {
+                        "success": False,
+                        "verified": execution.get("verified", False),
+                        "status": "failed",
+                        "result": execution,
+                        "error": execution.get(
+                            "error",
+                            f"Task '{task.name}' failed."
+                        )
+                    }
 
             elif execution is False:
 
-                capability.cleanup(
-                    mission
-                )
+                capability.cleanup(mission)
 
                 return {
                     "success": False,
+                    "verified": False,
+                    "status": "failed",
                     "error": f"Task '{task.name}' failed."
                 }
-
 
         # ---------------------------------
         # OBSERVE
@@ -135,18 +138,46 @@ class PipelineExecutor:
         # ACTION-ONLY CAPABILITY
         # ---------------------------------
 
-        # ---------------------------------
-        # ACTION-ONLY CAPABILITY
-        # ---------------------------------
 
         if decision is None:
 
-            capability.cleanup(
-                mission
-            )
+            capability.cleanup(mission)
+
+            if isinstance(execution, dict):
+
+                execution_success = execution.get(
+                    "success",
+                    False
+                )
+
+                verified = execution.get("verified")
+
+                if not execution_success:
+                    status = "failed"
+
+                elif verified is True:
+                    status = "verified"
+
+                else:
+                    status = "unverified"
+
+                return {
+                    "success": execution_success,
+                    "verified": verified,
+                    "status": status,
+                    "result": execution
+                }
+
+            execution_success = execution is not False
 
             return {
-                "success": True,
+                "success": execution_success,
+                "verified": None,
+                "status": (
+                    "unverified"
+                    if execution_success
+                    else "failed"
+                ),
                 "result": execution
             }
 
@@ -171,14 +202,22 @@ class PipelineExecutor:
             mission
         )
 
+        success = decision.action == "continue"
+
         return {
-
-            "success": (
-                decision.action == "continue"
-            ),
-
+            "success": success,
+            "verified": success,
+            "status": "verified" if success else "failed",
             "decision": decision_data,
-
-            "result": result
-
+            "result": result,
+            **(
+                {}
+                if success
+                else {
+                    "error": (
+                        decision.reason
+                        or f"Task ended with action: {decision.action}"
+                    )
+                }
+            )
         }

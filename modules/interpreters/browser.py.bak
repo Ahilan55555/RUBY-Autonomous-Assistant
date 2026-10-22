@@ -1,0 +1,81 @@
+from core.browser_states import BrowserState
+from core.interpretation import Interpretation
+
+from modules.interpreters.base import Interpreter
+
+
+class BrowserInterpreter(Interpreter):
+
+    def interpret(
+        self,
+        observation
+    ):
+        text = " ".join(
+            observation.visible_text
+        ).lower()
+
+        print("\n==============================")
+        print("VISIBLE TEXT")
+        print("==============================")
+        print(text)
+        print("==============================\n")
+        state = BrowserState.UNKNOWN
+
+        reason = "Unknown browser state."
+
+        confidence = 0.50
+
+        success = observation.success
+
+        if observation.url:
+            url = observation.url.strip().lower()
+
+            if url.startswith(("http://", "https://")):
+                normalized_url = url
+            else:
+                normalized_url = "https://" + url
+
+            from urllib.parse import urlparse
+
+            hostname = urlparse(normalized_url).hostname or ""
+
+            if hostname == "google.com" or hostname.endswith(".google.com"):
+                if urlparse(normalized_url).path.startswith("/search"):
+                    state = BrowserState.SEARCH_RESULTS
+                    reason = "Google search results detected."
+                    confidence = 0.98
+                else:
+                    state = BrowserState.GOOGLE_HOME
+                    reason = "Google page detected."
+                    confidence = 0.95
+
+            elif hostname == "youtube.com" or hostname.endswith(".youtube.com"):
+                path = urlparse(normalized_url).path
+
+                if path.startswith("/results"):
+                    state = BrowserState.SEARCH_RESULTS
+                    reason = "YouTube search results detected."
+                    confidence = 0.98
+                else:
+                    state = BrowserState.YOUTUBE_HOME
+                    reason = "YouTube page detected."
+                    confidence = 0.95
+
+            elif hostname == "chatgpt.com" or hostname.endswith(".chatgpt.com"):
+                state = BrowserState.CHATGPT_HOME
+                reason = "ChatGPT page detected."
+                confidence = 0.95
+
+        return Interpretation(
+
+            success=success,
+
+            confidence=confidence,
+
+            state=state,
+
+            reason=reason,
+
+            observation=observation
+
+        )

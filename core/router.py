@@ -525,29 +525,19 @@ async def handle_command(command):
             
         if not plan.tasks:
 
-            start = time.time()
-
-            reply = chat_agent.reply(
-                command
+            message = (
+                "I couldn't create a valid action plan, "
+                "so I haven't executed that request."
             )
 
-            print(
-                "\nAssistant:\n"
-            )
-
-            print(
-                reply
-            )
+            print("\nAssistant:\n")
+            print(message)
 
             threading.Thread(
                 target=speak,
-                args=(reply,),
+                args=(message,),
                 daemon=True
             ).start()
-
-            print(
-                f"\nTIME: {time.time() - start:.2f}s"
-            )
 
             return
 

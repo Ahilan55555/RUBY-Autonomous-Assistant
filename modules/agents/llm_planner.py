@@ -279,183 +279,181 @@ class LLMPlanner:
         goal,
         runtime_capabilities
     ):
+        """
+        Correct explicit Google/YouTube search-engine mismatches.
+
+        Only make deterministic corrections when the user's requested
+        search engine is unambiguous. Keep capability availability
+        checks and semantic validation in place.
+        """
 
         if not isinstance(item, dict):
-            return item
-
-        intent = str(
-            item.get("intent", "")
-        ).strip()
-
-        target = str(
-            item.get("target", "")
-        ).strip()
-
-        query = str(
-            item.get("query", "")
-        ).strip()
-
-        # --------------------------------------------------------
-        # If the LLM already selected a valid capability,
-        # keep its selection unchanged.
-        # --------------------------------------------------------
-
-        if has_capability(
-            intent,
-            target
-        ):
-            return item
-
-        # --------------------------------------------------------
-        # The LLM selected an unavailable capability.
-        # Ask the LLM to correct ONLY the capability selection.
-        # --------------------------------------------------------
-
-        correction_prompt = f"""
-You are Ruby's capability selection validator.
-
-The user wants:
-
-{goal}
-
-The previous planner selected:
-
-intent={intent}
-target={target}
-query={query}
-
-That capability is NOT available.
-
-Available capabilities:
-
-{runtime_capabilities}
-
-Select the ONE available intent/target pair that actually
-performs the user's requested action.
-
-Do NOT invent an intent.
-Do NOT invent a target.
-Do NOT change the user's requested action.
-Do NOT change user-provided data.
-Do NOT select an unrelated capability.
-
-Return ONLY valid JSON in this exact format:
-
-{{
-    "intent": "...",
-    "target": "...",
-    "query": "..."
-}}
-"""
-
-        try:
-
-            correction_response = ask_llm(
-                correction_prompt
-            )
-
-        except Exception as error:
-
-            print(
-                "[Planner] Capability correction error:",
-                error
-            )
-
+            print("[Planner] Rejected task: expected a dictionary.")
             return None
 
-        print(
-            "\n===== CAPABILITY CORRECTION ====="
+        corrected_item = dict(item)
+
+        intent = str(corrected_item.get("intent", "")).strip()
+        target = str(corrected_item.get("target", "")).strip()
+        goal_text = " ".join(str(goal).lower().split())
+
+        search_requested = any(
+            phrase in goal_text
+            for phrase in ("search", "find", "look up", "look for")
         )
 
-        print(
-            correction_response
-        )
+        explicit_google = "google" in goal_text
+        explicit_youtube = "youtube" in goal_text
 
-        print(
-            "=================================\n"
-        )
-
-        try:
-
-            corrected = self._parse_json(
-                correction_response
-            )
-
-        except (
-            json.JSONDecodeError,
-            TypeError,
-            AttributeError
-        ) as error:
-
-            print(
-                "[Planner] Invalid capability correction:",
-                error
-            )
-
-            return None
-
-        if not isinstance(
-            corrected,
-            dict
+        # Correct only explicit, unambiguous search-engine requests.
+        if (
+            search_requested
+            and explicit_google != explicit_youtube
+            and intent == "browser"
+            and target in ("search_google", "search_youtube")
         ):
-
-            return None
-
-        corrected_intent = str(
-            corrected.get("intent", "")
-        ).strip()
-
-        corrected_target = str(
-            corrected.get("target", "")
-        ).strip()
-
-        corrected_query = corrected.get(
-            "query",
-            query
-        )
-
-        if not isinstance(
-            corrected_query,
-            str
-        ):
-
-            corrected_query = str(
-                corrected_query
+            expected_target = (
+                "search_google" if explicit_google else "search_youtube"
             )
 
-        corrected_query = corrected_query.strip()
+            if target != expected_target:
+                print(
+                    "[Planner] Correcting explicit search engine:",
+                    target,
+                    "->",
+                    expected_target
+                )
+                target = expected_target
+                corrected_item["target"] = expected_target
 
-        # --------------------------------------------------------
-        # The correction MUST point to a real capability.
-        # --------------------------------------------------------
-
-        if not has_capability(
-            corrected_intent,
-            corrected_target
-        ):
-
-            print(
-                "[Planner] Capability correction still invalid:",
-                corrected_intent,
-                corrected_target
-            )
-
-            return None
-
-        # --------------------------------------------------------
-        # Preserve the original query when the correction model
-        # fails to provide one.
-        # --------------------------------------------------------
-
-        if not corrected_query:
-            corrected_query = query
-
-        return {
-            "intent": corrected_intent,
-            "target": corrected_target,
-            "query": corrected_query
+        # Check the corrected capability against runtime capabilities.
+        available_capabilities = {
+            (capability.get("intent"), capability.get("target"))
+            for capability in runtime_capabilities
+            if isinstance(capability, dict)
         }
 
+        if (intent, target) in available_capabilities and has_capability(
+            intent, target
+        ):
+            return corrected_item
+
+        print(
+            "[Planner] SAFETY BLOCK: unavailable capability:",
+            intent,
+            target
+        )
+        print(
+            "[Planner] Refusing automatic capability substitution."
+        )
+
+        return None
+
+    def _goal_action_consistent(self, goal, intent, target, query=""):
+        """
+        Reject obvious mismatches between a user's requested action
+        and the capability selected by the planner.
+
+        This is a conservative safety check, not a replacement for
+        full natural-language understanding.
+        """
+        text = " ".join(str(goal).lower().split())
+
+        action = (intent, target)
+
+        # Detect explicit requests for another/new/separate window.
+        window_requested = any(
+            word in text
+            for word in ("window", "windows")
+        )
+
+        new_window_requested = (
+            window_requested
+            and any(
+                phrase in text
+                for phrase in (
+                    "another",
+                    "new",
+                    "separate",
+                    "additional",
+                    "second",
+                    "one more",
+                )
+            )
+            and any(
+                term in text
+                for term in ("firefox", "browser", "window")
+            )
+        )
+
+        # A request for a new browser window must never be routed
+        # to a search, file operation, or unrelated capability.
+        if new_window_requested:
+            return action == ("browser", "open_new_window")
+
+        # Do not select the new-window capability when the user
+        # did not actually request a new window.
+        if action == ("browser", "open_new_window"):
+            return False
+
+        # Search capabilities require search-like intent.
+        search_requested = any(
+            phrase in text
+            for phrase in (
+                "search",
+                "find",
+                "look up",
+                "look for",
+            )
+        )
+
+        if action in {
+            ("browser", "search_google"),
+            ("browser", "search_youtube"),
+        }:
+            if not search_requested:
+                return False
+
+            explicit_google = "google" in text
+            explicit_youtube = "youtube" in text
+
+            # If both engines are explicitly mentioned, do not guess.
+            if explicit_google and explicit_youtube:
+                return False
+
+            # Respect the search engine explicitly requested.
+            if explicit_google:
+                return action == ("browser", "search_google")
+
+            if explicit_youtube:
+                return action == ("browser", "search_youtube")
+
+            # Default to Google for searches with no explicit engine.
+            return action == ("browser", "search_google")
+
+        # Creating a directory requires an explicit directory
+        # creation goal, not merely a noun such as "Firefox".
+        if action == ("file", "create_folder"):
+            create_requested = any(
+                word in text
+                for word in ("create", "make", "mkdir")
+            )
+            folder_requested = any(
+                word in text
+                for word in ("folder", "directory")
+            )
+            return create_requested and folder_requested
+
+        # Creating a file also requires a file-creation goal.
+        if action == ("file", "create_file"):
+            create_requested = any(
+                word in text
+                for word in ("create", "make")
+            )
+            file_requested = "file" in text
+            return create_requested and file_requested
+
+        return True
 
     # ============================================================
     # SEMANTIC PLAN VALIDATION
@@ -538,6 +536,25 @@ Return ONLY valid JSON in this exact format:
                 return {
                     "valid": False,
                     "tasks": []
+                }
+
+            if not self._goal_action_consistent(
+                goal=goal,
+                intent=intent,
+                target=target,
+                query=query,
+            ):
+                print(
+                    "[Planner] Semantic validation: action does not "
+                    "match the user goal:",
+                    repr(goal),
+                    "->",
+                    intent,
+                    target,
+                )
+                return {
+                    "valid": False,
+                    "tasks": [],
                 }
 
             if (intent, target) in query_required and not query:
@@ -680,6 +697,21 @@ ACTION INTERPRETATION
 ========================================
 
 The user's wording and the runtime action names are different things.
+
+ACTION-SELECTION SAFETY RULES:
+
+- Opening a new, another, additional, or separate Firefox/browser
+  window is a window-opening action, not a search.
+- When the user explicitly requests a new browser window, select
+  intent=browser and target=open_new_window.
+- Never select search_google or search_youtube just because the
+  request mentions Firefox, a browser, or a window.
+- Never select a file-creation capability for a browser-window request.
+- Select a search capability only when the user asks to search,
+  find, or look up information or content.
+- If no available capability matches the requested action, return
+  unsupported rather than inventing or substituting an action.
+
 
 First determine WHAT the user wants to do.
 
@@ -1236,6 +1268,122 @@ Do not include:
         runtime_capabilities = (
             planner_capabilities()
         )
+
+        # --------------------------------------------------------
+        # Deterministic handling for explicit new browser windows.
+        # --------------------------------------------------------
+
+        goal_lower = " ".join(goal.lower().split())
+
+        window_requested = any(
+            word in goal_lower.split()
+            for word in ("window", "windows")
+        )
+
+        new_window_requested = (
+            window_requested
+            and any(
+                phrase in goal_lower
+                for phrase in (
+                    "another",
+                    "new",
+                    "separate",
+                    "additional",
+                    "second",
+                    "one more",
+                )
+            )
+            and any(
+                term in goal_lower
+                for term in ("firefox", "browser", "window")
+            )
+            and any(
+                word in goal_lower.split()
+                for word in ("open", "launch", "start")
+            )
+        )
+
+        if new_window_requested:
+            required_action = (
+                "browser",
+                "open_new_window",
+            )
+
+            available_actions = {
+                (
+                    capability.get("intent"),
+                    capability.get("target"),
+                )
+                for capability in runtime_capabilities
+                if isinstance(capability, dict)
+            }
+
+            if required_action not in available_actions:
+                print(
+                    "[Planner] New-window request detected, "
+                    "but browser/open_new_window is not registered."
+                )
+                return None
+
+            tasks_data = [
+                {
+                    "intent": "browser",
+                    "target": "open_new_window",
+                    "query": "",
+                }
+            ]
+
+            print(
+                "[Planner] Deterministic action selected:",
+                "browser/open_new_window",
+            )
+
+            semantic_result = self._validate_plan_semantics(
+                tasks_data=tasks_data,
+                goal=goal,
+                runtime_capabilities=runtime_capabilities,
+            )
+
+            if (
+                not semantic_result
+                or not semantic_result.get("valid")
+            ):
+                print(
+                    "[Planner] Deterministic new-window plan "
+                    "failed semantic validation."
+                )
+                return None
+
+            print(
+                "[Planner] Deterministic new-window plan validated."
+            )
+
+            validated_tasks = []
+
+            for item in semantic_result["tasks"]:
+                task = self._validate_task(
+                    item,
+                    goal=goal,
+                )
+
+                if task is None:
+                    print(
+                        "[Planner] Deterministic plan failed task validation."
+                    )
+                    return None
+
+                validated_tasks.append(task)
+
+            if not validated_tasks:
+                print(
+                    "[Planner] Deterministic plan contains no executable tasks."
+                )
+                return None
+
+            return Plan(
+                goal=goal,
+                tasks=validated_tasks,
+            )
 
         # --------------------------------------------------------
         # Build prompt.

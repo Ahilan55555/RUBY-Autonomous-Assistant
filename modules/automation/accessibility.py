@@ -66,6 +66,61 @@ def find_application(name):
 
     return None
 
+    
+def get_browser_url(application):
+    if application is None:
+        return None
+
+    elements = get_ui_elements(application)
+
+    for element in elements:
+        if element.get("role") != "combo box":
+            continue
+
+        node = element.get("node")
+        if node is None:
+            continue
+
+        candidates = []
+
+        for interface_name in ("queryEditableText", "queryText"):
+            try:
+                interface = getattr(node, interface_name)()
+                text = interface.getText(0, -1).strip()
+
+                if text:
+                    candidates.append(text)
+
+            except Exception:
+                pass
+
+        name = str(element.get("name", "")).strip()
+
+        if name:
+            candidates.append(name)
+
+        for candidate in candidates:
+            if candidate.startswith(("http://", "https://")):
+                return candidate
+
+            # Accept a domain even when Firefox omits the scheme.
+            if (
+                "." in candidate
+                and " " not in candidate
+                and "/" not in candidate
+            ):
+                return "https://" + candidate
+
+            # Accept a domain followed by a path.
+            if (
+                "/" in candidate
+                and " " not in candidate
+                and "." in candidate.split("/")[0]
+            ):
+                return "https://" + candidate
+
+    return None
+
 def print_tree(
     node,
     depth=0

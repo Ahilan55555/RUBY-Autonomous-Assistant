@@ -9,6 +9,10 @@ from modules.agents.decision_engine import DecisionEngine
 from modules.agents.browser_navigation_agent import (
     BrowserNavigationAgent
 )
+from core.browser_states import BrowserState
+from core.decision import Decision
+
+
 
 
 class BrowserSearchCapability(Capability):
@@ -27,15 +31,15 @@ class BrowserSearchCapability(Capability):
 
         self.decision_engine = DecisionEngine()
 
-    def prepare(
-        self,
-        step,
-        mission
-    ):
-
+    def prepare(self, step, mission):
         mission.context.set(
             "search_query",
             step.query
+        )
+
+        mission.context.set(
+            "search_target",
+            step.target
         )
 
     def build_plan(
@@ -58,19 +62,23 @@ class BrowserSearchCapability(Capability):
         print("\n===== ENSURE WEBSITE =====")
 
         if target == "search_google":
-            self.navigator.open_google()
+            navigation_success = self.navigator.open_google()
 
         elif target == "search_youtube":
-            self.navigator.open_youtube()
-            
+            navigation_success = self.navigator.open_youtube()
 
         elif target == "ask_chatgpt":
-            self.navigator.open_chatgpt()
+            navigation_success = self.navigator.open_chatgpt()
 
         else:
-
             print(f"Unknown browser target: {target}")
+            return None
 
+        if not navigation_success:
+            print(
+                "[Browser Capability] Navigation failed. "
+                "Aborting plan creation."
+            )
             return None
 
         time.sleep(2)
@@ -224,6 +232,27 @@ class BrowserSearchCapability(Capability):
         interpretation,
         mission
     ):
+        target = mission.context.get("search_target")
+
+        # A successful observation alone does not prove that a
+        # Google or YouTube search has completed.
+        if target in ("search_google", "search_youtube"):
+            if not interpretation.success:
+                return Decision(
+                    action="abort",
+                    reason="Could not verify the browser state."
+                )
+
+            if interpretation.state != BrowserState.SEARCH_RESULTS:
+                return Decision(
+                    action="abort",
+                    reason=(
+                        f"Search was not verified. Expected search results "
+                        f"for {target}, but observed "
+                        f"{interpretation.state}."
+                    )
+                )
+
         return self.decision_engine.decide(
             mission,
             interpretation

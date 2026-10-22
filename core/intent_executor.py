@@ -710,13 +710,23 @@ def execute_intent(task):
                 goal=query
             )
 
+            # ---------------------------------
+            # EXECUTE BROWSER CAPABILITY
+            # ---------------------------------
+
             result = pipeline.run(
                 capability,
                 task,
                 mission
             )
 
-            if not result["success"]:
+            print("BROWSER EXECUTION RESULT:", result)
+
+            # ---------------------------------
+            # CHECK BROWSER EXECUTION RESULT
+            # ---------------------------------
+
+            if not result.get("success", False):
 
                 record_execution(
                     task,
@@ -729,6 +739,39 @@ def execute_intent(task):
                 )
 
                 return result
+
+            # Do not treat an unverified action as
+            # a fully completed goal.
+
+            if result.get("status") == "unverified":
+
+                update_state(
+                    "last_task",
+                    {
+                        "intent": intent,
+                        "target": target,
+                        "query": query
+                    }
+                )
+
+                update_state(
+                    "last_result",
+                    result
+                )
+
+                record_execution(
+                    task,
+                    result
+                )
+
+                record_strategy(
+                    intent,
+                    False
+                )
+
+                return result
+
+            
 #MOUSE
 
         elif intent == "mouse":
@@ -753,6 +796,7 @@ def execute_intent(task):
                 result = right_click()
 
             else:
+
 
                 result = {
                     "success": False,
@@ -915,24 +959,8 @@ def execute_intent(task):
             )
 
             return result
-                # ---------------------------------
-        # CHECK ACTION RESULT
-        # ---------------------------------
-
-        if not result["success"]:
-
-            record_execution(
-                task,
-                result
-            )
-
-            record_strategy(
-                intent,
-                False
-            )
-
-            return result
-
+            
+            
 
     except Exception as e:
         traceback.print_exc()
