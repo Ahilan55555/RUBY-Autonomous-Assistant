@@ -611,11 +611,13 @@ async def handle_command(command):
                 daemon=True
             ).start()
 
-            # Stop the remaining plan after an explicit task failure.
-            # An unverified result is not automatically a failure.
+            # Stop the remaining plan when a task fails or its
+            # outcome cannot be verified. Preserve the original result
+            # so the response distinguishes failure from uncertainty.
             if isinstance(result, dict) and (
-                result.get("status") == "failed"
+                result.get("status") in ("failed", "unverified")
                 or result.get("success") is False
+                or result.get("verified") is False
             ):
                 break
 
