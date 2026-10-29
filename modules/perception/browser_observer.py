@@ -1,10 +1,5 @@
 from modules.perception.manager import PerceptionManager
 from modules.perception.observation_builder import ObservationBuilder
-from modules.automation.accessibility import (
-    find_application,
-    get_browser_url,
-)
-from modules.automation.window_controller import list_windows
 
 
 class BrowserObserver:
@@ -14,33 +9,129 @@ class BrowserObserver:
         self.builder = ObservationBuilder()
 
     def observe(self):
-        elements = self.perception.observe_page("firefox")
+        # Build the observation using the existing accessibility pipeline.
+        observation = self.builder.build([])
 
-        observation = self.builder.build(elements)
+        # Identify the source even when collection fails.
+        observation.source = "browser"
 
-        application = find_application("firefox")
+        try:
+            detailed = self.perception.observe_page_detailed("firefox")
 
-        if application is not None:
-            observation.url = get_browser_url(application)
+            if not isinstance(detailed, dict):
+                raise TypeError(
+                    "Detailed browser perception must return a dictionary."
+                )
 
-        windows_result = list_windows()
+            elements = detailed.get("elements") or []
+            accessibility_elements = (
+                detailed.get("accessibility_elements") or []
+            )
+            ocr_elements = detailed.get("ocr_elements") or []
 
-        if windows_result.get("success"):
-            for title in windows_result.get("windows", []):
-                if "mozilla firefox" in title.lower():
-                    observation.window_title = title
-                    break
+            observation = self.builder.build(
+                elements,
+                accessibility_elements=accessibility_elements,
+                ocr_elements=ocr_elements,
+            )
+            observation.source = "browser"
 
-        if observation.window_title:
-            observation.page_title = observation.window_title
+            # Carry perception limitations into the final observation.
+            for uncertainty in detailed.get("uncertainties", []):
+                observation.add_uncertainty(uncertainty)
+
+            observation.selected_tab = detailed.get("selected_tab")
+            observation.document_name = detailed.get("document_name")
+
+            # Use the document name as a provisional title only.
+            # It has not been independently verified as the webpage title.
+            if observation.document_name:
+                observation.page_title = observation.document_name
+                observation.add_uncertainty(
+                    "Page title is inferred from the accessible document name; "
+                    "it has not been independently verified."
+                )
+
+            observation.ocr_attempted = detailed.get("ocr_attempted", False)
+            observation.ocr_succeeded = detailed.get("ocr_succeeded", False)
+
+            # Preserve the identity verification result from PerceptionManager.
+            # Default to unverified if the result is absent or malformed.
+            observation.identity_verified = (
+                detailed.get("identity_verified") is True
+            )
+
+            observation.identity_verification_reason = (
+                detailed.get("identity_verification_reason")
+                or "Browser identity has not been independently verified."
+            )
+
+            # A failed observation must never report verified identity.
+            if not detailed.get("success"):
+                observation.identity_verified = False
+                observation.identity_verification_reason = (
+                    "Browser identity is unverified because detailed "
+                    "perception did not complete successfully."
+                )
+                observation.add_uncertainty(
+                    "Detailed browser perception did not complete successfully."
+                )
+
+            # Use browser context supplied by the detailed perception result.
+            # Do not independently select a URL or Firefox window.
+            observation.url = detailed.get("browser_url")
+            observation.window_title = detailed.get("window_title")
+
+            if not observation.url:
+                observation.add_uncertainty(
+                    "Browser URL is unavailable from the selected Firefox frame."
+                )
+
+            if not observation.window_title:
+                observation.add_uncertainty(
+                    "Active Firefox window title is unavailable."
+                )
+
+
+            if not observation.page_title:
+                observation.add_uncertainty(
+                    "Selected webpage title was not independently verified."
+                )
+
+            # Collection is useful if accessibility evidence was obtained,
+            # even when URL or window-title evidence is missing.
+            has_accessibility_evidence = bool(
+                observation.visible_text
+                or observation.accessibility_tree
+            )
+
+            observation.success = has_accessibility_evidence
+
+            if not has_accessibility_evidence:
+                observation.add_uncertainty(
+                    "No accessibility evidence was collected."
+                )
+
+        except Exception as exc:
+            observation.success = False
+            observation.add_uncertainty(
+                f"Browser observation failed: {type(exc).__name__}."
+            )
 
         print("\n========== BROWSER OBSERVATION DEBUG ==========")
+        print("Source:", repr(observation.source))
         print("URL:", repr(observation.url))
         print("Window title:", repr(observation.window_title))
         print("Page title:", repr(observation.page_title))
         print("Visible text count:", len(observation.visible_text))
         print("Visible text sample:", observation.visible_text[:25])
         print("Observation success:", observation.success)
+        print("Identity verified:", observation.identity_verified)
+        print(
+            "Identity verification reason:",
+            observation.identity_verification_reason,
+        )
+        print("Uncertainties:", observation.uncertainties)
         print("================================================\n")
 
         return observation

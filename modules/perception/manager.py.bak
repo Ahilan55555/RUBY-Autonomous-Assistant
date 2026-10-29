@@ -1,0 +1,281 @@
+from modules.automation.accessibility import (
+    get_ui_elements,
+    find_application,
+    find_active_document,
+    find_selected_browser_document
+)
+
+from modules.perception.ui_element import (
+    create_ui_element
+)
+
+from modules.perception.ocr_perception import (
+    observe as observe_ocr
+)
+
+from modules.perception.fusion import (
+    merge
+)
+
+
+INTERACTIVE_ROLES = {
+
+    "entry",
+
+    "push button",
+
+    "link",
+
+    "combo box",
+
+    "check box",
+
+    "toggle button",
+
+    "slider",
+
+    "radio button",
+
+    "menu item",
+
+    "list item",
+
+    "table cell"
+}
+
+
+class PerceptionManager:
+
+    def observe(
+        self,
+        app
+    ):
+
+        application = find_application(
+            app
+        )
+
+        if application is None:
+            return []
+
+        active_document = find_active_document(
+            application
+        )
+
+        elements = get_ui_elements(
+            active_document
+        )
+
+        print("\n========== RAW UI ELEMENTS ==========")
+
+        for e in elements:
+            print(
+                e["role"],
+                "|",
+                e["name"]
+            )
+
+        print("====================================\n")
+
+        clean = []
+
+        for element in elements:
+
+            if element["role"] not in INTERACTIVE_ROLES:
+                continue
+
+            bounds = element["bounds"]
+
+            if bounds is None:
+                continue
+
+            if bounds["width"] <= 0:
+                continue
+
+            if bounds["height"] <= 0:
+                continue
+
+            clean.append(
+
+                create_ui_element(
+                    source="accessibility",
+                    name=element["name"],
+                    role=element["role"],
+                    bounds=element["bounds"],
+                    states=element["states"],
+                    node=element["node"],
+                    application=app,
+                    document=active_document
+                )
+
+            )
+
+        ocr = observe_ocr()
+
+        clean.extend(
+            ocr
+        )
+
+        return merge(
+            clean
+        )
+
+
+    def observe_page_detailed(self, app):
+        """Observe a selected browser document with separated evidence sources."""
+        result = {
+            "success": False,
+            "elements": [],
+            "accessibility_elements": [],
+            "ocr_elements": [],
+            "ocr_attempted": False,
+            "ocr_succeeded": False,
+            "application_found": False,
+            "active_document_found": False,
+            "used_application_fallback": False,
+            "selected_tab": None,
+            "document_name": None,
+            "uncertainties": [],
+        }
+
+        application = find_application(app)
+        if application is None:
+            result["uncertainties"].append(
+                f"Application '{app}' could not be found."
+            )
+            return result
+
+        result["application_found"] = True
+
+        try:
+            selection = find_selected_browser_document(application)
+        except Exception as exc:
+            result["uncertainties"].append(
+                "Selected-document detection failed: "
+                f"{type(exc).__name__}."
+            )
+            return result
+
+        result["selected_tab"] = selection.get("tab_name")
+        result["document_name"] = selection.get("document_name")
+
+        if selection.get("uncertainty"):
+            result["uncertainties"].append(selection["uncertainty"])
+
+        document = selection.get("document")
+        if not selection.get("success") or document is None:
+            result["uncertainties"].append(
+                "Page-specific accessibility collection was skipped "
+                "because the selected document could not be identified."
+            )
+            return result
+
+        result["active_document_found"] = True
+
+        try:
+            elements = get_ui_elements(document)
+        except Exception as exc:
+            result["uncertainties"].append(
+                "Could not collect document accessibility elements: "
+                f"{type(exc).__name__}."
+            )
+            return result
+
+        accessibility_elements = []
+
+        for element in elements:
+            bounds = element.get("bounds")
+            if not bounds:
+                continue
+            if bounds.get("width", 0) <= 0 or bounds.get("height", 0) <= 0:
+                continue
+
+            accessibility_elements.append(
+                create_ui_element(
+                    source="accessibility",
+                    name=element.get("name", ""),
+                    role=element.get("role", ""),
+                    bounds=bounds,
+                    states=element.get("states", []),
+                    node=element.get("node"),
+                    application=app,
+                    document=document,
+                )
+            )
+
+        result["accessibility_elements"] = accessibility_elements
+
+        # OCR captures the application window, not just the selected document.
+        result["ocr_attempted"] = True
+
+        try:
+            ocr = observe_ocr(application=app, document=document)
+            result["ocr_succeeded"] = True
+            result["ocr_elements"] = list(ocr or [])
+
+            if result["ocr_elements"]:
+                result["uncertainties"].append(
+                    "OCR evidence comes from the application window and may "
+                    "include browser chrome or content outside the selected "
+                    "web document."
+                )
+        except Exception as exc:
+            result["uncertainties"].append(
+                f"OCR collection failed: {type(exc).__name__}."
+            )
+
+        # Preserve the existing merged-list interface for current consumers.
+        result["elements"] = merge(
+            result["accessibility_elements"] + result["ocr_elements"]
+        )
+
+        # Accessibility collection succeeded. OCR may fail independently.
+        result["success"] = True
+        return result
+
+    def observe_page(self, app):
+        """
+        Backward-compatible interface for existing consumers.
+        """
+        result = self.observe_page_detailed(app)
+        return result["elements"]
+
+
+    def find(
+        self,
+        app,
+        role=None,
+        text=None
+    ):
+
+        elements = self.observe(
+            app
+        )
+
+        if role is not None:
+
+            elements = [
+
+                element
+
+                for element in elements
+
+                if element["role"] == role
+
+            ]
+
+        if text is not None:
+
+            text = text.lower()
+
+            elements = [
+
+                element
+
+                for element in elements
+
+                if text in element["name"].lower()
+
+            ]
+
+        return elements

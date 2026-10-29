@@ -18,6 +18,10 @@ from modules.capabilities.browser.search import (
 from modules.capabilities.browser.open_url import (
     BrowserOpenURLCapability,
 )
+from modules.capabilities.browser.new_tab import (
+    BrowserOpenURLNewTabCapability,
+    BrowserSearchYouTubeNewTabCapability,
+)
 from modules.capabilities.browser.open_new_window import (
     BrowserOpenNewWindowCapability,
 )
@@ -124,6 +128,37 @@ def initialize_runtime():
 
         ]
     )
+    register_capability(
+        intent="browser",
+        target="open_url_new_tab",
+        capability=BrowserOpenURLNewTabCapability(),
+        purpose="Open a website in a new tab in a verified Firefox window.",
+        limitations=(
+            "Requires exactly one identifiable Firefox window "
+            "and verified tab navigation."
+        ),
+        examples=[
+            "open youtube in a new tab",
+            "open github.com in a new tab",
+        ],
+    )
+
+    register_capability(
+        intent="browser",
+        target="search_youtube_new_tab",
+        capability=BrowserSearchYouTubeNewTabCapability(),
+        purpose="Open YouTube search results in a new tab.",
+        limitations=(
+            "Requires a non-empty search query and exactly one "
+            "identifiable Firefox window."
+        ),
+        examples=[
+            "search robotics on youtube in a new tab",
+            "open youtube and search math in a new tab",
+            "find machine learning videos on youtube in a new tab",
+        ],
+    )
+
     register_capability(
         intent="browser",
         target="open_new_window",

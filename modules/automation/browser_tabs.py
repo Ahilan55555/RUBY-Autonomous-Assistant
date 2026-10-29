@@ -3,7 +3,15 @@ import gi
 
 from urllib.parse import urlparse
 
-from modules.automation.accessibility import get_browser_url
+from modules.automation.accessibility import (
+    get_browser_url,
+    get_browser_url_in_frame,
+    get_document_url,
+    find_browser_frame,
+    find_selected_browser_document_in_frame,
+)
+
+from modules.perception.manager import normalize_browser_url
 
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
@@ -12,7 +20,7 @@ from modules.automation.accessibility import (
     find_application,
     get_ui_elements,
 )
-
+from modules.automation.window_controller import activate_window
 
 class BrowserTabController:
     """Control Firefox tabs through the existing accessibility interface."""
@@ -26,9 +34,68 @@ class BrowserTabController:
             self.application = find_application("firefox")
         return self.application
 
-    def list_tabs(self):
+
+    def inspect_window(self, window_title):
+        """Inspect the selected webpage in one uniquely matched Firefox window."""
+        application = self._get_application()
+
+        if application is None:
+            return {
+                "success": False,
+                "error": "Firefox accessibility application not found.",
+            }
+
+        frame_result = find_browser_frame(application, window_title)
+
+        if not frame_result.get("success"):
+            return {
+                "success": False,
+                "error": frame_result.get(
+                    "uncertainty",
+                    "Could not identify the Firefox window frame.",
+                ),
+            }
+
+        frame = frame_result["frame"]
+
+        selection = find_selected_browser_document_in_frame(frame)
+
+        if not selection.get("success"):
+            return {
+                "success": False,
+                "error": selection.get(
+                    "uncertainty",
+                    "Could not identify the selected webpage.",
+                ),
+                "window_title": window_title,
+            }
+
+        address_url = get_browser_url_in_frame(frame)
+        document_url = get_document_url(selection.get("document"))
+
+        return {
+            "success": True,
+            "window_title": window_title,
+            "selected_tab": selection.get("tab_name"),
+            "document_name": selection.get("document_name"),
+            "address_url": address_url,
+            "document_url": document_url,
+            "identity_verified": (
+                address_url is not None
+                and document_url is not None
+                and normalize_browser_url(address_url)
+                == normalize_browser_url(document_url)
+            ),
+        }
+
+
+    def list_tabs(self, window_title=None):
         """
         Return Firefox's visible browser tabs.
+
+        If window_title is supplied, inspect only the uniquely identified
+        Firefox accessibility frame for that window. Otherwise, preserve
+        the existing application-wide behavior.
 
         Sidebar tabs are excluded using their position. This follows the
         layout verified on the current desktop and may need adjustment if
@@ -42,9 +109,26 @@ class BrowserTabController:
                 "tabs": [],
             }
 
+        root = application
+
+        if window_title is not None:
+            frame_result = find_browser_frame(application, window_title)
+
+            if not frame_result.get("success"):
+                return {
+                    "success": False,
+                    "error": frame_result.get(
+                        "uncertainty",
+                        "Could not identify the requested Firefox window.",
+                    ),
+                    "tabs": [],
+                }
+
+            root = frame_result["frame"]
+
         tabs = []
 
-        for element in get_ui_elements(application):
+        for element in get_ui_elements(root):
             if element.get("role") != "page tab":
                 continue
 
@@ -80,6 +164,294 @@ class BrowserTabController:
             "success": True,
             "tabs": tabs,
         }
+
+    def select_tab(self, window_title, tab_name):
+        """
+        Select a uniquely named tab in one explicitly identified Firefox
+        window and verify that Firefox reports it as selected.
+
+        Tab names must be unique within the target window. This deliberately
+        refuses ambiguous matches instead of guessing.
+        """
+        if not isinstance(window_title, str) or not window_title.strip():
+            return {
+                "success": False,
+                "verified": False,
+                "error": "An explicit Firefox window title is required.",
+            }
+
+        if not isinstance(tab_name, str) or not tab_name.strip():
+            return {
+                "success": False,
+                "verified": False,
+                "error": "A non-empty tab name is required.",
+            }
+
+        window_title = window_title.strip()
+        tab_name = tab_name.strip()
+
+        try:
+            tabs_result = self.list_tabs(window_title=window_title)
+            if not tabs_result.get("success"):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Could not inspect tabs in the target window.",
+                    "details": tabs_result,
+                }
+
+            matches = [
+                tab for tab in tabs_result.get("tabs", [])
+                if tab.get("name", "").strip() == tab_name
+            ]
+
+            if len(matches) != 1:
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": (
+                        "The requested tab name must match exactly one tab "
+                        "in the target Firefox window."
+                    ),
+                    "match_count": len(matches),
+                    "available_tabs": [
+                        tab.get("name", "")
+                        for tab in tabs_result.get("tabs", [])
+                    ],
+                }
+
+            target = matches[0]
+            if target.get("selected"):
+                return {
+                    "success": True,
+                    "verified": True,
+                    "already_selected": True,
+                    "window_title": window_title,
+                    "tab": tab_name,
+                }
+
+            node = target.get("node")
+            if node is None:
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "The target tab has no accessibility node.",
+                }
+
+            action_interface = node.queryAction()
+            action_count = action_interface.nActions
+            switch_indexes = [
+                index
+                for index in range(action_count)
+                if action_interface.getName(index) == "switch"
+            ]
+
+            if len(switch_indexes) != 1:
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "The target tab does not expose one unique switch action.",
+                    "available_actions": [
+                        action_interface.getName(index)
+                        for index in range(action_count)
+                    ],
+                }
+
+            if not action_interface.doAction(switch_indexes[0]):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Firefox rejected the tab-switch accessibility action.",
+                }
+
+            import time
+            deadline = time.monotonic() + 3
+
+            while time.monotonic() < deadline:
+                time.sleep(0.1)
+                updated = self.list_tabs(window_title=window_title)
+                if not updated.get("success"):
+                    continue
+
+                selected = [
+                    tab for tab in updated.get("tabs", [])
+                    if tab.get("selected")
+                ]
+
+                if len(selected) == 1 and selected[0].get("name", "").strip() == tab_name:
+                    return {
+                        "success": True,
+                        "verified": True,
+                        "already_selected": False,
+                        "window_title": window_title,
+                        "tab": tab_name,
+                    }
+
+            return {
+                "success": False,
+                "verified": False,
+                "error": "The target tab was not confirmed as selected.",
+                "window_title": window_title,
+                "requested_tab": tab_name,
+            }
+
+        except Exception as error:
+            return {
+                "success": False,
+                "verified": False,
+                "error": f"{type(error).__name__}: {error}",
+            }
+
+    def select_tab_by_window_id(self, window_id, tab_name):
+        """Select and verify a uniquely named tab using a stable window ID."""
+        import time
+
+        if window_id is None or not str(window_id).strip():
+            return {
+                "success": False,
+                "verified": False,
+                "error": "A window ID is required.",
+            }
+
+        if not isinstance(tab_name, str) or not tab_name.strip():
+            return {
+                "success": False,
+                "verified": False,
+                "error": "A non-empty tab name is required.",
+            }
+
+        tab_name = tab_name.strip()
+
+        try:
+            title_result = self._get_window_title_for_id(window_id)
+            if not title_result.get("success"):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Could not resolve the target window.",
+                    "details": title_result,
+                }
+
+            tabs_result = self.list_tabs(
+                window_title=title_result["window_title"]
+            )
+            if not tabs_result.get("success"):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Could not inspect tabs in the target window.",
+                    "details": tabs_result,
+                }
+
+            matches = [
+                tab for tab in tabs_result.get("tabs", [])
+                if tab.get("name", "").strip() == tab_name
+            ]
+
+            if len(matches) != 1:
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "The requested tab name must match exactly one tab.",
+                    "match_count": len(matches),
+                    "available_tabs": [
+                        tab.get("name", "")
+                        for tab in tabs_result.get("tabs", [])
+                    ],
+                }
+
+            target = matches[0]
+
+            if target.get("selected"):
+                return {
+                    "success": True,
+                    "verified": True,
+                    "already_selected": True,
+                    "window_id": str(window_id),
+                    "tab": tab_name,
+                }
+
+            node = target.get("node")
+            if node is None:
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "The target tab has no accessibility node.",
+                }
+
+            action_interface = node.queryAction()
+            switch_indexes = [
+                index
+                for index in range(action_interface.nActions)
+                if action_interface.getName(index) == "switch"
+            ]
+
+            if len(switch_indexes) != 1:
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "The target tab does not expose one unique switch action.",
+                    "available_actions": [
+                        action_interface.getName(index)
+                        for index in range(action_interface.nActions)
+                    ],
+                }
+
+            if not action_interface.doAction(switch_indexes[0]):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Firefox rejected the tab-switch accessibility action.",
+                }
+
+            deadline = time.monotonic() + 3
+
+            while time.monotonic() < deadline:
+                time.sleep(0.1)
+
+                # Refresh the title after each switch; Firefox may change it.
+                title_result = self._get_window_title_for_id(window_id)
+                if not title_result.get("success"):
+                    continue
+
+                updated = self.list_tabs(
+                    window_title=title_result["window_title"]
+                )
+                if not updated.get("success"):
+                    continue
+
+                selected = [
+                    tab for tab in updated.get("tabs", [])
+                    if tab.get("selected")
+                ]
+
+                if (
+                    len(selected) == 1
+                    and selected[0].get("name", "").strip() == tab_name
+                ):
+                    return {
+                        "success": True,
+                        "verified": True,
+                        "already_selected": False,
+                        "window_id": str(window_id),
+                        "tab": tab_name,
+                        "window_title": title_result["window_title"],
+                    }
+
+            return {
+                "success": False,
+                "verified": False,
+                "error": "The target tab was not confirmed as selected.",
+                "window_id": str(window_id),
+                "requested_tab": tab_name,
+            }
+
+        except Exception as error:
+            return {
+                "success": False,
+                "verified": False,
+                "error": f"{type(error).__name__}: {error}",
+            }
 
     def get_active_tab(self):
         """Return the currently selected Firefox browser tab."""
@@ -408,8 +780,13 @@ class BrowserTabController:
                 "error": f"{type(error).__name__}: {error}",
             }
 
-    def navigate_current_tab(self, url):
-        """Navigate the active Firefox tab using X11 keyboard control."""
+    def navigate_current_tab(self, url, window_title=None):
+        """
+        Navigate a selected tab in one explicitly identified Firefox window.
+
+        Navigation is refused when the target window cannot be uniquely
+        identified or its current webpage identity cannot be verified.
+        """
         import subprocess
         import time
 
@@ -424,57 +801,102 @@ class BrowserTabController:
         if not url.startswith(("http://", "https://")):
             url = "https://" + url
 
-        active_result = self.get_active_tab()
+        requested = urlparse(url)
 
-        if not active_result.get("success"):
+        if not requested.hostname:
             return {
                 "success": False,
-                "error": "Could not identify the active Firefox tab.",
-                "details": active_result,
+                "error": "The requested URL has no valid hostname.",
             }
 
+        # Do not guess which Firefox window should receive navigation.
+        if not isinstance(window_title, str) or not window_title.strip():
+            return {
+                "success": False,
+                "error": (
+                    "A specific Firefox window title is required "
+                    "for safe navigation."
+                ),
+            }
+
+        window_title = window_title.strip()
+
         try:
-            # Find the Firefox window.
-            result = subprocess.run(
-                ["wmctrl", "-l", "-x"],
-                capture_output=True,
-                text=True,
-                check=True,
+            # Resolve the exact window title to one unique desktop window ID.
+            from modules.automation.window_controller import (
+                find_window_by_exact_title,
             )
 
-            firefox_windows = [
-                line.split(None, 3)
-                for line in result.stdout.splitlines()
-                if "firefox" in line.lower()
-            ]
+            window_result = find_window_by_exact_title(window_title)
 
-            if not firefox_windows:
+            if not window_result.get("success"):
                 return {
                     "success": False,
-                    "error": "No Firefox window found.",
+                    "error": "Could not uniquely identify the target window.",
+                    "details": window_result,
                 }
 
-            # Activate Firefox.
-            window_id = firefox_windows[0][0]
+            window_id = window_result["window_id"]
 
-            subprocess.run(
-                ["wmctrl", "-ia", window_id],
-                check=True,
-                capture_output=True,
-                text=True,
+            # Verify the currently selected document in this exact window.
+            before = self.inspect_window(window_title)
+
+            if not before.get("success"):
+                return {
+                    "success": False,
+                    "error": "Could not inspect the target Firefox window.",
+                    "details": before,
+                }
+
+            if before.get("identity_verified") is not True:
+                return {
+                    "success": False,
+                    "error": (
+                        "The target window's selected webpage identity "
+                        "could not be verified."
+                    ),
+                    "observation": before,
+                }
+
+            # Activate the specific window and verify activation.
+            activation = activate_window(
+                window_id,
+                expected_title_fragment="Mozilla Firefox",
             )
 
-            time.sleep(0.5)
+            if not activation.get("success"):
+                return {
+                    "success": False,
+                    "error": "Could not activate the target Firefox window.",
+                    "details": activation,
+                }
 
-            # Focus the address bar, enter the URL, and navigate.
+            time.sleep(0.3)
+
+            # Reinspect after activation. Refuse to type if the selected
+            # document is no longer verifiable.
+            before = self.inspect_window(window_title)
+
+            if (
+                not before.get("success")
+                or before.get("identity_verified") is not True
+            ):
+                return {
+                    "success": False,
+                    "error": (
+                        "The target webpage could not be verified "
+                        "after window activation."
+                    ),
+                    "observation": before,
+                }
+
             subprocess.run(
                 ["xdotool", "key", "--clearmodifiers", "ctrl+l"],
                 check=True,
                 capture_output=True,
                 text=True,
+                timeout=3,
             )
-
-            time.sleep(0.3)
 
             subprocess.run(
                 [
@@ -489,6 +911,7 @@ class BrowserTabController:
                 check=True,
                 capture_output=True,
                 text=True,
+                timeout=10,
             )
 
             subprocess.run(
@@ -496,25 +919,58 @@ class BrowserTabController:
                 check=True,
                 capture_output=True,
                 text=True,
+                timeout=3,
             )
 
-            # Verify that Firefox reached the requested destination.
-            requested = urlparse(url)
+            # Verify the destination using the same window's accessibility
+            # frame, not the application-wide selected-tab listing.
             expected_host = (requested.hostname or "").lower()
             expected_path = requested.path.rstrip("/") or "/"
+            deadline = time.monotonic() + 10
 
-            for _ in range(10):
+            last_observation = None
+
+            while time.monotonic() < deadline:
                 time.sleep(0.5)
-                observed = self.get_tab_urls()
 
-                if not observed.get("success"):
+                # The title can change after navigation, so find the window
+                # by its stable ID and read its current title.
+                windows_result = subprocess.run(
+                    ["wmctrl", "-l"],
+                    capture_output=True,
+                    text=True,
+                    timeout=3,
+                    check=True,
+                )
+
+                current_titles = []
+
+                for line in windows_result.stdout.splitlines():
+                    parts = line.split(None, 3)
+
+                    if len(parts) != 4:
+                        continue
+
+                    if parts[0].lower() == window_id.lower():
+                        current_titles.append(parts[3])
+
+                if len(current_titles) != 1:
                     continue
 
-                tabs = observed.get("tabs", [])
-                if not tabs or not tabs[0].get("url"):
+                current_title = current_titles[0]
+                last_observation = self.inspect_window(current_title)
+
+                if not last_observation.get("success"):
                     continue
 
-                actual_url = tabs[0]["url"]
+                if last_observation.get("identity_verified") is not True:
+                    continue
+
+                actual_url = last_observation.get("document_url")
+
+                if not actual_url:
+                    continue
+
                 actual = urlparse(actual_url)
                 actual_host = (actual.hostname or "").lower()
                 actual_path = actual.path.rstrip("/") or "/"
@@ -525,26 +981,30 @@ class BrowserTabController:
                 ):
                     return {
                         "success": True,
+                        "window_id": window_id,
+                        "window_title": current_title,
                         "url": actual_url,
                         "requested_url": url,
-                        "tab": tabs[0]["name"],
+                        "tab": last_observation.get("selected_tab"),
                         "request_submitted": True,
                         "verified": True,
+                        "identity_verified": True,
                     }
 
             return {
-                "success": True,
-                "url": url,
-                "tab": active_result["tab"]["name"],
+                "success": False,
+                "error": (
+                    "Navigation was submitted, but the destination "
+                    "could not be verified in the target window."
+                ),
+                "window_id": window_id,
+                "requested_url": url,
                 "request_submitted": True,
                 "verified": False,
-                "warning": (
-                    "Navigation was submitted, but the destination "
-                    "could not be verified within 5 seconds."
-                ),
+                "last_observation": last_observation,
             }
 
-        except Exception as error:
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
             return {
                 "success": False,
                 "error": f"{type(error).__name__}: {error}",
@@ -552,42 +1012,390 @@ class BrowserTabController:
           
 
         
-    def open_new_tab(self, url):
-        """Open a URL in a new Firefox tab and report the request result."""
+    def _get_window_title_for_id(self, window_id):
+        """Resolve the current desktop title for one stable window ID."""
         import subprocess
 
-        if not isinstance(url, str) or not url.strip():
+        if window_id is None or not str(window_id).strip():
             return {
                 "success": False,
-                "error": "A non-empty URL is required.",
+                "error": "A window ID is required.",
             }
-
-        url = url.strip()
 
         try:
             result = subprocess.run(
-                ["firefox", "--new-tab", url],
+                ["wmctrl", "-l"],
                 capture_output=True,
                 text=True,
-                timeout=10,
+                timeout=3,
+                check=True,
             )
 
-            if result.returncode != 0:
+            matches = []
+
+            for line in result.stdout.splitlines():
+                parts = line.split(None, 3)
+                if len(parts) != 4:
+                    continue
+
+                try:
+                    same_window = (
+                        int(parts[0], 16) == int(str(window_id), 16)
+                    )
+                except ValueError:
+                    same_window = (
+                        parts[0].strip().lower()
+                        == str(window_id).strip().lower()
+                    )
+
+                if same_window:
+                    matches.append(parts[3])
+
+            if len(matches) != 1:
                 return {
                     "success": False,
-                    "error": result.stderr.strip()
-                    or "Firefox rejected the new-tab request.",
+                    "error": (
+                        "The window ID did not resolve to exactly one "
+                        "visible desktop window."
+                    ),
+                    "match_count": len(matches),
+                    "window_id": str(window_id),
                 }
 
             return {
                 "success": True,
-                "url": url,
-                "request_submitted": True,
-                "verified": False,
+                "window_id": str(window_id),
+                "window_title": matches[0],
             }
 
-        except Exception as error:
+        except (OSError, subprocess.SubprocessError) as error:
             return {
                 "success": False,
+                "error": f"{type(error).__name__}: {error}",
+                "window_id": str(window_id),
+            }
+
+    def open_new_tab(self, url, window_title=None):
+        """
+        Open a URL in a new tab of one explicitly identified Firefox window.
+
+        Success requires evidence that:
+        - the target window was uniquely identified;
+        - the original selected webpage was verified;
+        - a new tab appeared in the same window;
+        - the new tab is selected and its destination URL is verified.
+
+        A submitted keyboard request alone is never considered success.
+        """
+        import subprocess
+        import time
+
+        from modules.automation.window_controller import (
+            find_window_by_exact_title,
+        )
+
+        if not isinstance(url, str) or not url.strip():
+            return {
+                "success": False,
+                "verified": False,
+                "error": "A non-empty URL is required.",
+            }
+
+        if not isinstance(window_title, str) or not window_title.strip():
+            return {
+                "success": False,
+                "verified": False,
+                "error": "An explicit Firefox window title is required.",
+            }
+
+        url = url.strip()
+        if not url.startswith(("https://", "http://")):
+            url = "https://" + url
+
+        requested = urlparse(url)
+        if not requested.hostname:
+            return {
+                "success": False,
+                "verified": False,
+                "error": "The requested URL has no valid hostname.",
+            }
+
+        window_title = window_title.strip()
+
+        try:
+            window_result = find_window_by_exact_title(window_title)
+            if not window_result.get("success"):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Could not uniquely identify the target window.",
+                    "details": window_result,
+                }
+
+            window_id = window_result["window_id"]
+
+            before = self.inspect_window(window_title)
+            if (
+                not before.get("success")
+                or before.get("identity_verified") is not True
+                or not before.get("selected_tab")
+                or not before.get("document_url")
+            ):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "The original selected webpage could not be verified.",
+                    "observation": before,
+                }
+
+            tabs_before = self.list_tabs(window_title=window_title)
+            if not tabs_before.get("success"):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Could not enumerate tabs in the target window.",
+                    "details": tabs_before,
+                }
+
+            original_tab = before["selected_tab"]
+            original_url = before["document_url"]
+            original_count = len(tabs_before.get("tabs", []))
+            selected_before = [
+                tab for tab in tabs_before["tabs"] if tab.get("selected")
+            ]
+
+            if (
+                len(selected_before) != 1
+                or selected_before[0].get("name") != original_tab
+                or original_count < 1
+            ):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "The original selected tab is ambiguous.",
+                    "tabs": tabs_before.get("tabs", []),
+                }
+
+            activation = activate_window(
+                window_id,
+                expected_title_fragment="Mozilla Firefox",
+            )
+            if not activation.get("success"):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Could not activate the target Firefox window.",
+                    "details": activation,
+                }
+
+            time.sleep(0.3)
+
+            # Recheck the selected webpage after activating the window.
+            before_active = self.inspect_window(window_title)
+            if (
+                not before_active.get("success")
+                or before_active.get("identity_verified") is not True
+                or before_active.get("selected_tab") != original_tab
+                or before_active.get("document_url") != original_url
+            ):
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": (
+                        "The original tab changed or became unverifiable "
+                        "during window activation."
+                    ),
+                    "observation": before_active,
+                }
+
+            # Firefox's address-bar Alt+Enter opens the entered URL in a
+            # new tab in the currently active Firefox window.
+            subprocess.run(
+                ["xdotool", "key", "--clearmodifiers", "ctrl+l"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+            subprocess.run(
+                [
+                    "xdotool", "type", "--clearmodifiers",
+                    "--delay", "25", "--", url,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            subprocess.run(
+                ["xdotool", "key", "--clearmodifiers", "alt+Return"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+
+            expected_host = (requested.hostname or "").lower()
+            expected_path = requested.path.rstrip("/") or "/"
+            deadline = time.monotonic() + 12
+            last_observation = None
+
+            while time.monotonic() < deadline:
+                time.sleep(0.5)
+
+                windows_result = subprocess.run(
+                    ["wmctrl", "-l"],
+                    capture_output=True,
+                    text=True,
+                    timeout=3,
+                    check=True,
+                )
+
+                matching_titles = []
+                for line in windows_result.stdout.splitlines():
+                    parts = line.split(None, 3)
+                    if len(parts) != 4:
+                        continue
+                    try:
+                        same_window = int(parts[0], 16) == int(window_id, 16)
+                    except ValueError:
+                        same_window = parts[0].lower() == window_id.lower()
+
+                    if same_window:
+                        matching_titles.append(parts[3])
+
+                if len(matching_titles) != 1:
+                    continue
+
+                current_title = matching_titles[0]
+                last_observation = self.inspect_window(current_title)
+
+                if (
+                    not last_observation.get("success")
+                    or last_observation.get("identity_verified") is not True
+                ):
+                    continue
+
+                actual_url = last_observation.get("document_url")
+                if not actual_url:
+                    continue
+
+                actual = urlparse(actual_url)
+                actual_host = (actual.hostname or "").lower()
+                actual_path = actual.path.rstrip("/") or "/"
+
+                host_matches = (
+                    actual_host == expected_host
+                    or actual_host.removeprefix("www.")
+                    == expected_host.removeprefix("www.")
+                )
+                if not host_matches or actual_path != expected_path:
+                    continue
+
+                tabs_after = self.list_tabs(window_title=current_title)
+                if not tabs_after.get("success"):
+                    continue
+
+                after_tabs = tabs_after.get("tabs", [])
+                selected_after = [
+                    tab for tab in after_tabs if tab.get("selected")
+                ]
+
+                original_still_present = any(
+                    tab.get("name") == original_tab
+                    for tab in after_tabs
+                )
+
+                destination_tab = last_observation.get("selected_tab")
+
+                if (
+                    len(after_tabs) <= original_count
+                    or len(selected_after) != 1
+                    or selected_after[0].get("name") != destination_tab
+                    or not original_still_present
+                    or not destination_tab
+                    or destination_tab == original_tab
+                ):
+                    continue
+
+                # Verify that the original tab remains present without
+                # switching away from the destination tab.
+                if not original_still_present:
+                    return {
+                        "success": False,
+                        "verified": False,
+                        "request_submitted": True,
+                        "error": (
+                            "The destination opened, but the original tab "
+                            "could not be confirmed as present."
+                        ),
+                        "window_id": window_id,
+                        "original_tab": original_tab,
+                        "original_url_before": original_url,
+                        "requested_url": url,
+                    }
+
+                # Verify that the destination is still the selected tab
+                # and that its document URL matches the requested URL.
+                destination_after = self.inspect_window(current_title)
+
+                if (
+                    not destination_after.get("success")
+                    or destination_after.get("identity_verified") is not True
+                    or destination_after.get("selected_tab") != destination_tab
+                    or not destination_after.get("document_url")
+                    or normalize_browser_url(
+                        destination_after["document_url"]
+                    ) != normalize_browser_url(actual_url)
+                ):
+                    return {
+                        "success": False,
+                        "verified": False,
+                        "request_submitted": True,
+                        "error": (
+                            "The destination tab could not be verified "
+                            "without switching tabs."
+                        ),
+                        "destination_observation_after": destination_after,
+                        "window_id": window_id,
+                        "requested_url": url,
+                    }
+
+                last_observation = destination_after
+                actual_url = destination_after["document_url"]
+                return {
+                    "success": True,
+                    "verified": True,
+                    "identity_verified": True,
+                    "request_submitted": True,
+                    "window_id": window_id,
+                    "window_title": current_title,
+                    "original_tab": original_tab,
+                    "original_url_before": original_url,
+                    "original_tab_still_present": True,
+                    "tab_count_before": original_count,
+                    "tab_count_after": len(after_tabs),
+                    "tab": last_observation.get("selected_tab"),
+                    "url": actual_url,
+                    "requested_url": url,
+                }
+
+            return {
+                "success": False,
+                "verified": False,
+                "request_submitted": True,
+                "error": (
+                    "The new tab and its destination could not be verified "
+                    "in the target Firefox window."
+                ),
+                "window_id": window_id,
+                "requested_url": url,
+                "last_observation": last_observation,
+            }
+
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            return {
+                "success": False,
+                "verified": False,
                 "error": f"{type(error).__name__}: {error}",
             }

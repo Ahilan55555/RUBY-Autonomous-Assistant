@@ -73,6 +73,92 @@ def get_browser_url(application):
 
     elements = get_ui_elements(application)
 
+    def normalize_url(candidate):
+        candidate = str(candidate or "").strip()
+
+        if not candidate or " " in candidate:
+            return None
+
+        if candidate.startswith(("http://", "https://")):
+            return candidate
+
+        # Accept a domain with an optional path.
+        first_part = candidate.split("/", 1)[0]
+
+        if "." in first_part and not candidate.startswith("/"):
+            return "https://" + candidate
+
+        return None
+
+    # Priority 1: editable text from combo boxes.
+    # Inspect all combo boxes before using accessible names.
+    for element in elements:
+        if element.get("role") != "combo box":
+            continue
+
+        node = element.get("node")
+
+        if node is None:
+            continue
+
+        try:
+            interface = node.queryEditableText()
+            value = interface.getText(0, -1)
+            url = normalize_url(value)
+
+            if url:
+                return url
+
+        except Exception:
+            continue
+
+    # Priority 2: text interface from combo boxes.
+    for element in elements:
+        if element.get("role") != "combo box":
+            continue
+
+        node = element.get("node")
+
+        if node is None:
+            continue
+
+        try:
+            interface = node.queryText()
+            value = interface.getText(0, -1)
+            url = normalize_url(value)
+
+            if url:
+                return url
+
+        except Exception:
+            continue
+
+    # Priority 3: accessible names, only if text interfaces yielded nothing.
+    for element in elements:
+        if element.get("role") != "combo box":
+            continue
+
+        url = normalize_url(element.get("name", ""))
+
+        if url:
+            return url
+
+    return None
+
+
+def get_browser_url_in_frame(frame):
+    """
+    Read the URL only from Firefox's identified address-bar element.
+
+    Returns None if the address bar cannot be identified uniquely
+    or its current value cannot be read reliably.
+    """
+    if frame is None:
+        return None
+
+    elements = get_ui_elements(frame)
+    address_bars = []
+
     for element in elements:
         if element.get("role") != "combo box":
             continue
@@ -81,45 +167,89 @@ def get_browser_url(application):
         if node is None:
             continue
 
-        candidates = []
+        try:
+            attributes = node.get_attributes() or {}
+        except Exception:
+            continue
 
-        for interface_name in ("queryEditableText", "queryText"):
-            try:
-                interface = getattr(node, interface_name)()
-                text = interface.getText(0, -1).strip()
+        # Identify Firefox's actual address bar, not webpage search boxes.
+        if (
+            attributes.get("id") == "urlbar-input"
+            and attributes.get("tag") == "input"
+            and "urlbar-input" in attributes.get("class", "").split()
+        ):
+            address_bars.append((element, node))
 
-                if text:
-                    candidates.append(text)
+    # Fail closed if the address bar is missing or ambiguous.
+    if len(address_bars) != 1:
+        return None
 
-            except Exception:
-                pass
+    element, node = address_bars[0]
 
-        name = str(element.get("name", "")).strip()
+    # Prefer the address bar's live editable-text value.
+    try:
+        value = node.queryEditableText().getText(0, -1)
+    except Exception:
+        value = None
 
-        if name:
-            candidates.append(name)
+    # Do not fall back to a placeholder such as
+    # "Search with Google or enter address".
+    value = str(value or "").strip()
 
-        for candidate in candidates:
-            if candidate.startswith(("http://", "https://")):
-                return candidate
+    if not value or any(char.isspace() for char in value):
+        return None
 
-            # Accept a domain even when Firefox omits the scheme.
-            if (
-                "." in candidate
-                and " " not in candidate
-                and "/" not in candidate
-            ):
-                return "https://" + candidate
+    # Firefox may omit the scheme from the address-bar text.
+    if value.startswith(("http://", "https://")):
+        return value
 
-            # Accept a domain followed by a path.
-            if (
-                "/" in candidate
-                and " " not in candidate
-                and "." in candidate.split("/")[0]
-            ):
-                return "https://" + candidate
+    # Accept a hostname with an optional path, query, or fragment.
+    from urllib.parse import urlsplit
 
-    return None
+    candidate = "https://" + value
+    parsed = urlsplit(candidate)
+
+    if not parsed.hostname or "." not in parsed.hostname:
+        return None
+
+    if parsed.username or parsed.password:
+        return None
+
+    return candidate
+
+def get_document_url(document):
+    """
+    Read the URL reported by the webpage's accessibility document.
+
+    Returns None if the document URL is missing or ambiguous.
+    """
+    if document is None:
+        return None
+
+    try:
+        attributes = document.queryDocument().getAttributes()
+    except Exception:
+        return None
+
+    urls = []
+
+    for attribute in attributes or []:
+        if not isinstance(attribute, str):
+            continue
+
+        key, separator, value = attribute.partition(":")
+
+        if separator and key.strip() == "DocURL":
+            value = value.strip()
+            if value:
+                urls.append(value)
+
+    # Fail closed if the URL is missing or reported ambiguously.
+    if len(urls) != 1:
+        return None
+
+    return urls[0]
+
 
 def print_tree(
     node,
@@ -472,6 +602,263 @@ def find_active_document(
 
     return candidates[0][1]["node"]
 
+
+def find_browser_frame(application, window_title):
+    """
+    Find exactly one Firefox accessibility frame matching an OS window title.
+
+    A title match is a mapping heuristic, not proof of webpage identity.
+    """
+    if application is None or not isinstance(window_title, str):
+        return {
+            "success": False,
+            "frame": None,
+            "uncertainty": "Firefox application or window title is unavailable.",
+        }
+
+    wanted = window_title.strip()
+    if not wanted:
+        return {
+            "success": False,
+            "frame": None,
+            "uncertainty": "Firefox window title is empty.",
+        }
+
+    frames = [
+        element
+        for element in get_ui_elements(application)
+        if element.get("role") == "frame"
+        and element.get("node") is not None
+        and (element.get("name") or "").strip() == wanted
+    ]
+
+    if len(frames) != 1:
+        return {
+            "success": False,
+            "frame": None,
+            "uncertainty": (
+                "Could not map the OS window title to exactly one "
+                "Firefox accessibility frame."
+            ),
+        }
+
+    return {
+        "success": True,
+        "frame": frames[0]["node"],
+        "frame_name": wanted,
+        "uncertainty": (
+            "Frame association is based on an exact title match."
+        ),
+    }
+
+
+def find_selected_browser_document_in_frame(frame):
+    """
+    Find the selected Firefox tab and matching webpage document
+    within one accessibility frame.
+    """
+    if frame is None:
+        return {
+            "success": False,
+            "document": None,
+            "tab_name": None,
+            "document_name": None,
+            "uncertainty": "Firefox accessibility frame is unavailable.",
+        }
+
+    # Reuse the existing selection logic, but restrict its search scope.
+    return find_selected_browser_document(frame)
+
+
+def find_selected_browser_document(application):
+    """
+    Find the webpage document structurally associated with Firefox's
+    selected browser tab.
+
+    The selected tab's accessibility relationship is followed to its
+    browser container. The document must have that container's internal
+    browser frame as its parent.
+
+    This establishes a structural association, not independent
+    verification of the document's URL or identity.
+    """
+
+    if application is None:
+        return {
+            "success": False,
+            "document": None,
+            "tab_name": None,
+            "document_name": None,
+            "uncertainty": "Firefox accessibility application is unavailable.",
+        }
+
+    elements = get_ui_elements(application)
+    selected_tabs = []
+
+    # Find exactly one selected Firefox browser tab.
+    for element in elements:
+        if element.get("role") != "page tab":
+            continue
+
+        node = element.get("node")
+        if node is None:
+            continue
+
+        try:
+            attributes = node.get_attributes() or {}
+            parent = node.get_parent()
+            parent_attributes = (
+                parent.get_attributes() or {}
+                if parent is not None
+                else {}
+            )
+            states = " ".join(element.get("states", [])).lower()
+        except Exception:
+            continue
+
+        if attributes.get("tag") != "tab":
+            continue
+
+        if "tabbrowser-tab" not in attributes.get("class", "").split():
+            continue
+
+        if parent_attributes.get("id") != "tabbrowser-tabs":
+            continue
+
+        if "selected" in states:
+            selected_tabs.append(node)
+
+    if len(selected_tabs) != 1:
+        return {
+            "success": False,
+            "document": None,
+            "tab_name": None,
+            "document_name": None,
+            "uncertainty": (
+                "Could not identify exactly one selected Firefox browser tab."
+            ),
+        }
+
+    selected_tab = selected_tabs[0]
+    tab_name = (selected_tab.name or "").strip()
+
+    if not tab_name:
+        return {
+            "success": False,
+            "document": None,
+            "tab_name": None,
+            "document_name": None,
+            "uncertainty": "The selected browser tab has no accessible name.",
+        }
+
+    # Follow the selected tab's accessibility relationships to the
+    # browser container containing its internal browser frame.
+    browser_frames = []
+
+    try:
+        relations = selected_tab.getRelationSet()
+
+        for relation in relations:
+            for index in range(relation.getNTargets()):
+                target = relation.getTarget(index)
+
+                try:
+                    target_attributes = target.get_attributes() or {}
+                except Exception:
+                    continue
+
+                # Use the observed Firefox browser-container structure.
+                if target_attributes.get("tag") != "hbox":
+                    continue
+
+                if (
+                    "browserSidebarContainer"
+                    not in target_attributes.get("class", "").split()
+                ):
+                    continue
+
+                try:
+                    for child_index in range(target.childCount):
+                        child = target.getChildAtIndex(child_index)
+
+                        try:
+                            child_attributes = child.get_attributes() or {}
+                            child_role = child.getRoleName()
+                        except Exception:
+                            continue
+
+                        if (
+                            child_role == "internal frame"
+                            and child_attributes.get("tag") == "browser"
+                        ):
+                            browser_frames.append(child)
+                except Exception:
+                    continue
+
+    except Exception:
+        pass
+
+    # Multiple frames mean that the structural association is ambiguous.
+    if len(browser_frames) != 1:
+        return {
+            "success": False,
+            "document": None,
+            "tab_name": tab_name,
+            "document_name": None,
+            "uncertainty": (
+                "Could not identify exactly one browser frame through "
+                "the selected tab's accessibility relationships."
+            ),
+        }
+
+    browser_frame = browser_frames[0]
+
+    # Match the webpage document by its actual accessibility parent,
+    # rather than by comparing document and tab names.
+    matching_documents = []
+
+    for element in elements:
+        if element.get("role") != "document web":
+            continue
+
+        document = element.get("node")
+        if document is None:
+            continue
+
+        try:
+            parent = document.get_parent()
+            same_parent = parent == browser_frame
+        except Exception:
+            same_parent = False
+
+        if same_parent:
+            matching_documents.append(element)
+
+    if len(matching_documents) != 1:
+        return {
+            "success": False,
+            "document": None,
+            "tab_name": tab_name,
+            "document_name": None,
+            "uncertainty": (
+                "The selected tab's browser frame did not identify "
+                "exactly one webpage document."
+            ),
+        }
+
+    chosen = matching_documents[0]
+
+    return {
+        "success": True,
+        "document": chosen.get("node"),
+        "tab_name": tab_name,
+        "document_name": (chosen.get("name") or "").strip(),
+        "uncertainty": (
+            "The document is structurally associated with the selected "
+            "tab through Firefox's accessibility tree. URL-to-document "
+            "identity has not been independently verified."
+        ),
+    }
 
 def inspect_point(
     application,

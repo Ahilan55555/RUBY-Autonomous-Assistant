@@ -1,3 +1,4 @@
+import re
 import json
 import time
 
@@ -227,8 +228,10 @@ class LLMPlanner:
 
             "browser": {
                 "open_url",
+                "open_url_new_tab",
                 "search_google",
                 "search_youtube",
+                "search_youtube_new_tab",
                 "ask_chatgpt"
             }
         }
@@ -396,6 +399,41 @@ class LLMPlanner:
         if action == ("browser", "open_new_window"):
             return False
 
+        # Distinguish a new tab from a new window and current-tab navigation.
+        new_tab_requested = any(
+            phrase in text
+            for phrase in (
+                "new tab",
+                "another tab",
+                "additional tab",
+                "second tab",
+                "one more tab",
+            )
+        )
+
+        search_requested_for_tab = any(
+            phrase in text
+            for phrase in ("search", "find", "look up", "look for")
+        )
+
+        new_tab_actions = {
+            ("browser", "open_url_new_tab"),
+            ("browser", "search_youtube_new_tab"),
+        }
+
+        if new_tab_requested:
+            if search_requested_for_tab and "youtube" in text:
+                return action == (
+                    "browser",
+                    "search_youtube_new_tab",
+                )
+
+            return action == ("browser", "open_url_new_tab")
+
+        # Do not use a new-tab capability when no new tab was requested.
+        if action in new_tab_actions:
+            return False
+
         # Search capabilities require search-like intent.
         search_requested = any(
             phrase in text
@@ -490,8 +528,10 @@ class LLMPlanner:
 
         query_required = {
             ("browser", "open_url"),
+            ("browser", "open_url_new_tab"),
             ("browser", "search_google"),
             ("browser", "search_youtube"),
+            ("browser", "search_youtube_new_tab"),
             ("browser", "ask_chatgpt"),
             ("screen", "click_text"),
             ("screen", "double_click_text"),
@@ -1384,6 +1424,142 @@ Do not include:
                 goal=goal,
                 tasks=validated_tasks,
             )
+
+        # --------------------------------------------------------
+        # Deterministic handling for explicit new-tab requests.
+        # --------------------------------------------------------
+
+        new_tab_goal = " ".join(goal.lower().split())
+        new_tab_requested = any(
+            phrase in new_tab_goal
+            for phrase in (
+                "new tab",
+                "another tab",
+                "additional tab",
+                "second tab",
+                "one more tab",
+            )
+        )
+
+        if new_tab_requested:
+            search_requested = any(
+                phrase in new_tab_goal
+                for phrase in ("search", "find", "look up", "look for")
+            )
+            youtube_requested = "youtube" in new_tab_goal
+
+            if search_requested and youtube_requested:
+                match = re.search(
+                    r"\b(?:search|find|look\s+up|look\s+for)\s+(.+)",
+                    goal,
+                    flags=re.IGNORECASE,
+                )
+                query = match.group(1).strip() if match else ""
+
+                # Remove tab instructions and the YouTube destination.
+                query = re.sub(
+                    r"\s+(?:in|on)\s+(?:a\s+)?new\s+tab\b.*$",
+                    "",
+                    query,
+                    flags=re.IGNORECASE,
+                )
+                query = re.sub(
+                    r"\s+(?:on|in)\s+youtube\b.*$",
+                    "",
+                    query,
+                    flags=re.IGNORECASE,
+                )
+                query = query.strip(" \t\r\n.,!?\"'")
+
+                required_action = ("browser", "search_youtube_new_tab")
+                task_query = query
+            else:
+                match = re.search(
+                    r"\b(?:open|launch|start)\s+(.+?)\s+"
+                    r"(?:in|as)\s+(?:a\s+)?new\s+tab\b",
+                    goal,
+                    flags=re.IGNORECASE,
+                )
+                query = match.group(1).strip() if match else ""
+                query = query.strip(" \t\r\n.,!?\"'")
+
+                required_action = ("browser", "open_url_new_tab")
+                task_query = query
+
+            if not task_query:
+                print(
+                    "[Planner] New-tab request detected, but the "
+                    "website or search query could not be extracted."
+                )
+                return None
+
+            available_actions = {
+                (capability.get("intent"), capability.get("target"))
+                for capability in runtime_capabilities
+                if isinstance(capability, dict)
+            }
+
+            if required_action not in available_actions:
+                print(
+                    "[Planner] Required new-tab capability is not registered:",
+                    required_action,
+                )
+                return None
+
+            tasks_data = [
+                {
+                    "intent": required_action[0],
+                    "target": required_action[1],
+                    "query": task_query,
+                }
+            ]
+
+            print(
+                "[Planner] Deterministic action selected:",
+                f"{required_action[0]}/{required_action[1]}",
+                "query=",
+                task_query,
+            )
+
+            semantic_result = self._validate_plan_semantics(
+                tasks_data=tasks_data,
+                goal=goal,
+                runtime_capabilities=runtime_capabilities,
+            )
+
+            if (
+                not semantic_result
+                or not semantic_result.get("valid")
+            ):
+                print(
+                    "[Planner] Deterministic new-tab plan "
+                    "failed semantic validation."
+                )
+                return None
+
+            validated_tasks = []
+
+            for item in semantic_result["tasks"]:
+                task = self._validate_task(item, goal=goal)
+
+                if task is None:
+                    print(
+                        "[Planner] Deterministic new-tab plan "
+                        "failed task validation."
+                    )
+                    return None
+
+                validated_tasks.append(task)
+
+            if not validated_tasks:
+                print(
+                    "[Planner] Deterministic new-tab plan "
+                    "contains no executable tasks."
+                )
+                return None
+
+            print("[Planner] Deterministic new-tab plan validated.")
+            return Plan(goal=goal, tasks=validated_tasks)
 
         # --------------------------------------------------------
         # Build prompt.

@@ -11,8 +11,12 @@ from modules.agents.browser_navigation_agent import (
 )
 from core.browser_states import BrowserState
 from core.decision import Decision
+import subprocess
 
-
+from modules.automation.window_controller import (
+    find_window_by_exact_title,
+    get_active_window_id,
+)
 
 
 class BrowserSearchCapability(Capability):
@@ -42,6 +46,157 @@ class BrowserSearchCapability(Capability):
             step.target
         )
 
+    @staticmethod
+    def _normalize_window_id(window_id):
+        """Normalize decimal and hexadecimal window IDs for comparison."""
+
+        value = str(window_id).strip()
+
+        if not value:
+            return None
+
+        try:
+            return int(value, 0)
+        except ValueError:
+            try:
+                return int(value, 10)
+            except ValueError:
+                return None
+
+    def _get_verified_firefox_title(self, expected_window_id=None):
+        """Select a verified Firefox window without guessing.
+
+        An explicit window ID selects the requested window.
+        Otherwise, use the active window and refuse to guess.
+        """
+
+        active_window_id = None
+
+        if expected_window_id is None:
+            active = get_active_window_id()
+
+            if not isinstance(active, dict) or active.get("success") is not True:
+                print(
+                    "[Browser Capability] Active window is unavailable; "
+                    "refusing to guess."
+                )
+                return None
+
+            active_window_id = self._normalize_window_id(
+                active.get("window_id", "")
+            )
+
+            if active_window_id is None:
+                print(
+                    "[Browser Capability] Active window ID is invalid; "
+                    "refusing to guess."
+                )
+                return None
+
+        try:
+            result = subprocess.run(
+                ["wmctrl", "-l"],
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=True,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(
+                "[Browser Capability] Could not list desktop windows:",
+                exc,
+            )
+            return None
+
+        windows = []
+
+        for line in result.stdout.splitlines():
+            parts = line.split(None, 3)
+
+            if len(parts) != 4:
+                continue
+
+            window_id = self._normalize_window_id(parts[0])
+            title = parts[3].strip()
+
+            if window_id is None:
+                continue
+
+            if "mozilla firefox" in title.casefold():
+                windows.append({
+                    "window_id": window_id,
+                    "window_title": title,
+                })
+
+        # An explicitly requested window must match exactly.
+        if expected_window_id is not None:
+            expected_id = self._normalize_window_id(
+                expected_window_id
+            )
+
+            if expected_id is None:
+                print(
+                    "[Browser Capability] "
+                    "Explicit window ID is invalid."
+                )
+                return None
+
+            candidates = [
+                window for window in windows
+                if window["window_id"] == expected_id
+            ]
+
+            if len(candidates) != 1:
+                print(
+                    "[Browser Capability] "
+                    "The requested Firefox window was not found uniquely."
+                )
+                return None
+
+        else:
+            # Only use the active window; never guess between Firefox windows.
+            candidates = [
+                window for window in windows
+                if window["window_id"] == active_window_id
+            ]
+
+            if len(candidates) != 1:
+                print(
+                    "[Browser Capability] The active window is not a "
+                    "uniquely identifiable Firefox window."
+                )
+                return None
+
+        selected = candidates[0]
+
+        resolved = self.navigator._resolve_verified_window(
+            selected["window_title"]
+        )
+
+        if not resolved.get("success"):
+            print(
+                "[Browser Capability] Firefox window failed verification:",
+                resolved.get("error"),
+            )
+            return None
+
+        resolved_id = self._normalize_window_id(
+            resolved.get("window_id", "")
+        )
+
+        if resolved_id != selected["window_id"]:
+            print(
+                "[Browser Capability] Selected window identity mismatch."
+            )
+            return None
+
+        print(
+            "[Browser Capability] Verified Firefox window:",
+            selected["window_title"],
+        )
+
+        return selected
+
     def build_plan(
         self,
         step,
@@ -61,23 +216,63 @@ class BrowserSearchCapability(Capability):
 
         print("\n===== ENSURE WEBSITE =====")
 
+        print("\n===== ENSURE WEBSITE =====")
+
+
+        # Step 1: Find and verify one unambiguous Firefox window.
+        expected_window_id = mission.context.get(
+            "expected_window_id"
+        )
+
+        window_info = self._get_verified_firefox_title(
+            expected_window_id=expected_window_id
+        )
+
+        if window_info is None:
+            print(
+                "[Browser Capability] Navigation aborted because "
+                "the foreground Firefox window could not be selected "
+                "and verified."
+            )
+            return None
+
+
+        window_id = window_info["window_id"]
+        window_title = window_info["window_title"]
+
+        print(
+            "[Browser Capability] Verified target window:",
+            window_title,
+        )
+
+        # Step 2: Navigate only within the explicitly identified window.
         if target == "search_google":
-            navigation_success = self.navigator.open_google()
+            navigation_success = self.navigator.open_google(
+                policy="current",
+                window_title=window_title,
+            )
 
         elif target == "search_youtube":
-            navigation_success = self.navigator.open_youtube()
+            navigation_success = self.navigator.open_youtube(
+                policy="current",
+                window_title=window_title,
+            )
 
         elif target == "ask_chatgpt":
-            navigation_success = self.navigator.open_chatgpt()
+            navigation_success = self.navigator.open_chatgpt(
+                policy="current",
+                window_title=window_title,
+            )
 
         else:
             print(f"Unknown browser target: {target}")
             return None
 
+        # Step 3: Stop if navigation was not verified.
         if not navigation_success:
             print(
-                "[Browser Capability] Navigation failed. "
-                "Aborting plan creation."
+                "[Browser Capability] Navigation failed or could not "
+                "be verified. Aborting plan creation."
             )
             return None
 
@@ -92,56 +287,29 @@ class BrowserSearchCapability(Capability):
 
         if target == "search_google":
 
-            textbox = self.ui.find_best(
-
+            textbox = self.ui.find_best_in_verified_browser_page(
                 app="Firefox",
-
-                role="text_input",
-
-                text="search"
-
+                role="text_input"
             )
 
         elif target == "search_youtube":
 
-            textbox = self.ui.find_best(
-
+            textbox = self.ui.find_best_in_verified_browser_page(
                 app="Firefox",
-
-                role="text_input",
-
-                text="search"
-
+                role="text_input"
             )
-
 
         elif target == "ask_chatgpt":
 
-            textbox = self.ui.find_best(
+            textbox = self.ui.find_best_in_verified_browser_page(
                 app="Firefox",
                 role="entry",
                 text="Chat with ChatGPT"
             )
 
-            if textbox is None:
-
-                textbox = self.ui.find_best(
-                    app="Firefox",
-                    role="entry"
-                )
-
-            if textbox is None:
-
-                textbox = self.ui.find_best(
-                    app="Firefox",
-                    role="text_input"
-                )
-
         else:
+            textbox = None
 
-            print(f"Unknown browser target: {target}")
-
-            return None
 
         print("\n========== TEXTBOX ==========")
         print(textbox)
@@ -158,6 +326,9 @@ class BrowserSearchCapability(Capability):
             query
 
         )
+
+        task.parameters["expected_window_id"] = window_id
+        task.parameters["browser_window_title"] = window_title
 
         print("\n========== ACTION QUEUE ==========")
 
@@ -191,7 +362,7 @@ class BrowserSearchCapability(Capability):
 
         return plan
 
-    
+
 
     def observe(self):
 
@@ -202,14 +373,23 @@ class BrowserSearchCapability(Capability):
         mission,
         decision
     ):
-
-        return {
-
+        result = {
             "action": decision.action,
-
-            "reason": decision.reason
-
+            "reason": decision.reason,
         }
+
+        # decide() has already verified that a Google or YouTube
+        # search reached BrowserState.SEARCH_RESULTS before allowing
+        # the search mission to continue.
+        target = mission.context.get("search_target")
+
+        if (
+            decision.action == "continue"
+            and target in ("search_google", "search_youtube")
+        ):
+            result["verified"] = True
+
+        return result
 
     def cleanup(
         self,

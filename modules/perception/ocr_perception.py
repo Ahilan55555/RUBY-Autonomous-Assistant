@@ -17,78 +17,61 @@ from modules.perception.ui_element import (
 
 def observe(
     application=None,
-    document=None
+    document=None,
+    window_id=None
 ):
+    """
+    Capture OCR from an explicitly supplied window when available.
 
-    # -----------------------------------------
-    # Capture the application window
-    # -----------------------------------------
+    If window_id is omitted, preserve the existing application-window
+    resolution behavior for backward compatibility.
+    """
 
-    if application:
-
-        window = get_application_window_id(
-            application
-        )
-
-        if not window["success"]:
+    if window_id is None:
+        if not application:
             return []
 
-        window_id = window["window_id"]
+        window = get_application_window_id(application)
 
-        result = capture_window_by_id(
-            window_id
-        )
+        if not window.get("success"):
+            return []
 
-    else:
+        window_id = window.get("window_id")
 
+    if window_id is None:
         return []
+
+    result = capture_window_by_id(window_id)
 
     if not result or not result.get("success"):
         return []
 
-    boxes = read_screen_boxes(
-        result["path"]
-    )
+    boxes = read_screen_boxes(result["path"])
 
     elements = []
 
     for box in boxes:
-
-        text = box.get(
-            "text",
-            ""
-        ).strip()
+        text = box.get("text", "").strip()
 
         if not text:
             continue
 
         elements.append(
-
             create_ui_element(
-
                 source="ocr",
-
                 name=text,
-
                 role="text",
-
                 bounds={
                     "x": box["x"],
                     "y": box["y"],
                     "width": box["w"],
                     "height": box["h"]
                 },
-
                 states=[],
-
                 node=None,
-
                 application=application,
-
                 document=document
-
             )
-
         )
 
     return elements

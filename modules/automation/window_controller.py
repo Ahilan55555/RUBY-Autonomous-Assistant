@@ -1,5 +1,22 @@
 import subprocess
 
+def normalize_window_id(window_id):
+    """Normalize hexadecimal and decimal window IDs to an integer."""
+
+    value = str(window_id).strip()
+
+    if not value:
+        return None
+
+    try:
+        return int(value, 0)
+    except ValueError:
+        try:
+            return int(value, 10)
+        except ValueError:
+            return None
+
+
 def list_windows():
 
     result = subprocess.run(
@@ -42,6 +59,160 @@ def get_active_window():
         "title": result.stdout.strip()
     }
 
+def get_active_window_info():
+    """
+    Retrieve the active desktop window ID and title.
+
+    Both values are obtained using the same xdotool window ID,
+    avoiding separate active-window lookups.
+    """
+    try:
+        active = subprocess.run(
+            ["xdotool", "getactivewindow"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+
+        if active.returncode != 0:
+            return {
+                "success": False,
+                "error": active.stderr.strip()
+                or "Could not determine the active window ID.",
+            }
+
+        window_id = active.stdout.strip()
+
+        if not window_id:
+            return {
+                "success": False,
+                "error": "Active window ID was empty.",
+            }
+
+        title_result = subprocess.run(
+            ["xdotool", "getwindowname", window_id],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+
+        if title_result.returncode != 0:
+            return {
+                "success": False,
+                "error": title_result.stderr.strip()
+                or "Could not determine the active window title.",
+            }
+
+        return {
+            "success": True,
+            "window_id": window_id,
+            "title": title_result.stdout.strip(),
+        }
+
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {
+            "success": False,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+def activate_window(window_id, expected_title_fragment=None, timeout=2.0):
+    """
+    Activate a specific desktop window and verify that it became active.
+
+    If expected_title_fragment is supplied, the active window title must
+    contain that fragment. This does not establish webpage identity.
+    """
+    import time
+
+    if window_id is None:
+        return {
+            "success": False,
+            "error": "A window ID is required.",
+        }
+
+    window_id = str(window_id).strip()
+
+    if not window_id:
+        return {
+            "success": False,
+            "error": "The window ID is empty.",
+        }
+
+    try:
+        result = subprocess.run(
+            ["wmctrl", "-ia", window_id],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+
+        if result.returncode != 0:
+            return {
+                "success": False,
+                "error": (
+                    result.stderr.strip()
+                    or "Window activation command failed."
+                ),
+            }
+
+        deadline = time.monotonic() + timeout
+
+        while time.monotonic() < deadline:
+            active = subprocess.run(
+                ["xdotool", "getactivewindow"],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+
+            if active.returncode == 0:
+                active_id = active.stdout.strip()
+
+                if normalize_window_id(active_id) == normalize_window_id(window_id):
+                    title_result = subprocess.run(
+                        ["xdotool", "getwindowname", active_id],
+                        capture_output=True,
+                        text=True,
+                        timeout=timeout,
+                    )
+
+                    title = title_result.stdout.strip()
+
+                    if (
+                        expected_title_fragment
+                        and expected_title_fragment.casefold()
+                        not in title.casefold()
+                    ):
+                        return {
+                            "success": False,
+                            "error": (
+                                "The activated window title does not "
+                                "match the expected application."
+                            ),
+                            "window_id": active_id,
+                            "title": title,
+                        }
+
+                    return {
+                        "success": True,
+                        "window_id": active_id,
+                        "title": title,
+                    }
+
+            time.sleep(0.1)
+
+        return {
+            "success": False,
+            "error": "The requested window did not become active.",
+        }
+
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {
+            "success": False,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
 def get_application_window_id(
     application
 ):
@@ -108,6 +279,67 @@ def get_application_window_id(
     return {
         "success": True,
         "window_id": valid_windows[-1]
+    }
+
+
+def find_window_by_exact_title(title):
+    """
+    Find exactly one visible desktop window whose title matches exactly.
+
+    Returns a window ID only when there is one unambiguous match.
+    """
+    if not isinstance(title, str) or not title.strip():
+        return {
+            "success": False,
+            "error": "A non-empty window title is required.",
+        }
+
+    try:
+        result = subprocess.run(
+            ["wmctrl", "-l"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {
+            "success": False,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+    if result.returncode != 0:
+        return {
+            "success": False,
+            "error": result.stderr.strip() or "Could not list windows.",
+        }
+
+    matches = []
+
+    for line in result.stdout.splitlines():
+        parts = line.split(None, 3)
+
+        if len(parts) < 4:
+            continue
+
+        window_id, window_title = parts[0], parts[3]
+
+        if window_title.strip() == title.strip():
+            matches.append(window_id)
+
+    if len(matches) != 1:
+        return {
+            "success": False,
+            "error": (
+                "Expected exactly one window with the requested title; "
+                f"found {len(matches)}."
+            ),
+        }
+
+    return {
+        "success": True,
+        "window_id": matches[0],
+        "title": title.strip(),
     }
 
 def focus_window(title):

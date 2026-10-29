@@ -88,68 +88,135 @@ def find_accessibility_text(
     text,
     app="Firefox"
 ):
+    """
+    Find a matching, showing accessibility element.
 
-    from modules.perception.manager import (
-        PerceptionManager
+    Uses page-specific accessibility evidence rather than merged OCR
+    and accessibility results. Bounds must intersect the captured screen.
+    This does not guarantee that the target is unobstructed or clickable.
+    """
+    from PIL import Image
+
+    from modules.perception.manager import PerceptionManager
+    from modules.automation.window_controller import (
+        get_application_window_id,
     )
+
+    target = (text or "").strip().casefold()
+
+    if not target:
+        return {
+            "success": False,
+            "error": "Target text is empty.",
+        }
 
     perception = PerceptionManager()
+    observation = perception.observe_page_detailed(app)
 
-    elements = perception.observe(
-        app
-    )
+    if not observation.get("success"):
+        return {
+            "success": False,
+            "error": "Detailed page observation failed.",
+        }
 
-    target = text.lower().strip()
+    # Do not select targets when the selected browser document
+    # could not be identified.
+    if not observation.get("active_document_found"):
+        return {
+            "success": False,
+            "error": "Selected browser document was not verified.",
+        }
+
+    elements = observation.get("accessibility_elements", [])
+
+    # Use the current captured screen dimensions as a conservative
+    # boundary check. This does not establish webpage-viewport visibility.
+    try:
+        screen = Image.open("temp/fullscreen.png")
+        screen_width, screen_height = screen.size
+    except Exception as exc:
+        return {
+            "success": False,
+            "error": (
+                "Could not read screen dimensions: "
+                f"{type(exc).__name__}."
+            ),
+        }
+
+    interactive_roles = {
+        "entry",
+        "push button",
+        "link",
+        "combo box",
+        "check box",
+        "toggle button",
+        "slider",
+        "radio button",
+        "menu item",
+        "list item",
+        "table cell",
+    }
 
     exact_matches = []
     partial_matches = []
 
     for element in elements:
-
-        name = element.get(
-            "name",
-            ""
-        )
+        name = (element.get("name") or "").strip()
 
         if not name:
             continue
 
-        name_normalized = name.lower().strip()
+        name_normalized = name.casefold()
+        role = (element.get("role") or "").casefold()
 
-        bounds = element.get(
-            "bounds"
-        )
-
-        if not bounds:
+        if role not in interactive_roles:
             continue
 
-        if bounds["width"] <= 0:
+        bounds = element.get("bounds")
+
+        if not isinstance(bounds, dict):
             continue
 
-        if bounds["height"] <= 0:
+        x = bounds.get("x")
+        y = bounds.get("y")
+        width = bounds.get("width")
+        height = bounds.get("height")
+
+        if any(
+            value is None
+            for value in (x, y, width, height)
+        ):
             continue
 
-        if bounds["x"] < 0:
+        if width <= 0 or height <= 0:
             continue
 
-        if bounds["y"] < 0:
+        # Reject elements whose bounds do not intersect the screen.
+
+        if (
+            x >= screen_width
+            or y >= screen_height
+            or x + width <= 0
+            or y + height <= 0
+        ):
             continue
 
-        # -----------------------------------------
-        # State filtering
-        # -----------------------------------------
+        # The click point must itself lie within the screen.
+        center_x = x + width // 2
+        center_y = y + height // 2
 
-        states = element.get(
-            "states"
-        ) or []
+        if not (
+            0 <= center_x < screen_width
+            and 0 <= center_y < screen_height
+        ):
+            continue
 
+        states = element.get("states") or []
         state_text = " ".join(
-            str(state).lower()
+            str(state).casefold()
             for state in states
         )
 
-        # A screen click should only target an
-        # element that is actually showing.
         if "showing" not in state_text:
             continue
 
@@ -159,108 +226,69 @@ def find_accessibility_text(
         if "enabled" not in state_text:
             continue
 
-        # -----------------------------------------
-        # Candidate
-        # -----------------------------------------
-
         candidate = {
             "text": name,
-            "x": (
-                bounds["x"]
-                + bounds["width"] // 2
-            ),
-            "y": (
-                bounds["y"]
-                + bounds["height"] // 2
-            ),
+            "x": center_x,
+            "y": center_y,
             "source": "accessibility",
-            "role": element.get(
-                "role"
-            ),
+            "role": role,
             "bounds": bounds,
-            "states": states
+            "states": states,
         }
-
-        # -----------------------------------------
-        # Prefer exact text matches
-        # -----------------------------------------
 
         if name_normalized == target:
-
-            exact_matches.append(
-                candidate
-            )
-
+            exact_matches.append(candidate)
         elif target in name_normalized:
+            partial_matches.append(candidate)
 
-            partial_matches.append(
-                candidate
-            )
-
-    # ---------------------------------------------
-    # Prefer exact visible/showing match
-    # ---------------------------------------------
-
-    matches = (
-        exact_matches
-        if exact_matches
-        else partial_matches
-    )
+    matches = exact_matches if exact_matches else partial_matches
 
     if not matches:
-
         return {
-            "success": False
+            "success": False,
+            "error": "No matching eligible accessibility target.",
         }
 
-    # ---------------------------------------------
-    # Prefer interactive roles
-    # ---------------------------------------------
-
     role_priority = {
+        "entry": 110,
         "push button": 100,
-        "link": 90,
-        "menu item": 80,
-        "list item": 70,
-        "button": 70
+        "button": 95,
+        "combo box": 90,
+        "check box": 85,
+        "toggle button": 85,
+        "radio button": 85,
+        "slider": 80,
+        "link": 75,
+        "menu item": 70,
+        "list item": 60,
+        "table cell": 10,
     }
 
     matches.sort(
-        key=lambda item:
-            role_priority.get(
-                item.get("role"),
-                0
-            ),
-        reverse=True
+        key=lambda item: role_priority.get(item["role"], 0),
+        reverse=True,
     )
+
+    print(
+        f"[Accessibility] Found {len(matches)} eligible candidates."
+    )
+
+    for index, candidate in enumerate(matches):
+        print(
+            f"[Accessibility] Candidate {index}: "
+            f"{candidate['text']} | role={candidate['role']} | "
+            f"position={candidate['x']},{candidate['y']}"
+        )
 
     selected = matches[0]
 
     print(
-        f"[Accessibility] "
-        f"Found {len(matches)} matching candidates."
-    )
-
-    for index, candidate in enumerate(matches):
-
-        print(
-            f"[Accessibility] "
-            f"Candidate {index}: "
-            f"{candidate['text']} | "
-            f"role={candidate['role']} | "
-            f"position="
-            f"{candidate['x']},"
-            f"{candidate['y']}"
-        )
-
-    print(
-        "[Accessibility] "
-        f"Selected: {selected['text']}"
+        f"[Accessibility] Selected: {selected['text']}"
     )
 
     return {
         "success": True,
-        **selected
+        **selected,
     }
 
 def find_text(
@@ -539,51 +567,73 @@ def screenshot(window_id=None):
     return result
 
 def double_click_text(text):
+    shot = screenshot()
 
-    image_path = screenshot()
+    if not shot or not shot.get("success") or not shot.get("path"):
+        return {
+            "success": False,
+            "error": "Could not capture the screen."
+        }
 
-    result = find_text(
-        text,
-        image_path
-    )
+    result = find_text(text, shot["path"])
 
-    if not result["success"]:
+    if not result.get("success"):
         return result
 
-    move_mouse(
-        result["x"],
-        result["y"]
-    )
+    x = result.get("x")
+    y = result.get("y")
 
+    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
+        return {
+            "success": False,
+            "error": "Target has invalid coordinates."
+        }
+
+    move_mouse(x, y)
     double_click()
 
     return {
-        "success": True
+        "success": True,
+        "x": x,
+        "y": y,
+        "source": result.get("source"),
+        "verified": False
     }
 
+
 def right_click_text(text):
+    shot = screenshot()
 
-    image_path = screenshot()
+    if not shot or not shot.get("success") or not shot.get("path"):
+        return {
+            "success": False,
+            "error": "Could not capture the screen."
+        }
 
-    result = find_text(
-        text,
-        image_path
-    )
+    result = find_text(text, shot["path"])
 
-    if not result["success"]:
+    if not result.get("success"):
         return result
 
-    move_mouse(
-        result["x"],
-        result["y"]
-    )
+    x = result.get("x")
+    y = result.get("y")
 
+    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
+        return {
+            "success": False,
+            "error": "Target has invalid coordinates."
+        }
+
+    move_mouse(x, y)
     right_click()
 
     return {
-        "success": True
+        "success": True,
+        "x": x,
+        "y": y,
+        "source": result.get("source"),
+        "verified": False
     }
-
 
 def type_at_text(
     text_to_find,

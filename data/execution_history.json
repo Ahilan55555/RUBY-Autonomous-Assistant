@@ -521,5 +521,576 @@
             "success": false,
             "error": "Unable to build plan"
         }
+    },
+    {
+        "timestamp": "2026-10-24 12:00:16.386625",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math video"
+        },
+        "result": {
+            "success": false,
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-24 12:00:49.533592",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 10:08:19.018588",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 10:08:35.922686",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 11:58:34.415671",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 12:46:15.282426",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 14:53:22.238551",
+        "task": {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "hello"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 14:53:39.697775",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 15:17:36.278831",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 15:19:34.599284",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 15:21:49.699107",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 15:40:19.136358",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 17:08:35.328025",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 17:18:59.057972",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-25 17:20:32.471545",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": null,
+            "status": "unverified",
+            "decision": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-25 20:52:32.520860",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": null,
+            "status": "unverified",
+            "decision": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-25 20:53:39.813133",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": null,
+            "status": "unverified",
+            "decision": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-25 20:54:34.656192",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:38:33.926773",
+        "task": {
+            "intent": "browser",
+            "target": "open_url_new_tab",
+            "query": "youtube"
+        },
+        "result": {
+            "success": false,
+            "attempted": true,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "result": {
+                "success": false,
+                "verified": false,
+                "error": "Could not uniquely identify and verify a Firefox window."
+            },
+            "error": "Could not uniquely identify and verify a Firefox window."
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:38:41.983555",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube_new_tab",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": true,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "result": {
+                "success": false,
+                "verified": false,
+                "error": "Could not uniquely identify and verify a Firefox window."
+            },
+            "error": "Could not uniquely identify and verify a Firefox window."
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:38:48.476272",
+        "task": {
+            "intent": "browser",
+            "target": "open_new_window",
+            "query": ""
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": true,
+            "status": "verified",
+            "result": {
+                "success": true,
+                "action": "open_new_window",
+                "request_submitted": true,
+                "verified": true,
+                "new_window_ids": [
+                    "41947211"
+                ],
+                "message": "A new visible Firefox window was detected."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:42:30.890573",
+        "task": {
+            "intent": "browser",
+            "target": "open_url_new_tab",
+            "query": "youtube"
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": true,
+            "status": "verified",
+            "result": {
+                "success": true,
+                "verified": true,
+                "action": "browser.open_url_new_tab",
+                "url": "https://www.youtube.com",
+                "window_title": "Ruby project handoff \u2014 Mozilla Firefox"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:43:19.881367",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube_new_tab",
+            "query": "math"
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": true,
+            "status": "verified",
+            "result": {
+                "success": true,
+                "verified": true,
+                "action": "browser.search_youtube_new_tab",
+                "url": "https://www.youtube.com/results?search_query=math",
+                "window_title": "Ruby project handoff \u2014 Mozilla Firefox"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:43:28.807542",
+        "task": {
+            "intent": "browser",
+            "target": "open_new_window",
+            "query": ""
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": true,
+            "status": "verified",
+            "result": {
+                "success": true,
+                "action": "open_new_window",
+                "request_submitted": true,
+                "verified": true,
+                "new_window_ids": [
+                    "41948855"
+                ],
+                "message": "A new visible Firefox window was detected."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:44:53.536344",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "science"
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": null,
+            "status": "unverified",
+            "decision": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "YouTube search results detected from URL."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:56:59.444736",
+        "task": {
+            "intent": "browser",
+            "target": "open_url_new_tab",
+            "query": "youtube"
+        },
+        "result": {
+            "success": false,
+            "attempted": true,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "result": {
+                "success": false,
+                "verified": false,
+                "action": "browser.open_url_new_tab",
+                "url": "https://www.youtube.com",
+                "window_title": "Ruby project handoff \u2014 Mozilla Firefox",
+                "error": "New-tab navigation failed or was not verified."
+            },
+            "error": "New-tab navigation failed or was not verified."
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:57:37.955859",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube_new_tab",
+            "query": "math"
+        },
+        "result": {
+            "success": false,
+            "attempted": true,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "result": {
+                "success": false,
+                "verified": false,
+                "action": "browser.search_youtube_new_tab",
+                "url": "https://www.youtube.com/results?search_query=math",
+                "window_title": "Ruby project handoff \u2014 Mozilla Firefox",
+                "error": "New-tab navigation failed or was not verified."
+            },
+            "error": "New-tab navigation failed or was not verified."
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:57:49.959199",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "science"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:57:58.831107",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "science"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
+    },
+    {
+        "timestamp": "2026-10-26 18:58:18.432214",
+        "task": {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "math|math"
+        },
+        "result": {
+            "success": true,
+            "attempted": true,
+            "executed": true,
+            "verified": null,
+            "status": "unverified",
+            "decision": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            },
+            "result": {
+                "action": "continue",
+                "reason": "Screen action completed."
+            }
+        }
+    },
+    {
+        "timestamp": "2026-10-29 14:08:21.657580",
+        "task": {
+            "intent": "browser",
+            "target": "search_youtube",
+            "query": "hello"
+        },
+        "result": {
+            "success": false,
+            "attempted": false,
+            "executed": false,
+            "verified": false,
+            "status": "failed",
+            "error": "Unable to build plan"
+        }
     }
 ]

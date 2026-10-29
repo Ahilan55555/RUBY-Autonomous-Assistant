@@ -32,6 +32,57 @@ class UIAgent:
 
         self.reasoner = ReasoningAgent()
 
+    def _get_valid_element_center(self, element):
+        """Return a safe screen-coordinate center or None."""
+
+        if not isinstance(element, dict):
+            return None
+
+        bounds = element.get("bounds")
+
+        if not isinstance(bounds, dict):
+            return None
+
+        required = ("x", "y", "width", "height")
+
+        if any(key not in bounds for key in required):
+            return None
+
+        values = [bounds[key] for key in required]
+
+        # Reject booleans and non-numeric values.
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            for value in values
+        ):
+            return None
+
+        x, y, width, height = values
+
+        if width <= 0 or height <= 0:
+            return None
+
+        # Use the same screen image source as screen_actions.py.
+        try:
+            from PIL import Image
+
+            with Image.open("temp/fullscreen.png") as screen:
+                screen_width, screen_height = screen.size
+        except Exception:
+            return None
+
+        center_x = x + width // 2
+        center_y = y + height // 2
+
+        if not (
+            0 <= center_x < screen_width
+            and 0 <= center_y < screen_height
+        ):
+            return None
+
+        return center_x, center_y
+
     def find_textbox(
         self,
         app
@@ -66,48 +117,33 @@ class UIAgent:
             role="link"
         )
 
-    def click(
-        self,
-        element
-    ):
+    def click(self, element):
 
         if element is None:
-
             return {
                 "success": False,
-                "error": "Element not found"
+                "error": "Element not found",
             }
 
-        bounds = element.get("bounds")
+        center = self._get_valid_element_center(element)
 
-        if bounds is None:
-
+        if center is None:
             return {
                 "success": False,
-                "error": "Element has no bounds"
+                "error": "Element bounds are invalid or outside the screen",
             }
 
-        x = (
-            bounds["x"] +
-            bounds["width"] // 2
-        )
+        x, y = center
 
-        y = (
-            bounds["y"] +
-            bounds["height"] // 2
-        )
-
-        move_mouse(
-            x,
-            y
-        )
-
+        move_mouse(x, y)
         left_click()
 
         return {
-            "success": True
+            "success": True,
+            "x": x,
+            "y": y,
+            "verified": False,
         }
-
 
     def find(
         self,
@@ -141,6 +177,46 @@ class UIAgent:
             text
         )
 
+    def find_best_in_verified_browser_page(
+        self,
+        app,
+        role=None,
+        text=None
+    ):
+        """
+        Select an element only from a browser document whose URL identity
+        has been verified by PerceptionManager.
+        """
+        detailed = self.perception.observe_page_detailed(app)
+
+        if not isinstance(detailed, dict):
+            print("[UIAgent] Browser observation returned an invalid result.")
+            return None
+
+        if detailed.get("success") is not True:
+            print("[UIAgent] Browser observation failed.")
+            return None
+
+        if detailed.get("identity_verified") is not True:
+            print(
+                "[UIAgent] Browser identity is unverified; "
+                "refusing to select an element."
+            )
+            return None
+
+        elements = detailed.get("accessibility_elements")
+
+        if not isinstance(elements, list) or not elements:
+            print("[UIAgent] No page-specific accessibility elements found.")
+            return None
+
+        # Select only from the verified selected document.
+        # Do not mix OCR or elements from other Firefox windows.
+        return self.reasoner.find_best_element(
+            elements,
+            role=role,
+            text=text
+        )
     def click_and_type(
         self,
         element,
@@ -270,29 +346,29 @@ class UIAgent:
         }
 
 
-    def hover(
-        self,
-        element
-    ):
+    def hover(self, element):
 
         if element is None:
-
             return {
-                "success": False
+                "success": False,
+                "error": "Element not found",
             }
 
-        bounds = element["bounds"]
+        center = self._get_valid_element_center(element)
 
-        move_mouse(
+        if center is None:
+            return {
+                "success": False,
+                "error": "Element bounds are invalid or outside the screen",
+            }
 
-            bounds["x"] +
-            bounds["width"] // 2,
+        x, y = center
 
-            bounds["y"] +
-            bounds["height"] // 2
-
-        )
+        move_mouse(x, y)
 
         return {
-            "success": True
+            "success": True,
+            "x": x,
+            "y": y,
+            "verified": False,
         }

@@ -19,7 +19,7 @@ natural processing
 
 | Phase | What we do | Status |
 |---|---|---|
-| 1. Inspect execution contracts | Determine how actions are selected and how success/failure is represented | **Do now** |
+| 1. Inspect execution contracts | Determine how actions are selected and how success/failure is represented | |
 | 2. Fix execution reporting | Prevent failed or unverified actions from being reported as successful | Next |
 | 3. Stabilize planning | Correct capability selection, validate task schemas, reject invalid plans | Next |
 | 4. Unify context access | Make relevant world state available to planning and conversation through a shared interface | After the current bugs are understood |
