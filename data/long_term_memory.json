@@ -1,5 +1,5 @@
 {
-    "last_command": "open youtube and search hello",
+    "last_command": "hello",
     "command_usage": {
         "open youtube": 14,
         "open youtubbe": 49,
@@ -27,7 +27,7 @@
         "type hello on the text box of chatgpt and and send it": 1,
         "type hello on the text box of chatgpt": 1,
         "click on the send button": 1,
-        "hello": 30,
+        "hello": 31,
         "how r u": 10,
         "hio": 1,
         "open youtube and search hello in it": 2,
@@ -184,6 +184,7 @@
         "open youtube and search math in a new tab": 3,
         "search science in the existing youtube tab": 3,
         "type math on the search box": 1,
-        "search math on the search box of current tab": 1
+        "search math on the search box of current tab": 1,
+        "reate a file named helloworld.txt and write hello": 1
     }
 }

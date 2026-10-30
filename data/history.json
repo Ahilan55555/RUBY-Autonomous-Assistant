@@ -1392,5 +1392,7 @@
     "search science in the existing youtube tab",
     "type math on the search box",
     "search math on the search box of current tab",
-    "open youtube and search hello"
+    "open youtube and search hello",
+    "reate a file named helloworld.txt and write hello",
+    "hello"
 ]
