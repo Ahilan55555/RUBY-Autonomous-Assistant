@@ -53,7 +53,8 @@ def register_capability(
     target=None,
     purpose="",
     limitations="",
-    examples=None
+    examples=None,
+    parameters=None,
 ):
     """
     Registers a capability object.
@@ -79,7 +80,12 @@ def register_capability(
         "object": capability,
         "purpose": purpose,
         "limitations": limitations,
-        "examples": examples or []
+        "examples": examples or [],
+        "parameters": (
+            dict(parameters)
+            if parameters is not None
+            else None
+        ),
     }
 
 
@@ -109,7 +115,27 @@ def get_capability(
 
     return data["object"]
 
+def get_capability_definition(intent, target=None):
+    """
+    Return capability metadata without exposing its implementation.
+    """
 
+    if intent not in capabilities:
+        return None
+
+    data = capabilities[intent].get(target)
+
+    if data is None:
+        return None
+
+    return {
+        "intent": intent,
+        "target": target,
+        "purpose": data.get("purpose", ""),
+        "limitations": data.get("limitations", ""),
+        "examples": list(data.get("examples", [])),
+        "parameters": data.get("parameters"),
+    }
 # -------------------------------------------------
 # Has Capability
 # -------------------------------------------------
