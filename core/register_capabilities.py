@@ -1,3 +1,4 @@
+from core.capability_contracts import REQUIRED_QUERY, NO_PARAMETERS, FILE_WRITE_QUERY
 from core.capability_registry_v2 import (
     register_capability
 )
@@ -39,7 +40,8 @@ print(
 register_capability(
     "file",
     FileReadCapability(),
-    "read"
+    "read",
+    parameters=REQUIRED_QUERY,
 )
 
 register_capability(
@@ -55,7 +57,8 @@ register_capability(
         "create a folder projects/test",
         "create a folder /tmp/test",
         "create a folder ~/projects/test"
-    ]
+    ],
+    parameters=REQUIRED_QUERY,
 )
 register_capability(
     "file",
@@ -77,13 +80,15 @@ register_capability(
         "create a file called test.txt",
         "create an empty file /tmp/test.txt",
         "make a new file named notes.txt"
-    ]
+    ],
+    parameters=REQUIRED_QUERY,
 )
 
 register_capability(
     "file",
     FileListCapability(),
-    "list"
+    "list",
+    parameters=NO_PARAMETERS,
 )
 
 register_capability(
@@ -95,7 +100,8 @@ register_capability(
     examples=[
         "write Hello to /tmp/test.txt",
         "save Robotics to robotics.txt"
-    ]
+    ],
+    parameters=FILE_WRITE_QUERY,
 )
 
 # -----------------------------------------
@@ -112,7 +118,8 @@ register_capability(
         "show my current directory",
         "what is my current directory",
         "where am I in the terminal"
-    ]
+    ],
+    parameters=NO_PARAMETERS,
 )
 
 register_capability(
@@ -125,7 +132,8 @@ register_capability(
         "list the files here",
         "show the files in the current directory",
         "list my current directory"
-    ]
+    ],
+    parameters=NO_PARAMETERS,
 )
 
 register_capability(
@@ -137,7 +145,8 @@ register_capability(
     examples=[
         "run whoami",
         "show the current terminal user"
-    ]
+    ],
+    parameters=NO_PARAMETERS,
 )
 
 # -----------------------------------------
@@ -157,5 +166,6 @@ register_capability(
         "run the Python file test.py",
         "execute /tmp/ruby_python_test.py",
         "run /tmp/ruby_python_test.py"
-    ]
+    ],
+    parameters=REQUIRED_QUERY,
 )

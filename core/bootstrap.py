@@ -1,3 +1,4 @@
+from core.capability_contracts import REQUIRED_QUERY, NO_PARAMETERS, SCREEN_SCROLL_QUERY, SCREEN_TYPE_QUERY
 import importlib
 import os
 import asyncio
@@ -81,7 +82,8 @@ def initialize_runtime():
         examples=[
             "search python on google",
             "google AI news"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
     register_capability(
 
@@ -101,8 +103,9 @@ def initialize_runtime():
 
             "google AI news"
 
-        ]
+        ],
 
+        parameters=REQUIRED_QUERY,
     )
     register_capability(
 
@@ -126,7 +129,8 @@ def initialize_runtime():
 
             "open https://example.com"
 
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
     register_capability(
         intent="browser",
@@ -141,6 +145,7 @@ def initialize_runtime():
             "open youtube in a new tab",
             "open github.com in a new tab",
         ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -157,6 +162,7 @@ def initialize_runtime():
             "open youtube and search math in a new tab",
             "find machine learning videos on youtube in a new tab",
         ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -169,7 +175,8 @@ def initialize_runtime():
             "open another Firefox window",
             "open a new Firefox window",
             "launch another Firefox window"
-        ]
+        ],
+        parameters=NO_PARAMETERS,
     )
 
     register_capability(
@@ -190,8 +197,9 @@ def initialize_runtime():
 
             "find robot videos"
 
-        ]
+        ],
 
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -212,8 +220,9 @@ def initialize_runtime():
 
             "ask ChatGPT explain AI"
 
-        ]
+        ],
 
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -238,8 +247,9 @@ def initialize_runtime():
 
             "scroll up the page"
 
-        ]
+        ],
 
+        parameters=SCREEN_SCROLL_QUERY,
     )
     register_capability(
         intent="screen",
@@ -251,7 +261,8 @@ def initialize_runtime():
             "click the text box",
             "click Search",
             "click the Firefox button"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -263,7 +274,8 @@ def initialize_runtime():
         examples=[
             "double click the file",
             "double click Downloads"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -275,7 +287,8 @@ def initialize_runtime():
         examples=[
             "right click the folder",
             "right click Downloads"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -287,7 +300,8 @@ def initialize_runtime():
         examples=[
             "type hello into the search box",
             "type python into the text box"
-        ]
+        ],
+        parameters=SCREEN_TYPE_QUERY,
     )
 
     print("Runtime V2 capabilities registered.")
