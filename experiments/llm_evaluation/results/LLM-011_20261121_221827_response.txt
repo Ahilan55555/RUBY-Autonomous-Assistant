@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Write Hello Ruby into research_notes.txt",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "write",
+      "query": "research_notes.txt|Hello Ruby"
+    }
+  ]
+}

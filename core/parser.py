@@ -3,6 +3,17 @@ import re
 from core.grammar_registry import get_grammars
 
 
+def normalize_command_key(command):
+    """Normalize sentence punctuation for exact fixed-command lookup only.
+
+    Do not use this value to rewrite the original request, query, path,
+    history, or planner context.
+    """
+    if not isinstance(command, str):
+        raise TypeError("command must be a string")
+    return command.casefold().strip().rstrip(".,!?;:").strip()
+
+
 def parse_command(command):
 
     command = command.lower().strip()

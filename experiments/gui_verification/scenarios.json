@@ -1,0 +1,117 @@
+{
+  "seed": 20261124,
+  "bins": 5,
+  "smoothing": 1.0,
+  "calibration_trials_per_family": 400,
+  "evaluation_trials_per_family": 400,
+  "max_retries": 1,
+  "success_threshold": 0.80,
+  "failure_threshold": 0.20,
+  "scenario_families": [
+    {
+      "id": "fresh_ack_success",
+      "description": "Fresh observation with mostly successful acknowledgements.",
+      "observation": "fresh",
+      "execution_options": [
+        {
+          "weight": 0.95,
+          "profile": {
+            "apply_effect": true,
+            "acknowledgement": "success"
+          }
+        },
+        {
+          "weight": 0.05,
+          "profile": {
+            "apply_effect": false,
+            "acknowledgement": "success"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fresh_ack_lost",
+      "description": "Acknowledgement lost, but observation is fresh.",
+      "observation": "fresh",
+      "execution_options": [
+        {
+          "weight": 0.70,
+          "profile": {
+            "apply_effect": true,
+            "acknowledgement": "lost"
+          }
+        },
+        {
+          "weight": 0.30,
+          "profile": {
+            "apply_effect": false,
+            "acknowledgement": "lost"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stale_ack_lost",
+      "description": "Lost acknowledgement and stale observation.",
+      "observation": "stale",
+      "execution_options": [
+        {
+          "weight": 0.50,
+          "profile": {
+            "apply_effect": true,
+            "acknowledgement": "lost"
+          }
+        },
+        {
+          "weight": 0.50,
+          "profile": {
+            "apply_effect": false,
+            "acknowledgement": "lost"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stale_ack_success",
+      "description": "Successful acknowledgement with stale observation.",
+      "observation": "stale",
+      "execution_options": [
+        {
+          "weight": 0.90,
+          "profile": {
+            "apply_effect": true,
+            "acknowledgement": "success"
+          }
+        },
+        {
+          "weight": 0.10,
+          "profile": {
+            "apply_effect": false,
+            "acknowledgement": "success"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unavailable_ack_lost",
+      "description": "Lost acknowledgement and unavailable observation.",
+      "observation": "unavailable",
+      "execution_options": [
+        {
+          "weight": 0.50,
+          "profile": {
+            "apply_effect": true,
+            "acknowledgement": "lost"
+          }
+        },
+        {
+          "weight": 0.50,
+          "profile": {
+            "apply_effect": false,
+            "acknowledgement": "lost"
+          }
+        }
+      ]
+    }
+  ]
+}

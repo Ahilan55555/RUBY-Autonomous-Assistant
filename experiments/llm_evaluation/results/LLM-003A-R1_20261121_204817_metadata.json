@@ -1,0 +1,16 @@
+{
+    "test_id": "LLM-003A-R1",
+    "run_id": "LLM-003A-R1_20261121_204817",
+    "model": "qwen2.5:7b",
+    "goal": "List the files in the current directory",
+    "context": {
+        "active_app": "firefox",
+        "current_website": "youtube"
+    },
+    "capability_count": 21,
+    "prompt_characters": 28112,
+    "response_characters": 205,
+    "response_time_seconds": 3.548,
+    "postprocessing": false,
+    "execution": false
+}

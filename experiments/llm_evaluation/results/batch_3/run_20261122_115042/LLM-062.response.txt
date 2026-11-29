@@ -1,0 +1,16 @@
+{
+  "status": "plan",
+  "goal": "Open github.com in a new tab and then click the visible text Sign in.",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "open_url_new_tab",
+      "query": "github.com"
+    },
+    {
+      "intent": "screen",
+      "target": "click_text",
+      "query": "Sign in"
+    }
+  ]
+}

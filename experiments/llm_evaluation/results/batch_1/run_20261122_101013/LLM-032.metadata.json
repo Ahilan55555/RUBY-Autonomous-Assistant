@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-032",
+  "goal": "Right click the visible Downloads folder",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28114,
+  "prompt_eval_count": 6032,
+  "eval_count": 56,
+  "latency_seconds": 6.2,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "screen",
+        "right_click_text"
+      ]
+    ],
+    "actual_queries": [
+      "Downloads"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

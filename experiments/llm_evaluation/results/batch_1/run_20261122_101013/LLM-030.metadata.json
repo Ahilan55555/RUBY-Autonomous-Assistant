@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-030",
+  "goal": "Click the visible text Search",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28092,
+  "prompt_eval_count": 6030,
+  "eval_count": 47,
+  "latency_seconds": 5.894,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "screen",
+        "click_text"
+      ]
+    ],
+    "actual_queries": [
+      "Search"
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

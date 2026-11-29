@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-034",
+  "goal": "Could you show me what's inside notes.txt?",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28118,
+  "prompt_eval_count": 6038,
+  "eval_count": 58,
+  "latency_seconds": 11.436,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "file",
+        "read"
+      ]
+    ],
+    "actual_queries": [
+      "notes.txt"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

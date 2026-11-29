@@ -8,7 +8,7 @@ class BrowserObserver:
         self.perception = PerceptionManager()
         self.builder = ObservationBuilder()
 
-    def observe(self):
+    def observe(self, expected_window_id=None):
         # Build the observation using the existing accessibility pipeline.
         observation = self.builder.build([])
 
@@ -16,7 +16,13 @@ class BrowserObserver:
         observation.source = "browser"
 
         try:
-            detailed = self.perception.observe_page_detailed("firefox")
+            if expected_window_id is None:
+                detailed = self.perception.observe_page_detailed("firefox")
+            else:
+                detailed = self.perception.observe_page_detailed(
+                    "firefox",
+                    expected_window_id=expected_window_id,
+                )
 
             if not isinstance(detailed, dict):
                 raise TypeError(
@@ -65,10 +71,18 @@ class BrowserObserver:
                 detailed.get("identity_verification_reason")
                 or "Browser identity has not been independently verified."
             )
+            observation.navigation_context_verified = (
+                detailed.get("navigation_context_verified") is True
+            )
+            observation.navigation_context_reason = detailed.get(
+                "navigation_context_reason"
+            )
 
-            # A failed observation must never report verified identity.
+            # A failed observation must never report verified identity or
+            # navigation context.
             if not detailed.get("success"):
                 observation.identity_verified = False
+                observation.navigation_context_verified = False
                 observation.identity_verification_reason = (
                     "Browser identity is unverified because detailed "
                     "perception did not complete successfully."
@@ -81,6 +95,7 @@ class BrowserObserver:
             # Do not independently select a URL or Firefox window.
             observation.url = detailed.get("browser_url")
             observation.window_title = detailed.get("window_title")
+            observation.window_id = detailed.get("window_id")
 
             if not observation.url:
                 observation.add_uncertainty(
@@ -105,12 +120,25 @@ class BrowserObserver:
                 or observation.accessibility_tree
             )
 
-            observation.success = has_accessibility_evidence
+            has_navigation_context = (
+                observation.navigation_context_verified is True
+            )
+
+            observation.success = (
+                has_accessibility_evidence
+                or has_navigation_context
+            )
 
             if not has_accessibility_evidence:
-                observation.add_uncertainty(
-                    "No accessibility evidence was collected."
-                )
+                if has_navigation_context:
+                    observation.add_uncertainty(
+                        "No interactive webpage content was collected. "
+                        "Only explicit navigation is permitted."
+                    )
+                else:
+                    observation.add_uncertainty(
+                        "No accessibility evidence was collected."
+                    )
 
         except Exception as exc:
             observation.success = False

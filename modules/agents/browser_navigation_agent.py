@@ -58,10 +58,14 @@ class BrowserNavigationAgent:
                 "details": inspection,
             }
 
-        if inspection.get("identity_verified") is not True:
+        identity_verified = inspection.get("identity_verified") is True
+        navigation_context_verified = (
+            inspection.get("navigation_context_verified") is True
+        )
+        if not identity_verified and not navigation_context_verified:
             return {
                 "success": False,
-                "error": "The selected webpage identity is unverified.",
+                "error": "The selected webpage identity or internal navigation context is unverified.",
                 "details": inspection,
             }
 
@@ -70,6 +74,8 @@ class BrowserNavigationAgent:
             "window_id": window_id,
             "window_title": window_title,
             "inspection": inspection,
+            "identity_verified": identity_verified,
+            "navigation_context_verified": navigation_context_verified,
         }
 
     def _open_destination(
@@ -169,10 +175,11 @@ class BrowserNavigationAgent:
             # Inspect the same window after activation.
             before = self.tabs.inspect_window(window_title)
 
-            if (
-                not before.get("success")
-                or before.get("identity_verified") is not True
-            ):
+            before_context_verified = (
+                before.get("identity_verified") is True
+                or before.get("navigation_context_verified") is True
+            )
+            if not before.get("success") or not before_context_verified:
                 print(
                     "[Browser Navigation] Refusing navigation: webpage "
                     "identity could not be verified after activation.",

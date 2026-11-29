@@ -276,9 +276,29 @@ def get_application_window_id(
             )
         }
 
+    active = get_active_window_info()
+    if active.get("success"):
+        active_id = normalize_window_id(active.get("window_id"))
+        for candidate_id in valid_windows:
+            if normalize_window_id(candidate_id) == active_id:
+                return {
+                    "success": True,
+                    "window_id": candidate_id,
+                }
+
+    if len(valid_windows) == 1:
+        return {
+            "success": True,
+            "window_id": valid_windows[0],
+        }
+
     return {
-        "success": True,
-        "window_id": valid_windows[-1]
+        "success": False,
+        "error": (
+            f"Multiple visible {application} windows are available and "
+            "none is the verified active window; refusing to guess."
+        ),
+        "candidate_count": len(valid_windows),
     }
 
 

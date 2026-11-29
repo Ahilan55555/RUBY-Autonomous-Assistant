@@ -1,0 +1,31 @@
+{
+    "status": "plan",
+    "goal": "Create a folder named ML_Project, create an empty file ML_Project/plan.txt, write Study neural networks into that file, show the current working directory, and finally list its files.",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "create_folder",
+            "query": "ML_Project"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "ML_Project/plan.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "ML_Project/plan.txt|Study neural networks"
+        },
+        {
+            "intent": "terminal",
+            "target": "pwd",
+            "query": ""
+        },
+        {
+            "intent": "terminal",
+            "target": "ls",
+            "query": ""
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Please create a blank file named draft.txt.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "create_file",
+      "query": "draft.txt"
+    }
+  ]
+}

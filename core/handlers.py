@@ -57,18 +57,31 @@ def handle_delete_folder(command, args):
 
 
 def handle_google_search(command, args):
+    """Run a legacy Google search without retaining parser filler or quotes."""
+    query = " ".join(str(item) for item in (args or [])).strip()
 
-    if len(args) < 1:
+    # The token parser places the word "for" in args for commands such as
+    # "Search Google for ...". It is not part of the actual search phrase.
+    if query.casefold().startswith("for "):
+        query = query[4:].lstrip()
 
+    # Recover a quoted phrase even though the legacy parser tokenizes on
+    # whitespace. Ignore only punctuation after the closing quote.
+    if query[:1] in {"'", '"'}:
+        quote = query[0]
+        closing = query.find(quote, 1)
+        if closing > 0:
+            suffix = query[closing + 1:].strip()
+            if not suffix or all(char in ".,;:!?" for char in suffix):
+                query = query[1:closing]
+    query = query.strip()
+
+    if not query:
         print("Search query missing.")
-
-        return
-
-    query = " ".join(args)
+        return {"success": False, "error": "Search query missing."}
 
     log_action(command)
-
-    google_search(query)
+    return google_search(query)
 
 
 def handle_terminal_command(command, args):

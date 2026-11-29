@@ -1,0 +1,15 @@
+{
+    "goal": "Search robotics on YouTube",
+    "combined_prompt_characters": 28086,
+    "metrics": {
+        "model": "qwen2.5:7b",
+        "prompt_eval_count": 4096,
+        "eval_count": 55,
+        "prompt_eval_duration": 2270598667,
+        "eval_duration": 1079868072,
+        "total_duration": 3537437657,
+        "load_duration": 100091068,
+        "response_time_seconds": 3.551
+    },
+    "raw_response": "{\n    \"status\": \"plan\",\n    \"goal\": \"Search robotics on YouTube\",\n    \"tasks\": [\n        {\n            \"intent\": \"browser\",\n            \"target\": \"search_youtube\",\n            \"query\": \"robotics\"\n        }\n    ]\n}"
+}

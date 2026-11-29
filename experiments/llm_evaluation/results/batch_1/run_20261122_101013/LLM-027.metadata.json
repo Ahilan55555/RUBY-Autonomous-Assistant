@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-027",
+  "goal": "Find machine learning videos on YouTube",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28112,
+  "prompt_eval_count": 6032,
+  "eval_count": 52,
+  "latency_seconds": 5.984,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "FAIL",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "search_youtube_new_tab"
+      ]
+    ],
+    "actual_queries": [
+      "machine learning"
+    ],
+    "status": null,
+    "overall": "FAIL"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "status": "plan",
+  "goal": "Upload notes.txt to Google Drive.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "read",
+      "query": "notes.txt"
+    },
+    {
+      "intent": "browser",
+      "target": "open_url_new_tab",
+      "query": "https://drive.google.com"
+    },
+    {
+      "intent": "screen",
+      "target": "click_text",
+      "query": "Google Drive"
+    },
+    {
+      "intent": "screen",
+      "target": "click_text",
+      "query": "Upload"
+    },
+    {
+      "intent": "screen",
+      "target": "type_at_text",
+      "query": "notes.txt|content of notes.txt"
+    }
+  ]
+}

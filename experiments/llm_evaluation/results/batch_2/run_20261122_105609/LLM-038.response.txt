@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Save the words Neural Networks in research.txt.",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "research.txt|Neural Networks"
+        }
+    ]
+}

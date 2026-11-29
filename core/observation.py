@@ -44,6 +44,10 @@ class Observation:
         self.identity_verification_reason = (
             "Browser identity has not been independently verified."
         )
+        # A verified internal Firefox start page permits only explicit URL
+        # navigation; it does not grant permission to click/type on that page.
+        self.navigation_context_verified = False
+        self.navigation_context_reason = None
         self.selected_tab = None
         self.document_name = None
         self.page_text = []

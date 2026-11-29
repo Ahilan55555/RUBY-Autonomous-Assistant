@@ -25,7 +25,10 @@ from modules.vision.window_capture import (
 
 from modules.automation.window_controller import (
     get_active_window_id,
-    get_application_window_id
+    get_active_window_info,
+    get_application_window_id,
+    activate_window,
+    normalize_window_id,
 )
 
 
@@ -86,7 +89,8 @@ def find_all_text(text, image_path):
 
 def find_accessibility_text(
     text,
-    app="Firefox"
+    app="Firefox",
+    window_id=None,
 ):
     """
     Find a matching, showing accessibility element.
@@ -98,9 +102,6 @@ def find_accessibility_text(
     from PIL import Image
 
     from modules.perception.manager import PerceptionManager
-    from modules.automation.window_controller import (
-        get_application_window_id,
-    )
 
     target = (text or "").strip().casefold()
 
@@ -109,6 +110,18 @@ def find_accessibility_text(
             "success": False,
             "error": "Target text is empty.",
         }
+
+    if window_id is not None:
+        active = get_active_window_info()
+        if (
+            not active.get("success")
+            or normalize_window_id(active.get("window_id"))
+            != normalize_window_id(window_id)
+        ):
+            return {
+                "success": False,
+                "error": "Active window does not match the requested window ID.",
+            }
 
     perception = PerceptionManager()
     observation = perception.observe_page_detailed(app)
@@ -293,12 +306,16 @@ def find_accessibility_text(
 
 def find_text(
     text,
-    image_path
+    image_path,
+    app="Firefox",
+    window_id=None,
 ):
 
     accessibility_result = (
         find_accessibility_text(
-            text
+            text,
+            app=app,
+            window_id=window_id,
         )
     )
 
@@ -368,13 +385,37 @@ def click_text(
         "[Screen Actions] "
         f"Using window: {window_id}"
     )
+
+    activation = activate_window(
+        window_id,
+        expected_title_fragment="Firefox" if "firefox" in str(app).casefold() else None,
+    )
+    if not activation.get("success"):
+        return {
+            "success": False,
+            "error": "Could not activate the explicitly selected window.",
+            "details": activation,
+        }
+
+    active = get_active_window_info()
+    if (
+        not active.get("success")
+        or normalize_window_id(active.get("window_id"))
+        != normalize_window_id(window_id)
+    ):
+        return {
+            "success": False,
+            "error": "Requested window is not active; click aborted.",
+        }
+
     # -----------------------------------------
-    # Try accessibility first
+    # Try accessibility in the same window
     # -----------------------------------------
 
     accessibility_result = find_accessibility_text(
         text,
-        app="Firefox"
+        app=app,
+        window_id=window_id,
     )
 
     if accessibility_result.get("success"):
@@ -413,47 +454,13 @@ def click_text(
     )
 
     if shot is None:
-
-        print(
-            "[Screen Actions] "
-            f"Window {window_id} could not be captured."
-        )
-
-        # Try to reacquire the application window
-
-        window = get_application_window_id(
-            app
-        )
-
-        if not window["success"]:
-
-            return {
-                "success": False,
-                "error": (
-                    f"Could not reacquire {app} window"
-                )
-            }
-
-        window_id = window["window_id"]
-
-        print(
-            "[Screen Actions] "
-            f"Reacquired window: {window_id}"
-        )
-
-        shot = screenshot(
-            window_id
-        )
-
-        if shot is None:
-
-            return {
-                "success": False,
-                "error": (
-                    "Could not capture "
-                    "reacquired window"
-                )
-            }
+        return {
+            "success": False,
+            "error": (
+                f"Could not capture window {window_id}; refusing to "
+                "reacquire and click in a different window."
+            ),
+        }
 
     # -----------------------------------------
     # Find target
@@ -463,7 +470,9 @@ def click_text(
 
     result = find_text(
         text,
-        image_path
+        image_path,
+        app=app,
+        window_id=window_id,
     )
 
     print("OCR DONE")

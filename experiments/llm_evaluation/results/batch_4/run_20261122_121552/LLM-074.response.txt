@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Take a screenshot and save it as screenshot.png.",
+    "tasks": [
+        {
+            "intent": "screen",
+            "target": "take_screenshot",
+            "query": "screenshot.png"
+        }
+    ]
+}

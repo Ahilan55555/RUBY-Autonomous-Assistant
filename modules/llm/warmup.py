@@ -1,13 +1,10 @@
 import requests
-
+from configs.settings import OLLAMA_NUM_CTX, OLLAMA_WARMUP_MODELS
 OLLAMA_URL = "http://localhost:11434/api/generate"
 
 def warmup_models():
 
-    for model in [
-        "qwen2.5:7b",
-        "llama3.2:3b"
-    ]:
+    for model in OLLAMA_WARMUP_MODELS:
 
         requests.post(
             OLLAMA_URL,
@@ -15,6 +12,9 @@ def warmup_models():
                 "model": model,
                 "prompt": "hi",
                 "keep_alive": "30m",
-                "stream": False
+                "stream": False,
+                "options": {
+                    "num_ctx": OLLAMA_NUM_CTX,
+                },
             }
         )

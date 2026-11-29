@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Write Neural Networks into research.txt",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "research.txt|Neural Networks"
+        }
+    ]
+}

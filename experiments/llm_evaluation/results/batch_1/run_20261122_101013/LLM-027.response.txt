@@ -1,0 +1,10 @@
+{
+  "goal": "Find machine learning videos on YouTube",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "search_youtube_new_tab",
+      "query": "machine learning"
+    }
+  ]
+}

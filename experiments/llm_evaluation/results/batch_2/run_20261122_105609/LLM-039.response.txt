@@ -1,0 +1,10 @@
+{
+    "status": "plan",
+    "goal": "Tell me the path of the directory I'm currently in.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        }
+    ]
+}

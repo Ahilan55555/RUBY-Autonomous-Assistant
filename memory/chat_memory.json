@@ -1,23 +1,8 @@
 {
     "messages": [
-        "Assistant: Opening Google\u2026 Done. Ready to help with your search?",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello\"... Done.",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello\"... Done.",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello\"... Done.",
-        "User: open another firefox window",
-        "Assistant: Opening another Firefox window\u2026 Done. Ready to assist you further!",
-        "User: open another firefox window",
-        "Assistant: Opening another Firefox window\u2026 Done. Ready for your next task!",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello\"... Done.",
-        "User: open chatgpt and send hello",
-        "Assistant: Opening ChatGPT and sending \"hello\"... Done.",
-        "User: open Google and search hi",
-        "Assistant: Opening Google and searching for \"hi\"\u2026 Done. Ready with the results.",
-        "User: open Google and search hi",
-        "Assistant: Opening Google and searching for \"hi\"\u2026 Done. Here are the results."
+        "User: What is robotics? Explain in two sentences.",
+        "Assistant: Robotics is an interdisciplinary branch of engineering that focuses on the design, construction, and operation of robots. It integrates mechanics, electronics, and computer science to create machines capable of performing tasks autonomously or semi-autonomously.",
+        "User: Explain what Firefox is.",
+        "Assistant: Firefox is a free and open-source web browser developed by Mozilla Corporation. It is known for prioritizing user privacy and offering strong security features without relying on ads or tracking data."
     ]
 }

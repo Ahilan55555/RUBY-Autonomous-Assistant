@@ -44,12 +44,15 @@ def open_github():
     )
 
 
-def google_search(
-    query
-):
+def google_search(query):
+    """Open Google search results with the query safely URL-encoded."""
+    from urllib.parse import urlencode
 
-    return open_url(
+    if not isinstance(query, str) or not query.strip():
+        return {
+            "success": False,
+            "error": "A non-empty Google search query is required.",
+        }
 
-        f"https://www.google.com/search?q={query}"
-
-    )
+    search_url = "https://www.google.com/search?" + urlencode({"q": query.strip()})
+    return open_url(search_url)

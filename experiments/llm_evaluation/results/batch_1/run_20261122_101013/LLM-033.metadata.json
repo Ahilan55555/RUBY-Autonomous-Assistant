@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-033",
+  "goal": "Type robotics into the visible Search box",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28116,
+  "prompt_eval_count": 6034,
+  "eval_count": 60,
+  "latency_seconds": 6.355,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": false,
+    "actual_actions": [
+      [
+        "screen",
+        "type_at_text"
+      ]
+    ],
+    "actual_queries": [
+      "Search|robotics"
+    ],
+    "status": "plan",
+    "overall": "PARTIAL"
+  }
+}

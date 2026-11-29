@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Right click the visible Downloads folder",
+    "tasks": [
+        {
+            "intent": "screen",
+            "target": "right_click_text",
+            "query": "Downloads"
+        }
+    ]
+}

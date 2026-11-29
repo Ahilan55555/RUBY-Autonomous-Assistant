@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-043",
+  "goal": "Launch github.com in another tab.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28100,
+  "prompt_eval_count": 6032,
+  "eval_count": 51,
+  "latency_seconds": 5.851,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "open_url_new_tab"
+      ]
+    ],
+    "actual_queries": [
+      "github.com"
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

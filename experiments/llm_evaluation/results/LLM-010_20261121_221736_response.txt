@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Create an empty file named research_notes.txt",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "research_notes.txt"
+        }
+    ]
+}

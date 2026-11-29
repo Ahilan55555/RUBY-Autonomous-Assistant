@@ -225,6 +225,11 @@ class LLMPlanner:
                 "right_click_text",
                 "type_at_text"
             },
+            "file": {
+                "create_folder",
+                "read",
+                "create_file",
+            },
 
             "browser": {
                 "open_url",
@@ -1250,6 +1255,34 @@ Do not include:
     # MAIN PLANNER
     # ============================================================
 
+    def _is_compound_goal(self, goal):
+        """
+        Detect explicitly ordered or connected multi-action goals.
+
+        Deterministic single-action shortcuts must not intercept
+        compound workflows.
+        """
+        text = " ".join(str(goal).lower().split())
+
+        # Explicit numbered action sequences.
+        numbered_steps = re.findall(r"(?<!\w)\d+[.)]\s+", text)
+        if len(numbered_steps) >= 2:
+            return True
+
+        # Action connectors followed by another imperative.
+        action_starters = (
+            r"open|launch|start|search|find|look\s+up|look\s+for|"
+            r"read|create|make|write|run|show|tell|list|click|"
+            r"double[- ]click|right[- ]click|scroll|move|type|"
+            r"enter|ask|execute|install|delete|upload|save"
+        )
+        connector_pattern = (
+            rf"\b(?:and(?:\s+then)?|then|after\s+that|"
+            rf"followed\s+by)\s+(?={action_starters}\b)"
+        )
+        return bool(re.search(connector_pattern, text))
+
+
     def plan(
         self,
         goal,
@@ -1314,6 +1347,7 @@ Do not include:
         # --------------------------------------------------------
 
         goal_lower = " ".join(goal.lower().split())
+        compound_goal = self._is_compound_goal(goal)
 
         window_requested = any(
             word in goal_lower.split()
@@ -1343,7 +1377,7 @@ Do not include:
             )
         )
 
-        if new_window_requested:
+        if new_window_requested and not compound_goal:
             required_action = (
                 "browser",
                 "open_new_window",
@@ -1441,7 +1475,7 @@ Do not include:
             )
         )
 
-        if new_tab_requested:
+        if new_tab_requested and not compound_goal:
             search_requested = any(
                 phrase in new_tab_goal
                 for phrase in ("search", "find", "look up", "look for")

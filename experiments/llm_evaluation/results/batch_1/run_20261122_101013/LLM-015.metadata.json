@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-015",
+  "goal": "Create an empty file named ruby_test.txt",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28114,
+  "prompt_eval_count": 6036,
+  "eval_count": 59,
+  "latency_seconds": 6.271,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "file",
+        "create_file"
+      ]
+    ],
+    "actual_queries": [
+      "ruby_test.txt"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

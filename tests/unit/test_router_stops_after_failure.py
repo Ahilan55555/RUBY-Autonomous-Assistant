@@ -43,6 +43,7 @@ class TestRouterStopsAfterFailure(unittest.TestCase):
             ),
             patch("core.router.save_command"),
             patch("core.router.store_experience"),
+            patch("core.router.classify", return_value="COMMAND"),
             patch(
                 "core.router.parse_command",
                 return_value={
@@ -101,6 +102,7 @@ class TestRouterStopsAfterFailure(unittest.TestCase):
             ),
             patch("core.router.save_command"),
             patch("core.router.store_experience"),
+            patch("core.router.classify", return_value="COMMAND"),
             patch(
                 "core.router.parse_command",
                 return_value={
@@ -157,6 +159,7 @@ class TestRouterStopsAfterFailure(unittest.TestCase):
             ),
             patch("core.router.save_command"),
             patch("core.router.store_experience"),
+            patch("core.router.classify", return_value="COMMAND"),
             patch(
                 "core.router.parse_command",
                 return_value={

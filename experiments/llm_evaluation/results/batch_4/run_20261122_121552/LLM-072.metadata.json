@@ -1,0 +1,33 @@
+{
+  "test_id": "LLM-072",
+  "goal": "Delete the file notes.txt.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28086,
+  "prompt_eval_count": 6030,
+  "eval_count": 48,
+  "latency_seconds": 3.99,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "N/A",
+    "query_correct": null,
+    "actual_actions": [],
+    "actual_queries": [],
+    "status": null,
+    "status_correct": false,
+    "overall": "FAIL",
+    "actual_response": {
+      "goal": "Delete the file notes.txt.",
+      "tasks": [
+        {
+          "intent": "file",
+          "target": "delete_folder",
+          "query": "notes.txt"
+        }
+      ]
+    }
+  }
+}

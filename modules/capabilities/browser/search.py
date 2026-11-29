@@ -14,6 +14,7 @@ from core.decision import Decision
 import subprocess
 
 from modules.automation.window_controller import (
+    activate_window,
     find_window_by_exact_title,
     get_active_window_id,
 )
@@ -64,34 +65,36 @@ class BrowserSearchCapability(Capability):
                 return None
 
     def _get_verified_firefox_title(self, expected_window_id=None):
-        """Select a verified Firefox window without guessing.
+        """Select and verify the intended Firefox window for a browser goal.
 
-        An explicit window ID selects the requested window.
-        Otherwise, use the active window and refuse to guess.
+        Prefer the active Firefox window. If the terminal or another app is
+        foreground, Ruby may bootstrap the browser task only when exactly one
+        Firefox window exists: it activates that exact window and verifies the
+        activation before inspecting the browser identity. Multiple background
+        Firefox windows remain ambiguous and are never guessed between.
         """
 
         active_window_id = None
+        foreground_available = False
 
         if expected_window_id is None:
             active = get_active_window_id()
-
-            if not isinstance(active, dict) or active.get("success") is not True:
+            if isinstance(active, dict) and active.get("success") is True:
+                active_window_id = self._normalize_window_id(
+                    active.get("window_id", "")
+                )
+                if active_window_id is None:
+                    print(
+                        "[Browser Capability] Active window ID is invalid; "
+                        "refusing to guess."
+                    )
+                    return None
+                foreground_available = True
+            else:
                 print(
                     "[Browser Capability] Active window is unavailable; "
-                    "refusing to guess."
+                    "checking for one uniquely identifiable Firefox window."
                 )
-                return None
-
-            active_window_id = self._normalize_window_id(
-                active.get("window_id", "")
-            )
-
-            if active_window_id is None:
-                print(
-                    "[Browser Capability] Active window ID is invalid; "
-                    "refusing to guess."
-                )
-                return None
 
         try:
             result = subprocess.run(
@@ -102,23 +105,17 @@ class BrowserSearchCapability(Capability):
                 check=True,
             )
         except (OSError, subprocess.SubprocessError) as exc:
-            print(
-                "[Browser Capability] Could not list desktop windows:",
-                exc,
-            )
+            print("[Browser Capability] Window listing failed:", exc)
             return None
 
         windows = []
-
         for line in result.stdout.splitlines():
             parts = line.split(None, 3)
-
             if len(parts) != 4:
                 continue
 
             window_id = self._normalize_window_id(parts[0])
             title = parts[3].strip()
-
             if window_id is None:
                 continue
 
@@ -128,75 +125,91 @@ class BrowserSearchCapability(Capability):
                     "window_title": title,
                 })
 
-        # An explicitly requested window must match exactly.
         if expected_window_id is not None:
-            expected_id = self._normalize_window_id(
-                expected_window_id
-            )
-
+            expected_id = self._normalize_window_id(expected_window_id)
             if expected_id is None:
-                print(
-                    "[Browser Capability] "
-                    "Explicit window ID is invalid."
-                )
+                print("[Browser Capability] Explicit Firefox window ID is invalid.")
                 return None
-
             candidates = [
                 window for window in windows
                 if window["window_id"] == expected_id
             ]
-
-            if len(candidates) != 1:
-                print(
-                    "[Browser Capability] "
-                    "The requested Firefox window was not found uniquely."
-                )
-                return None
-
-        else:
-            # Only use the active window; never guess between Firefox windows.
+        elif foreground_available and any(
+            window["window_id"] == active_window_id for window in windows
+        ):
+            # When Firefox is already foreground, prefer that exact window,
+            # even if other Firefox windows are also open.
             candidates = [
                 window for window in windows
                 if window["window_id"] == active_window_id
             ]
+        else:
+            # The CLI is necessarily foreground while a typed goal is entered.
+            # A browser goal authorizes focusing Firefox, but only if the
+            # desktop exposes exactly one possible Firefox target.
+            candidates = windows
 
-            if len(candidates) != 1:
-                print(
-                    "[Browser Capability] The active window is not a "
-                    "uniquely identifiable Firefox window."
-                )
-                return None
+        if len(candidates) != 1:
+            print(
+                "[Browser Capability] Firefox selection is ambiguous or "
+                "no unique Firefox window exists.",
+                "Candidates:",
+                len(candidates),
+            )
+            return None
 
         selected = candidates[0]
+
+        # Do not steal focus when the correct Firefox window is already active.
+        # For an explicit window ID, the caller owns subsequent activation.
+        needs_activation = (
+            expected_window_id is None
+            and (
+                not foreground_available
+                or selected["window_id"] != active_window_id
+            )
+        )
+
+        if needs_activation:
+            activation = activate_window(
+                hex(selected["window_id"]),
+                expected_title_fragment="Mozilla Firefox",
+            )
+            if (
+                not isinstance(activation, dict)
+                or activation.get("success") is not True
+                or self._normalize_window_id(
+                    activation.get("window_id", "")
+                ) != selected["window_id"]
+            ):
+                print(
+                    "[Browser Capability] Could not safely activate the "
+                    "unique Firefox window:",
+                    activation,
+                )
+                return None
 
         resolved = self.navigator._resolve_verified_window(
             selected["window_title"]
         )
-
-        if not resolved.get("success"):
+        if not isinstance(resolved, dict) or resolved.get("success") is not True:
             print(
-                "[Browser Capability] Firefox window failed verification:",
-                resolved.get("error"),
+                "[Browser Capability] Firefox identity verification failed."
             )
             return None
 
         resolved_id = self._normalize_window_id(
             resolved.get("window_id", "")
         )
-
         if resolved_id != selected["window_id"]:
-            print(
-                "[Browser Capability] Selected window identity mismatch."
-            )
+            print("[Browser Capability] Window identity mismatch.")
             return None
 
         print(
-            "[Browser Capability] Verified Firefox window:",
+            "[Browser Capability] Selected verified Firefox window:",
             selected["window_title"],
         )
-
         return selected
-
     def build_plan(
         self,
         step,

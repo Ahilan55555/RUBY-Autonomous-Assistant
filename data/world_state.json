@@ -1,24 +1,14 @@
 {
     "active_app": "firefox",
     "active_window": null,
-    "current_website": "youtube",
+    "current_website": "youtube.com",
     "current_url": null,
     "current_page": null,
     "working_directory": null,
     "last_goal": null,
-    "last_task": {
-        "intent": "file",
-        "target": "write",
-        "query": "helloworld.txt|hello"
-    },
+    "last_task": null,
     "last_action": null,
-    "last_result": {
-        "success": true,
-        "message": "helloworld.txt written"
-    },
+    "last_result": null,
     "last_search": null,
-    "screen_context": null,
-    "last_file_operation": "write",
-    "last_terminal_command": "ls",
-    "last_python_file": "/tmp/ruby_python_test.py"
+    "screen_context": null
 }

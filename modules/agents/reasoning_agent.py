@@ -1,9 +1,11 @@
 TEXT_INPUT_ROLES = {
-
     "entry",
-
-    "combo box"
-
+    "combo box",
+    "text input",
+    "textbox",
+    "text box",
+    "searchbox",
+    "search box",
 }
 
 SEMANTIC_TARGETS = {
@@ -93,7 +95,9 @@ class ReasoningAgent:
         self,
         elements,
         role=None,
-        text=None
+        text=None,
+        exact=False,
+        require_unique=False,
     ):
         if not isinstance(elements, (list, tuple)):
             return None
@@ -131,19 +135,28 @@ class ReasoningAgent:
             ):
                 continue
 
+            normalized_role = element_role.strip().casefold().replace("_", " ")
             if role == "text_input":
-                if element_role not in TEXT_INPUT_ROLES:
+                if normalized_role not in TEXT_INPUT_ROLES:
                     continue
-            elif role is not None and element_role != role:
+            elif role is not None and normalized_role != str(role).strip().casefold().replace("_", " "):
                 continue
 
             if requested_text is not None:
-                if requested_text not in name.casefold():
+                normalized_name = " ".join(name.casefold().split())
+                normalized_requested = " ".join(requested_text.split())
+                if exact:
+                    if normalized_name != normalized_requested:
+                        continue
+                elif normalized_requested not in normalized_name:
                     continue
 
             candidates.append(element)
 
         if not candidates:
+            return None
+
+        if exact and require_unique and len(candidates) != 1:
             return None
 
         best = None

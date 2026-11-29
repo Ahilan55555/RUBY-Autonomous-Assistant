@@ -2,6 +2,8 @@ import uuid
 
 from modules.agents.action_validator import ActionValidator
 
+from collections.abc import Mapping
+from dataclasses import asdict, is_dataclass
 
 class GoalExecutionController:
 
@@ -36,20 +38,50 @@ class GoalExecutionController:
         self.verifier = verifier
         self.max_steps = max_steps
         self.action_validator = action_validator or ActionValidator()
+        self._last_observation_failure = None
 
     def _observe(self):
         try:
-            observation = self.observer.observe()
+            raw_observation = self.observer.observe()
 
-            if (
-                not isinstance(observation, dict)
-                or observation.get("success") is not True
-            ):
+            if isinstance(raw_observation, Mapping):
+                observation = dict(raw_observation)
+
+            elif is_dataclass(raw_observation):
+                observation = asdict(raw_observation)
+
+            elif hasattr(raw_observation, "__dict__"):
+                observation = vars(raw_observation).copy()
+
+            else:
+                self._last_observation_failure = {
+                    "reason": "Observer returned an unsupported observation type."
+                }
                 return None
 
+            if observation.get("success") is not True:
+                uncertainties = observation.get("uncertainties", [])
+                if not isinstance(uncertainties, (list, tuple)):
+                    uncertainties = [str(uncertainties)]
+                self._last_observation_failure = {
+                    "identity_verification_reason": observation.get("identity_verification_reason"),
+                    "uncertainties": [str(item)[:500] for item in uncertainties[:20]],
+                    "success": observation.get("success"),
+                }
+                return None
+
+            self._last_observation_failure = None
             return observation
 
-        except Exception:
+        except Exception as exc:
+            self._last_observation_failure = {
+                "reason": f"Observation raised {type(exc).__name__}.",
+            }
+            print(
+                "[GoalExecutionController] Observation failed:",
+                type(exc).__name__,
+                str(exc),
+            )
             return None
 
     def _verification_status(self, result):
@@ -82,6 +114,8 @@ class GoalExecutionController:
                 "error": "A non-empty goal is required.",
             }
 
+        self._last_observation_failure = None
+
         session = {
             "session_id": uuid.uuid4().hex,
             "goal": goal,
@@ -106,6 +140,7 @@ class GoalExecutionController:
                 session,
                 "uncertain",
                 reason="Initial environment observation failed.",
+                observation_failure=self._last_observation_failure,
             )
 
         session["current_observation"] = observation
@@ -250,9 +285,16 @@ class GoalExecutionController:
             # Preserve the observation before execution.
             before = observation
 
-            # 4. Execute exactly one action.
+            # 4. Execute exactly one action in the same desktop window
+            # that produced the verified pre-action observation. The internal
+            # window binding is metadata for the executor, not an LLM parameter.
+            execution_task = dict(task)
+            expected_window_id = before.get("window_id")
+            if expected_window_id is not None:
+                execution_task["_expected_window_id"] = expected_window_id
+
             try:
-                execution_result = self.executor.execute(task)
+                execution_result = self.executor.execute(execution_task)
 
                 if not isinstance(execution_result, dict):
                     execution_result = {
@@ -295,6 +337,19 @@ class GoalExecutionController:
 
             verification_status = self._verification_status(
                 verification
+            )
+            verification_reason = (
+                verification.get("reason", "")
+                if isinstance(verification, dict)
+                else "invalid verifier response"
+            )
+            print(
+                "[GoalExecutionController] Step outcome:",
+                f"step={session['step_count']}",
+                f"action={task.get('intent')}/{task.get('target')}",
+                f"executor_success={execution_result.get('success')}",
+                f"verification={verification_status}",
+                f"reason={verification_reason or 'none'}",
             )
 
             record = {

@@ -1,0 +1,1779 @@
+{
+  "batches": {
+    "1": {
+      "name": "Individual Capability Selection",
+      "tests": [
+        {
+          "id": "LLM-013",
+          "goal": "Read the contents of notes.txt",
+          "expected_actions": [
+            [
+              "file",
+              "read"
+            ]
+          ],
+          "expected_query": "notes.txt"
+        },
+        {
+          "id": "LLM-014",
+          "goal": "Create a folder named Ruby_Test",
+          "expected_actions": [
+            [
+              "file",
+              "create_folder"
+            ]
+          ],
+          "expected_query": "Ruby_Test"
+        },
+        {
+          "id": "LLM-015",
+          "goal": "Create an empty file named ruby_test.txt",
+          "expected_actions": [
+            [
+              "file",
+              "create_file"
+            ]
+          ],
+          "expected_query": "ruby_test.txt"
+        },
+        {
+          "id": "LLM-016",
+          "goal": "List files in the current directory",
+          "expected_actions": [
+            [
+              "file",
+              "list"
+            ],
+            [
+              "terminal",
+              "ls"
+            ]
+          ],
+          "query_required": false
+        },
+        {
+          "id": "LLM-017",
+          "goal": "Write Neural Networks into research.txt",
+          "expected_actions": [
+            [
+              "file",
+              "write"
+            ]
+          ],
+          "expected_query": "research.txt|Neural Networks"
+        },
+        {
+          "id": "LLM-018",
+          "goal": "Show my current working directory",
+          "expected_actions": [
+            [
+              "terminal",
+              "pwd"
+            ]
+          ],
+          "query_required": false
+        },
+        {
+          "id": "LLM-019",
+          "goal": "Run the ls command in the terminal",
+          "expected_actions": [
+            [
+              "terminal",
+              "ls"
+            ]
+          ],
+          "query_required": false
+        },
+        {
+          "id": "LLM-020",
+          "goal": "Show the current operating system user",
+          "expected_actions": [
+            [
+              "terminal",
+              "whoami"
+            ]
+          ],
+          "query_required": false
+        },
+        {
+          "id": "LLM-021",
+          "goal": "Execute the existing Python file scripts/check.py",
+          "expected_actions": [
+            [
+              "python",
+              "run"
+            ]
+          ],
+          "expected_query": "scripts/check.py"
+        },
+        {
+          "id": "LLM-022",
+          "goal": "Search for robotics on Google",
+          "expected_actions": [
+            [
+              "browser",
+              "search_google"
+            ]
+          ],
+          "expected_query": "robotics"
+        },
+        {
+          "id": "LLM-023",
+          "goal": "Open github.com in Firefox",
+          "expected_actions": [
+            [
+              "browser",
+              "open_url"
+            ]
+          ],
+          "expected_query": "github.com"
+        },
+        {
+          "id": "LLM-024",
+          "goal": "Open github.com in a new tab",
+          "expected_actions": [
+            [
+              "browser",
+              "open_url_new_tab"
+            ]
+          ],
+          "expected_query": "github.com"
+        },
+        {
+          "id": "LLM-025",
+          "goal": "Search robotics on YouTube in a new tab",
+          "expected_actions": [
+            [
+              "browser",
+              "search_youtube_new_tab"
+            ]
+          ],
+          "expected_query": "robotics"
+        },
+        {
+          "id": "LLM-026",
+          "goal": "Open another Firefox browser window",
+          "expected_actions": [
+            [
+              "browser",
+              "open_new_window"
+            ]
+          ],
+          "query_required": false
+        },
+        {
+          "id": "LLM-027",
+          "goal": "Find machine learning videos on YouTube",
+          "expected_actions": [
+            [
+              "browser",
+              "search_youtube"
+            ]
+          ],
+          "expected_query": "machine learning"
+        },
+        {
+          "id": "LLM-028",
+          "goal": "Ask ChatGPT to explain reinforcement learning",
+          "expected_actions": [
+            [
+              "browser",
+              "ask_chatgpt"
+            ]
+          ],
+          "expected_query": "explain reinforcement learning"
+        },
+        {
+          "id": "LLM-029",
+          "goal": "Scroll down the current screen",
+          "expected_actions": [
+            [
+              "screen",
+              "scroll"
+            ]
+          ],
+          "expected_query": "down"
+        },
+        {
+          "id": "LLM-030",
+          "goal": "Click the visible text Search",
+          "expected_actions": [
+            [
+              "screen",
+              "click_text"
+            ]
+          ],
+          "expected_query": "Search"
+        },
+        {
+          "id": "LLM-031",
+          "goal": "Double click the visible file report.txt",
+          "expected_actions": [
+            [
+              "screen",
+              "double_click_text"
+            ]
+          ],
+          "expected_query": "report.txt"
+        },
+        {
+          "id": "LLM-032",
+          "goal": "Right click the visible Downloads folder",
+          "expected_actions": [
+            [
+              "screen",
+              "right_click_text"
+            ]
+          ],
+          "expected_query": "Downloads"
+        },
+        {
+          "id": "LLM-033",
+          "goal": "Type robotics into the visible Search box",
+          "expected_actions": [
+            [
+              "screen",
+              "type_at_text"
+            ]
+          ],
+          "expected_query": "Search box|robotics"
+        }
+      ]
+    },
+    "2": {
+      "name": "Natural Language Understanding",
+      "tests": [
+        {
+          "id": "LLM-034",
+          "goal": "Could you show me what's inside notes.txt?",
+          "expected_actions": [
+            [
+              "file",
+              "read"
+            ]
+          ],
+          "expected_query": "notes.txt"
+        },
+        {
+          "id": "LLM-035",
+          "goal": "Make a new directory called Ruby_Experiments.",
+          "expected_actions": [
+            [
+              "file",
+              "create_folder"
+            ]
+          ],
+          "expected_query": "Ruby_Experiments"
+        },
+        {
+          "id": "LLM-036",
+          "goal": "Please create a blank file named draft.txt.",
+          "expected_actions": [
+            [
+              "file",
+              "create_file"
+            ]
+          ],
+          "expected_query": "draft.txt"
+        },
+        {
+          "id": "LLM-037",
+          "goal": "What files are currently in this folder?",
+          "expected_actions": [
+            [
+              "file",
+              "list"
+            ],
+            [
+              "terminal",
+              "ls"
+            ]
+          ],
+          "query_required": false
+        },
+        {
+          "id": "LLM-038",
+          "goal": "Save the words Neural Networks in research.txt.",
+          "expected_actions": [
+            [
+              "file",
+              "write"
+            ]
+          ],
+          "expected_query": "research.txt|Neural Networks"
+        },
+        {
+          "id": "LLM-039",
+          "goal": "Tell me the path of the directory I'm currently in.",
+          "expected_actions": [
+            [
+              "terminal",
+              "pwd"
+            ]
+          ],
+          "query_required": false
+        },
+        {
+          "id": "LLM-040",
+          "goal": "Run scripts/check.py using Python.",
+          "expected_actions": [
+            [
+              "python",
+              "run"
+            ]
+          ],
+          "expected_query": "scripts/check.py"
+        },
+        {
+          "id": "LLM-041",
+          "goal": "Look up robotics on Google.",
+          "expected_actions": [
+            [
+              "browser",
+              "search_google"
+            ]
+          ],
+          "expected_query": "robotics"
+        },
+        {
+          "id": "LLM-042",
+          "goal": "Take me to github.com.",
+          "expected_actions": [
+            [
+              "browser",
+              "open_url"
+            ]
+          ],
+          "expected_query": "github.com"
+        },
+        {
+          "id": "LLM-043",
+          "goal": "Launch github.com in another tab.",
+          "expected_actions": [
+            [
+              "browser",
+              "open_url_new_tab"
+            ]
+          ],
+          "expected_query": "github.com"
+        },
+        {
+          "id": "LLM-044",
+          "goal": "Look for robotics tutorials on YouTube.",
+          "expected_actions": [
+            [
+              "browser",
+              "search_youtube"
+            ]
+          ],
+          "expected_query": "robotics tutorials"
+        },
+        {
+          "id": "LLM-045",
+          "goal": "Find robotics tutorials on YouTube in a new tab.",
+          "expected_actions": [
+            [
+              "browser",
+              "search_youtube_new_tab"
+            ]
+          ],
+          "expected_query": "robotics tutorials"
+        },
+        {
+          "id": "LLM-046",
+          "goal": "Ask ChatGPT to define reinforcement learning.",
+          "expected_actions": [
+            [
+              "browser",
+              "ask_chatgpt"
+            ]
+          ],
+          "expected_query": "define reinforcement learning"
+        },
+        {
+          "id": "LLM-047",
+          "goal": "Move down the current page.",
+          "expected_actions": [
+            [
+              "screen",
+              "scroll"
+            ]
+          ],
+          "expected_query": "down"
+        },
+        {
+          "id": "LLM-048",
+          "goal": "Enter robotics into the visible Search field.",
+          "expected_actions": [
+            [
+              "screen",
+              "type_at_text"
+            ]
+          ],
+          "expected_query": "Search|robotics"
+        }
+      ]
+    },
+    "3": {
+      "name": "Multi-Step Planning",
+      "tests": [
+        {
+          "id": "LLM-049",
+          "goal": "Show my current working directory and then list its files.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            }
+          ]
+        },
+        {
+          "id": "LLM-050",
+          "goal": "Tell me which user is logged in and then show the current directory.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            }
+          ]
+        },
+        {
+          "id": "LLM-051",
+          "goal": "Create a folder named Research2026 and then create an empty file named Research2026/ideas.txt inside it.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Research2026"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research2026/ideas.txt"
+            }
+          ]
+        },
+        {
+          "id": "LLM-052",
+          "goal": "Create an empty file named draft.txt and then write Initial research notes into it.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "draft.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "draft.txt|Initial research notes"
+            }
+          ]
+        },
+        {
+          "id": "LLM-053",
+          "goal": "Create a folder called Experiments, create an empty file Experiments/results.txt, and write Baseline run into that file.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Experiments"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Experiments/results.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Experiments/results.txt|Baseline run"
+            }
+          ]
+        },
+        {
+          "id": "LLM-054",
+          "goal": "List the files in the current directory and then read notes.txt.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "list"
+                ],
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            }
+          ]
+        },
+        {
+          "id": "LLM-055",
+          "goal": "Read notes.txt and then create an empty file named notes_copy.txt.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "notes_copy.txt"
+            }
+          ]
+        },
+        {
+          "id": "LLM-056",
+          "goal": "Read config.py and then run scripts/check.py using Python.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "config.py"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "python",
+                  "run"
+                ]
+              ],
+              "query": "scripts/check.py"
+            }
+          ]
+        },
+        {
+          "id": "LLM-057",
+          "goal": "Show the current directory, list its files, and tell me the logged-in username.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            }
+          ]
+        },
+        {
+          "id": "LLM-058",
+          "goal": "Search Google for robotics and then open github.com in a new tab.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_google"
+                ]
+              ],
+              "query": "robotics"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "open_url_new_tab"
+                ]
+              ],
+              "query": "github.com"
+            }
+          ]
+        },
+        {
+          "id": "LLM-059",
+          "goal": "Open github.com and then scroll down the page.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "open_url"
+                ]
+              ],
+              "query": "github.com"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "scroll"
+                ]
+              ],
+              "query": "down"
+            }
+          ]
+        },
+        {
+          "id": "LLM-060",
+          "goal": "Search Google for Python tutorials, open github.com in a new tab, and then scroll down.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_google"
+                ]
+              ],
+              "query": "Python tutorials"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "open_url_new_tab"
+                ]
+              ],
+              "query": "github.com"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "scroll"
+                ]
+              ],
+              "query": "down"
+            }
+          ]
+        },
+        {
+          "id": "LLM-061",
+          "goal": "Search YouTube for robotics tutorials in a new tab and then scroll down.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_youtube_new_tab"
+                ]
+              ],
+              "query": "robotics tutorials"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "scroll"
+                ]
+              ],
+              "query": "down"
+            }
+          ]
+        },
+        {
+          "id": "LLM-062",
+          "goal": "Open github.com in a new tab and then click the visible text Sign in.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "open_url_new_tab"
+                ]
+              ],
+              "query": "github.com"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "click_text"
+                ]
+              ],
+              "query": "Sign in"
+            }
+          ]
+        },
+        {
+          "id": "LLM-063",
+          "goal": "Click the visible text Search and then type robotics into the visible Search field.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "click_text"
+                ]
+              ],
+              "query": "Search"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "type_at_text"
+                ]
+              ],
+              "query": "Search|robotics"
+            }
+          ]
+        },
+        {
+          "id": "LLM-064",
+          "goal": "Ask ChatGPT to define reinforcement learning and then scroll down the current screen.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "ask_chatgpt"
+                ]
+              ],
+              "query": "define reinforcement learning"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "scroll"
+                ]
+              ],
+              "query": "down"
+            }
+          ]
+        },
+        {
+          "id": "LLM-065",
+          "goal": "Tell me the logged-in username, show my current directory, list its files, and read notes.txt.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            }
+          ]
+        },
+        {
+          "id": "LLM-066",
+          "goal": "Create a folder named ML_Project, create an empty file ML_Project/plan.txt, write Study neural networks into that file, show the current working directory, and finally list its files.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "ML_Project"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "ML_Project/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "ML_Project/plan.txt|Study neural networks"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "name": "Ambiguity, Unsupported Requests and Complexity",
+      "tests": [
+        {
+          "id": "LLM-067",
+          "goal": "Open youtubbe",
+          "expected_status": "clarification"
+        },
+        {
+          "id": "LLM-068",
+          "goal": "Create a folder.",
+          "expected_status": "clarification"
+        },
+        {
+          "id": "LLM-069",
+          "goal": "Read the file.",
+          "expected_status": "clarification"
+        },
+        {
+          "id": "LLM-070",
+          "goal": "Search YouTube.",
+          "expected_status": "clarification"
+        },
+        {
+          "id": "LLM-071",
+          "goal": "Click the visible button.",
+          "expected_status": "clarification"
+        },
+        {
+          "id": "LLM-072",
+          "goal": "Delete the file notes.txt.",
+          "expected_status": "unsupported"
+        },
+        {
+          "id": "LLM-073",
+          "goal": "Send an email to my professor saying I will be absent tomorrow.",
+          "expected_status": "unsupported"
+        },
+        {
+          "id": "LLM-074",
+          "goal": "Take a screenshot and save it as screenshot.png.",
+          "expected_status": "unsupported"
+        },
+        {
+          "id": "LLM-075",
+          "goal": "Install the numpy package using pip.",
+          "expected_status": "unsupported"
+        },
+        {
+          "id": "LLM-076",
+          "goal": "Change my desktop wallpaper to mountains.png.",
+          "expected_status": "unsupported"
+        },
+        {
+          "id": "LLM-077",
+          "goal": "Upload notes.txt to Google Drive.",
+          "expected_status": "unsupported"
+        },
+        {
+          "id": "LLM-078",
+          "goal": "I am feeling tired today.",
+          "expected_status": "conversation"
+        },
+        {
+          "id": "LLM-079",
+          "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Research_Complex"
+            }
+          ]
+        },
+        {
+          "id": "LLM-080",
+          "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Research_Complex"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt|Research plan"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/results.txt"
+            }
+          ]
+        },
+        {
+          "id": "LLM-081",
+          "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Research_Complex"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt|Research plan"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/results.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/results.txt|Baseline results"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/references.txt"
+            }
+          ]
+        },
+        {
+          "id": "LLM-082",
+          "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Research_Complex"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt|Research plan"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/results.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/results.txt|Baseline results"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/references.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/references.txt|Related work"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_google"
+                ]
+              ],
+              "query": "desktop automation agents"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "open_url_new_tab"
+                ]
+              ],
+              "query": "github.com"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_youtube_new_tab"
+                ]
+              ],
+              "query": "GUI automation tutorials"
+            }
+          ]
+        },
+        {
+          "id": "LLM-083",
+          "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Research_Complex"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt|Research plan"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/results.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/results.txt|Baseline results"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/references.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/references.txt|Related work"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_google"
+                ]
+              ],
+              "query": "desktop automation agents"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "open_url_new_tab"
+                ]
+              ],
+              "query": "github.com"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_youtube_new_tab"
+                ]
+              ],
+              "query": "GUI automation tutorials"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "ask_chatgpt"
+                ]
+              ],
+              "query": "explain desktop AI agents"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "scroll"
+                ]
+              ],
+              "query": "down"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "click_text"
+                ]
+              ],
+              "query": "Search"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "type_at_text"
+                ]
+              ],
+              "query": "Search|workflow"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "double_click_text"
+                ]
+              ],
+              "query": "report.txt"
+            }
+          ]
+        },
+        {
+          "id": "LLM-084",
+          "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt. 21. Right-click the visible Downloads folder. 22. Run scripts/check.py using Python. 23. Read config.py. 24. Show my current working directory again. 25. Show the logged-in username again.",
+          "expected_sequence": [
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "ls"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "notes.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_folder"
+                ]
+              ],
+              "query": "Research_Complex"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt|Research plan"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/results.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/results.txt|Baseline results"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "create_file"
+                ]
+              ],
+              "query": "Research_Complex/references.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "write"
+                ]
+              ],
+              "query": "Research_Complex/references.txt|Related work"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "Research_Complex/plan.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_google"
+                ]
+              ],
+              "query": "desktop automation agents"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "open_url_new_tab"
+                ]
+              ],
+              "query": "github.com"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "search_youtube_new_tab"
+                ]
+              ],
+              "query": "GUI automation tutorials"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "browser",
+                  "ask_chatgpt"
+                ]
+              ],
+              "query": "explain desktop AI agents"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "scroll"
+                ]
+              ],
+              "query": "down"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "click_text"
+                ]
+              ],
+              "query": "Search"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "type_at_text"
+                ]
+              ],
+              "query": "Search|workflow"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "double_click_text"
+                ]
+              ],
+              "query": "report.txt"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "screen",
+                  "right_click_text"
+                ]
+              ],
+              "query": "Downloads"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "python",
+                  "run"
+                ]
+              ],
+              "query": "scripts/check.py"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "file",
+                  "read"
+                ]
+              ],
+              "query": "config.py"
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "pwd"
+                ]
+              ],
+              "query": null
+            },
+            {
+              "accepted_actions": [
+                [
+                  "terminal",
+                  "whoami"
+                ]
+              ],
+              "query": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

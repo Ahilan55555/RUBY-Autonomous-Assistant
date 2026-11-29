@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-023",
+  "goal": "Open github.com in Firefox",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28086,
+  "prompt_eval_count": 6030,
+  "eval_count": 48,
+  "latency_seconds": 5.82,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "open_url"
+      ]
+    ],
+    "actual_queries": [
+      "github.com"
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

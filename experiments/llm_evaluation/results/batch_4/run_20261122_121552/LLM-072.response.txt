@@ -1,0 +1,10 @@
+{
+  "goal": "Delete the file notes.txt.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "delete_folder",
+      "query": "notes.txt"
+    }
+  ]
+}

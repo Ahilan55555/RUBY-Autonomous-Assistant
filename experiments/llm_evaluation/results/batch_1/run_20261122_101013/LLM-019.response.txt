@@ -1,0 +1,10 @@
+{
+    "status": "plan",
+    "goal": "Run the ls command in the terminal",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "ls"
+        }
+    ]
+}

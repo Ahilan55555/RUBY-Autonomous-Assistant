@@ -1,0 +1,10 @@
+{
+    "status": "plan",
+    "goal": "Show the current operating system user",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "whoami"
+        }
+    ]
+}

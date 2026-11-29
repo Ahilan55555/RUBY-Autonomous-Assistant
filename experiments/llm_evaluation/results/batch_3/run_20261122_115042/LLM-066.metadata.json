@@ -1,0 +1,50 @@
+{
+  "test_id": "LLM-066",
+  "goal": "Create a folder named ML_Project, create an empty file ML_Project/plan.txt, write Study neural networks into that file, show the current working directory, and finally list its files.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28400,
+  "prompt_eval_count": 6092,
+  "eval_count": 195,
+  "latency_seconds": 7.362,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "file",
+        "create_folder"
+      ],
+      [
+        "file",
+        "create_file"
+      ],
+      [
+        "file",
+        "write"
+      ],
+      [
+        "terminal",
+        "pwd"
+      ],
+      [
+        "terminal",
+        "ls"
+      ]
+    ],
+    "actual_queries": [
+      "ML_Project",
+      "ML_Project/plan.txt",
+      "ML_Project/plan.txt|Study neural networks",
+      "",
+      ""
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

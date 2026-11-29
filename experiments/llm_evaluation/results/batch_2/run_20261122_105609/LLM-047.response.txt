@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Move down the current page.",
+  "tasks": [
+    {
+      "intent": "screen",
+      "target": "scroll",
+      "query": "down"
+    }
+  ]
+}

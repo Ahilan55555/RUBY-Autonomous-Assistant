@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-037",
+  "goal": "What files are currently in this folder?",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28114,
+  "prompt_eval_count": 6034,
+  "eval_count": 48,
+  "latency_seconds": 5.709,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "file",
+        "list"
+      ]
+    ],
+    "actual_queries": [
+      ""
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

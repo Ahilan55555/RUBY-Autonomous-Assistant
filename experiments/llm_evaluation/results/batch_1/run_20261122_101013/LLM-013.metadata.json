@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-013",
+  "goal": "Read the contents of notes.txt",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28094,
+  "prompt_eval_count": 6032,
+  "eval_count": 55,
+  "latency_seconds": 13.842,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "file",
+        "read"
+      ]
+    ],
+    "actual_queries": [
+      "notes.txt"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

@@ -1,4 +1,3 @@
-
 from modules.automation.mouse_controller import (
     move_mouse,
     left_click,
@@ -181,13 +180,21 @@ class UIAgent:
         self,
         app,
         role=None,
-        text=None
+        text=None,
+        exact=False,
+        expected_window_id=None,
     ):
         """
         Select an element only from a browser document whose URL identity
         has been verified by PerceptionManager.
         """
-        detailed = self.perception.observe_page_detailed(app)
+        if expected_window_id is None:
+            detailed = self.perception.observe_page_detailed(app)
+        else:
+            detailed = self.perception.observe_page_detailed(
+                app,
+                expected_window_id=expected_window_id,
+            )
 
         if not isinstance(detailed, dict):
             print("[UIAgent] Browser observation returned an invalid result.")
@@ -204,6 +211,15 @@ class UIAgent:
             )
             return None
 
+        if expected_window_id is not None:
+            from modules.automation.window_controller import normalize_window_id
+        if expected_window_id is not None and (
+            normalize_window_id(detailed.get("window_id"))
+            != normalize_window_id(expected_window_id)
+        ):
+            print("[UIAgent] Observed Firefox window does not match the requested window ID.")
+            return None
+
         elements = detailed.get("accessibility_elements")
 
         if not isinstance(elements, list) or not elements:
@@ -215,7 +231,9 @@ class UIAgent:
         return self.reasoner.find_best_element(
             elements,
             role=role,
-            text=text
+            text=text,
+            exact=exact,
+            require_unique=exact,
         )
     def click_and_type(
         self,
@@ -312,18 +330,21 @@ class UIAgent:
         self,
         element
     ):
+        center = self._get_valid_element_center(element)
+        if center is None:
+            return {
+                "success": False,
+                "error": "Element bounds are invalid or outside the screen",
+            }
 
-        result = self.click(
-            element
-        )
-
-        if not result["success"]:
-            return result
-
+        x, y = center
+        move_mouse(x, y)
         double_click()
-
         return {
-            "success": True
+            "success": True,
+            "x": x,
+            "y": y,
+            "verified": False,
         }
 
 
@@ -331,18 +352,21 @@ class UIAgent:
         self,
         element
     ):
+        center = self._get_valid_element_center(element)
+        if center is None:
+            return {
+                "success": False,
+                "error": "Element bounds are invalid or outside the screen",
+            }
 
-        result = self.click(
-            element
-        )
-
-        if not result["success"]:
-            return result
-
+        x, y = center
+        move_mouse(x, y)
         right_click()
-
         return {
-            "success": True
+            "success": True,
+            "x": x,
+            "y": y,
+            "verified": False,
         }
 
 

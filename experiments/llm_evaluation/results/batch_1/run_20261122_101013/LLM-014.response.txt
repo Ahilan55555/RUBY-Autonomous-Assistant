@@ -1,0 +1,10 @@
+{
+  "goal": "Create a folder named Ruby_Test",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "create_folder",
+      "query": "Ruby_Test"
+    }
+  ]
+}

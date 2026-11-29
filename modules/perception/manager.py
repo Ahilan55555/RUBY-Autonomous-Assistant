@@ -11,6 +11,7 @@ from modules.automation.accessibility import (
 from modules.automation.window_controller import (
     get_active_window_info,
     list_windows,
+    normalize_window_id,
 )
 from modules.perception.ui_element import (
     create_ui_element
@@ -106,7 +107,68 @@ def normalize_browser_url(url):
         return None
 
 
+_INTERNAL_FIREFOX_NAVIGATION_URLS = {
+    "about:blank",
+    "about:newtab",
+    "about:home",
+}
+
+
+def is_internal_firefox_navigation_url(url):
+    """Return True only for Firefox start pages safe for explicit navigation."""
+    return (
+        isinstance(url, str)
+        and url.strip().casefold() in _INTERNAL_FIREFOX_NAVIGATION_URLS
+    )
+
+
 class PerceptionManager:
+
+    @staticmethod
+    def _snapshot_search_input_value(element):
+        """Capture an immutable value snapshot for the browser Search control only.
+
+        AT-SPI nodes are live proxies. Reading a node retained by an older
+        observation can return its newer value after a later action. Snapshot
+        only the explicitly labelled Search field; never capture arbitrary
+        form fields or password controls.
+        """
+        if not isinstance(element, dict):
+            return None
+
+        role = str(element.get("role", "")).strip().casefold().replace("_", " ")
+        name = str(element.get("name", "")).strip().casefold()
+        if role not in {"entry", "combo box", "text input", "searchbox", "search box", "textbox", "text box"} or name != "search":
+            return None
+
+        node = element.get("node")
+        if node is None:
+            return None
+
+        interfaces = ["queryEditableText"]
+        if role == "combo box":
+            interfaces.append("queryText")
+
+        values = []
+        for interface_name in interfaces:
+            try:
+                getter = getattr(node, interface_name, None)
+                if not callable(getter):
+                    continue
+                value = getter().getText(0, -1)
+                if isinstance(value, str):
+                    values.append(value)
+            except Exception:
+                continue
+
+        if not values:
+            return None
+
+        nonempty = [value for value in values if value.strip()]
+        normalized = {" ".join(value.split()).casefold() for value in nonempty}
+        if len(normalized) > 1:
+            return None
+        return nonempty[0] if nonempty else values[0]
 
     def observe(
         self,
@@ -183,7 +245,7 @@ class PerceptionManager:
         )
 
 
-    def observe_page_detailed(self, app):
+    def observe_page_detailed(self, app, expected_window_id=None):
         """Observe a selected browser document with separated evidence sources."""
         result = {
             "success": False,
@@ -206,6 +268,8 @@ class PerceptionManager:
             "identity_verification_reason": (
                 "Browser identity has not been independently verified."
             ),
+            "navigation_context_verified": False,
+            "navigation_context_reason": None,
         }
 
         application = find_application(app)
@@ -245,6 +309,19 @@ class PerceptionManager:
             return result
 
         result["window_id"] = active_window_id
+
+        # A GUI action is bound to the stable window ID selected by the
+        # controller. Never observe whichever Firefox window happens to be
+        # foreground if that ID no longer matches.
+        if expected_window_id is not None:
+            expected_id = normalize_window_id(expected_window_id)
+            observed_id = normalize_window_id(active_window_id)
+            if expected_id is None or observed_id != expected_id:
+                reason = "The active desktop window does not match the expected Firefox window ID."
+                result["identity_verified"] = False
+                result["identity_verification_reason"] = reason
+                result["uncertainties"].append(reason)
+                return result
 
         # Do not silently switch to a different Firefox window.
         if "mozilla firefox" not in window_title.lower():
@@ -335,11 +412,47 @@ class PerceptionManager:
 
         browser_url = result.get("browser_url")
         document_url = result.get("document_url")
+        # A recognized Firefox internal page can be identified through
+        # its selected document URL even when the URL bar is empty.
+        if (
+            browser_url is None
+            and is_internal_firefox_navigation_url(document_url)
+        ):
+            browser_url = document_url
+            result["browser_url"] = document_url
+
+            result["uncertainties"].append(
+                "Address bar value unavailable; internal Firefox "
+                "navigation context was derived from the selected "
+                "document URL."
+            )
 
         normalized_browser_url = normalize_browser_url(browser_url)
         normalized_document_url = normalize_browser_url(document_url)
 
-        if not normalized_browser_url or not normalized_document_url:
+        if (
+            is_internal_firefox_navigation_url(browser_url)
+            and is_internal_firefox_navigation_url(document_url)
+            and browser_url.strip().casefold() == document_url.strip().casefold()
+        ):
+            # This verifies only that the selected Firefox tab/document agrees
+            # with its address bar. It authorizes a subsequent explicit URL
+            # navigation, not page interaction or claims about website identity.
+            result["navigation_context_verified"] = True
+            result["navigation_context_reason"] = (
+                "The selected Firefox internal start page matches the address bar; "
+                "only an explicitly requested navigation is permitted."
+            )
+            result["identity_verified"] = False
+            result["identity_verification_reason"] = (
+                "The selected document is an internal Firefox page, not a "
+                "verified external website."
+            )
+            result["uncertainties"].append(
+                result["navigation_context_reason"]
+            )
+
+        elif not normalized_browser_url or not normalized_document_url:
             result["identity_verified"] = False
             result["identity_verification_reason"] = (
                 "Verification failed because the address-bar URL or "
@@ -398,18 +511,20 @@ class PerceptionManager:
             if bounds.get("width", 0) <= 0 or bounds.get("height", 0) <= 0:
                 continue
 
-            accessibility_elements.append(
-                create_ui_element(
-                    source="accessibility",
-                    name=element.get("name", ""),
-                    role=element.get("role", ""),
-                    bounds=bounds,
-                    states=element.get("states", []),
-                    node=element.get("node"),
-                    application=app,
-                    document=document,
-                )
+            accessibility_element = create_ui_element(
+                source="accessibility",
+                name=element.get("name", ""),
+                role=element.get("role", ""),
+                bounds=bounds,
+                states=element.get("states", []),
+                node=element.get("node"),
+                application=app,
+                document=document,
             )
+            search_value = self._snapshot_search_input_value(element)
+            if search_value is not None:
+                accessibility_element["current_value"] = search_value
+            accessibility_elements.append(accessibility_element)
 
         result["accessibility_elements"] = accessibility_elements
 
@@ -426,9 +541,22 @@ class PerceptionManager:
             )
             current_window = {"success": False}
 
+        if expected_window_id is not None and (
+            not current_window.get("success")
+            or normalize_window_id(current_window.get("window_id"))
+            != normalize_window_id(expected_window_id)
+        ):
+            reason = "The active Firefox window changed while collecting page evidence."
+            result["success"] = False
+            result["identity_verified"] = False
+            result["identity_verification_reason"] = reason
+            result["uncertainties"].append(reason)
+            return result
+
         if (
             current_window.get("success")
-            and str(current_window.get("window_id")) == str(active_window_id)
+            and normalize_window_id(current_window.get("window_id"))
+            == normalize_window_id(active_window_id)
         ):
             try:
                 ocr = observe_ocr(
@@ -456,6 +584,25 @@ class PerceptionManager:
         result["elements"] = merge(
             result["accessibility_elements"] + result["ocr_elements"]
         )
+
+        # Recheck the stable target after OCR as well: collection can take
+        # long enough for focus to move to another desktop window.
+        if expected_window_id is not None:
+            try:
+                final_window = get_active_window_info()
+            except Exception:
+                final_window = {"success": False}
+            if (
+                not final_window.get("success")
+                or normalize_window_id(final_window.get("window_id"))
+                != normalize_window_id(expected_window_id)
+            ):
+                reason = "The active Firefox window changed before observation completed."
+                result["success"] = False
+                result["identity_verified"] = False
+                result["identity_verification_reason"] = reason
+                result["uncertainties"].append(reason)
+                return result
 
         # Accessibility collection succeeded. OCR may fail independently.
         result["success"] = True

@@ -1,0 +1,35 @@
+{
+  "test_id": "LLM-064",
+  "goal": "Ask ChatGPT to define reinforcement learning and then scroll down the current screen.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28204,
+  "prompt_eval_count": 6050,
+  "eval_count": 93,
+  "latency_seconds": 5.087,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "ask_chatgpt"
+      ],
+      [
+        "screen",
+        "scroll"
+      ]
+    ],
+    "actual_queries": [
+      "define reinforcement learning",
+      "down"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

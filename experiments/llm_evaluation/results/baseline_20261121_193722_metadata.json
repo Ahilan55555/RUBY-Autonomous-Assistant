@@ -1,0 +1,19 @@
+{
+    "run_id": "baseline_20261121_193722",
+    "timestamp": "20261121_193722",
+    "model": "qwen2.5:7b",
+    "temperature": "Ollama default",
+    "capability_count": 21,
+    "goal": "Search robotics on YouTube",
+    "context": {
+        "active_app": "firefox",
+        "current_website": "youtube"
+    },
+    "planner_prompt_characters": 23000,
+    "combined_prompt_characters": 28086,
+    "raw_response_characters": 213,
+    "postprocessing_applied": false,
+    "execution_performed": false,
+    "prompt_file": "/home/ahilan/ruby/experiments/llm_evaluation/results/baseline_20261121_193722_prompt.txt",
+    "response_file": "/home/ahilan/ruby/experiments/llm_evaluation/results/baseline_20261121_193722_response.txt"
+}

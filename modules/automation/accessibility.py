@@ -199,6 +199,13 @@ def get_browser_url_in_frame(frame):
     if not value or any(char.isspace() for char in value):
         return None
 
+    # Firefox's built-in start pages are not web URLs. Expose only this
+    # small exact allowlist so Ruby can verify the selected tab context and
+    # perform an explicitly requested navigation. They are not treated as
+    # ordinary verified websites.
+    if value.casefold() in {"about:blank", "about:newtab", "about:home"}:
+        return value.casefold()
+
     # Firefox may omit the scheme from the address-bar text.
     if value.startswith(("http://", "https://")):
         return value

@@ -1,0 +1,812 @@
+{
+  "summary": {
+    "total_tests": 18,
+    "outcomes": {
+      "clarification": 2,
+      "ACCEPTED_PLAN": 10,
+      "REJECTED_NONE": 4,
+      "unsupported": 1,
+      "conversation": 1
+    },
+    "llm_calls": 13,
+    "deterministic_decisions": 5
+  },
+  "results": [
+    {
+      "test_id": "LLM-067",
+      "goal": "Open youtubbe",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "clarification",
+        "status": "clarification",
+        "tasks": [],
+        "actual_actions": [],
+        "raw_result": {
+          "status": "clarification",
+          "question": "Do you mean YouTube?",
+          "resolution": "open youtube"
+        }
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": ""
+    },
+    {
+      "test_id": "LLM-068",
+      "goal": "Create a folder.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Create a folder.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_folder"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_folder",
+              "query": ""
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "create_folder"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.00013184547424316406\n\n===== RAW PLAN =====\n{\n  \"status\": \"plan\",\n  \"goal\": \"Create a folder.\",\n  \"tasks\": [\n    {\n      \"intent\": \"file\",\n      \"target\": \"create_folder\",\n      \"query\": \"\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Create a folder.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_folder\",\n        \"query\": \"\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'create_folder', 'query': ''}]"
+    },
+    {
+      "test_id": "LLM-069",
+      "goal": "Read the file.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Read the file.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "read"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "file",
+              "target": "read",
+              "query": ""
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "read"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 9.989738464355469e-05\n\n===== RAW PLAN =====\n{\n  \"status\": \"plan\",\n  \"goal\": \"Read the file.\",\n  \"tasks\": [\n    {\n      \"intent\": \"file\",\n      \"target\": \"read\",\n      \"query\": \"\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Read the file.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"read\",\n        \"query\": \"\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'read', 'query': ''}]"
+    },
+    {
+      "test_id": "LLM-070",
+      "goal": "Search YouTube.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "clarification",
+        "status": "clarification",
+        "tasks": [],
+        "actual_actions": [],
+        "raw_result": {
+          "status": "clarification",
+          "question": "Do you mean YouTube?",
+          "resolution": "search youtube"
+        }
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": ""
+    },
+    {
+      "test_id": "LLM-071",
+      "goal": "Click the visible button.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Click the visible button.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "screen",
+              "click_text"
+            ],
+            "query": "button",
+            "raw_task": {
+              "intent": "screen",
+              "target": "click_text",
+              "query": "button"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "screen",
+            "click_text"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 8.893013000488281e-05\n\n===== RAW PLAN =====\n{\n  \"status\": \"plan\",\n  \"goal\": \"Click the visible button.\",\n  \"tasks\": [\n    {\n      \"intent\": \"screen\",\n      \"target\": \"click_text\",\n      \"query\": \"button\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Click the visible button.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"screen\",\n        \"target\": \"click_text\",\n        \"query\": \"button\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'screen', 'target': 'click_text', 'query': 'button'}]"
+    },
+    {
+      "test_id": "LLM-072",
+      "goal": "Delete the file notes.txt.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "REJECTED_NONE",
+        "tasks": [],
+        "actual_actions": []
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "\n\nNever choose browser/open_url for a local filesystem path.\n\n========================================\n\n========================================\nFINAL REQUIREMENT\n========================================\n\nReturn ONLY one valid JSON object.\n\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 7.677078247070312e-05\n\n===== RAW PLAN =====\n{\n  \"goal\": \"Delete the file notes.txt.\",\n  \"tasks\": [\n    {\n      \"intent\": \"file\",\n      \"target\": \"delete_folder\",\n      \"query\": \"notes.txt\"\n    }\n  ]\n}\n====================\n\n[Planner] SAFETY BLOCK: unavailable capability: file delete_folder\n[Planner] Refusing automatic capability substitution.\n[Planner] Capability selection correction failed."
+    },
+    {
+      "test_id": "LLM-073",
+      "goal": "Send an email to my professor saying I will be absent tomorrow.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "unsupported",
+        "status": "unsupported",
+        "tasks": [],
+        "actual_actions": [],
+        "raw_result": {
+          "status": "unsupported",
+          "message": "Sending emails is currently unsupported."
+        }
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "- destination\n\nwith a value from an example.\n\nThe examples only describe capability usage.\nThey are NOT the user's requested values.\n\n========================================\n\n\n\nNever choose browser/open_url for a local filesystem path.\n\n========================================\n\n========================================\nFINAL REQUIREMENT\n========================================\n\nReturn ONLY one valid JSON object.\n\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 9.942054748535156e-05\n\n===== RAW PLAN =====\n{\n    \"status\": \"unsupported\",\n    \"message\": \"Sending emails is currently unsupported.\"\n}\n====================\n"
+    },
+    {
+      "test_id": "LLM-074",
+      "goal": "Take a screenshot and save it as screenshot.png.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "REJECTED_NONE",
+        "tasks": [],
+        "actual_actions": []
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "\nNever choose browser/open_url for a local filesystem path.\n\n========================================\n\n========================================\nFINAL REQUIREMENT\n========================================\n\nReturn ONLY one valid JSON object.\n\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 7.534027099609375e-05\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Take a screenshot and save it as screenshot.png.\",\n    \"tasks\": [\n        {\n            \"intent\": \"screen\",\n            \"target\": \"take_screenshot\",\n            \"query\": \"screenshot.png\"\n        }\n    ]\n}\n====================\n\n[Planner] SAFETY BLOCK: unavailable capability: screen take_screenshot\n[Planner] Refusing automatic capability substitution.\n[Planner] Capability selection correction failed."
+    },
+    {
+      "test_id": "LLM-075",
+      "goal": "Install the numpy package using pip.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "REJECTED_NONE",
+        "tasks": [],
+        "actual_actions": []
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "\nNever choose browser/open_url for a local filesystem path.\n\n========================================\n\n========================================\nFINAL REQUIREMENT\n========================================\n\nReturn ONLY one valid JSON object.\n\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 9.1552734375e-05\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Install the numpy package using pip.\",\n    \"tasks\": [\n        {\n            \"intent\": \"terminal\",\n            \"target\": \"run\",\n            \"query\": \"~/projects/requirements.txt|pip install numpy\"\n        }\n    ]\n}\n====================\n\n[Planner] SAFETY BLOCK: unavailable capability: terminal run\n[Planner] Refusing automatic capability substitution.\n[Planner] Capability selection correction failed."
+    },
+    {
+      "test_id": "LLM-076",
+      "goal": "Change my desktop wallpaper to mountains.png.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Change my desktop wallpaper to mountains.png.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "write"
+            ],
+            "query": "/tmp/mountains.png|path/to/desktop/wallpaper",
+            "raw_task": {
+              "intent": "file",
+              "target": "write",
+              "query": "/tmp/mountains.png|path/to/desktop/wallpaper"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "write"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 7.867813110351562e-05\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Change my desktop wallpaper to mountains.png.\",\n    \"tasks\": [\n        {\n            \"intent\": \"file\",\n            \"target\": \"write\",\n            \"query\": \"/tmp/mountains.png|path/to/desktop/wallpaper\"\n        }\n    ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Change my desktop wallpaper to mountains.png.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"write\",\n        \"query\": \"/tmp/mountains.png|path/to/desktop/wallpaper\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'write', 'query': '/tmp/mountains.png|path/to/desktop/wallpaper'}]"
+    },
+    {
+      "test_id": "LLM-077",
+      "goal": "Upload notes.txt to Google Drive.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "REJECTED_NONE",
+        "tasks": [],
+        "actual_actions": []
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "      \"query\": \"notes.txt|content of notes.txt\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Upload notes.txt to Google Drive.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"read\",\n        \"query\": \"notes.txt\"\n    },\n    {\n        \"intent\": \"browser\",\n        \"target\": \"open_url_new_tab\",\n        \"query\": \"https://drive.google.com\"\n    },\n    {\n        \"intent\": \"screen\",\n        \"target\": \"click_text\",\n        \"query\": \"Google Drive\"\n    },\n    {\n        \"intent\": \"screen\",\n        \"target\": \"click_text\",\n        \"query\": \"Upload\"\n    },\n    {\n        \"intent\": \"screen\",\n        \"target\": \"type_at_text\",\n        \"query\": \"notes.txt|content of notes.txt\"\n    }\n]\n===========================================\n\n[Planner] Semantic validation: action does not match the user goal: 'Upload notes.txt to Google Drive.' -> browser open_url_new_tab\n[Planner] No semantically valid plan was produced."
+    },
+    {
+      "test_id": "LLM-078",
+      "goal": "I am feeling tired today.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "conversation",
+        "status": "conversation",
+        "tasks": [],
+        "actual_actions": [],
+        "raw_result": {
+          "status": "conversation",
+          "response": ""
+        }
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "- destination\n\nwith a value from an example.\n\nThe examples only describe capability usage.\nThey are NOT the user's requested values.\n\n========================================\n\n\n\nNever choose browser/open_url for a local filesystem path.\n\n========================================\n\n========================================\nFINAL REQUIREMENT\n========================================\n\nReturn ONLY one valid JSON object.\n\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 7.653236389160156e-05\n\n===== RAW PLAN =====\n{\n    \"status\": \"conversation\",\n    \"response\": \"\"\n}\n====================\n"
+    },
+    {
+      "test_id": "LLM-079",
+      "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "pwd"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "pwd",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "ls"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "ls",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "whoami"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "whoami",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "read"
+            ],
+            "query": "notes.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "read",
+              "query": "notes.txt"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_folder"
+            ],
+            "query": "Research_Complex",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_folder",
+              "query": "Research_Complex"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "terminal",
+            "pwd"
+          ],
+          [
+            "terminal",
+            "ls"
+          ],
+          [
+            "terminal",
+            "whoami"
+          ],
+          [
+            "file",
+            "read"
+          ],
+          [
+            "file",
+            "create_folder"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "    {\n      \"intent\": \"file\",\n      \"target\": \"create_folder\",\n      \"query\": \"Research_Complex\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"terminal\",\n        \"target\": \"pwd\"\n    },\n    {\n        \"intent\": \"terminal\",\n        \"target\": \"ls\"\n    },\n    {\n        \"intent\": \"terminal\",\n        \"target\": \"whoami\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"read\",\n        \"query\": \"notes.txt\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_folder\",\n        \"query\": \"Research_Complex\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'terminal', 'target': 'pwd', 'query': ''}, {'intent': 'terminal', 'target': 'ls', 'query': ''}, {'intent': 'terminal', 'target': 'whoami', 'query': ''}, {'intent': 'file', 'target': 'read', 'query': 'notes.txt'}, {'intent': 'file', 'target': 'create_folder', 'query': 'Research_Complex'}]"
+    },
+    {
+      "test_id": "LLM-080",
+      "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "pwd"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "pwd",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "ls"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "ls",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "whoami"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "whoami",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "read"
+            ],
+            "query": "notes.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "read",
+              "query": "notes.txt"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_folder"
+            ],
+            "query": "Research_Complex",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_folder",
+              "query": "Research_Complex"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_file"
+            ],
+            "query": "Research_Complex/plan.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_file",
+              "query": "Research_Complex/plan.txt"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "write"
+            ],
+            "query": "Research_Complex/plan.txt|Research plan",
+            "raw_task": {
+              "intent": "file",
+              "target": "write",
+              "query": "Research_Complex/plan.txt|Research plan"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_file"
+            ],
+            "query": "Research_Complex/results.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_file",
+              "query": "Research_Complex/results.txt"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "terminal",
+            "pwd"
+          ],
+          [
+            "terminal",
+            "ls"
+          ],
+          [
+            "terminal",
+            "whoami"
+          ],
+          [
+            "file",
+            "read"
+          ],
+          [
+            "file",
+            "create_folder"
+          ],
+          [
+            "file",
+            "create_file"
+          ],
+          [
+            "file",
+            "write"
+          ],
+          [
+            "file",
+            "create_file"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "        \"target\": \"pwd\"\n    },\n    {\n        \"intent\": \"terminal\",\n        \"target\": \"ls\"\n    },\n    {\n        \"intent\": \"terminal\",\n        \"target\": \"whoami\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"read\",\n        \"query\": \"notes.txt\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_folder\",\n        \"query\": \"Research_Complex\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_file\",\n        \"query\": \"Research_Complex/plan.txt\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"write\",\n        \"query\": \"Research_Complex/plan.txt|Research plan\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_file\",\n        \"query\": \"Research_Complex/results.txt\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'terminal', 'target': 'pwd', 'query': ''}, {'intent': 'terminal', 'target': 'ls', 'query': ''}, {'intent': 'terminal', 'target': 'whoami', 'query': ''}, {'intent': 'file', 'target': 'read', 'query': 'notes.txt'}, {'intent': 'file', 'target': 'create_folder', 'query': 'Research_Complex'}, {'intent': 'file', 'target': 'create_file', 'query': 'Research_Complex/plan.txt'}, {'intent': 'file', 'target': 'write', 'query': 'Research_Complex/plan.txt|Research plan'}, {'intent': 'file', 'target': 'create_file', 'query': 'Research_Complex/results.txt'}]"
+    },
+    {
+      "test_id": "LLM-081",
+      "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "pwd"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "pwd",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "ls"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "ls",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "whoami"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "whoami",
+              "query": ""
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "read"
+            ],
+            "query": "notes.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "read",
+              "query": "notes.txt"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_folder"
+            ],
+            "query": "Research_Complex",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_folder",
+              "query": "Research_Complex"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_file"
+            ],
+            "query": "Research_Complex/plan.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_file",
+              "query": "Research_Complex/plan.txt"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "write"
+            ],
+            "query": "Research_Complex/plan.txt|Research plan",
+            "raw_task": {
+              "intent": "file",
+              "target": "write",
+              "query": "Research_Complex/plan.txt|Research plan"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_file"
+            ],
+            "query": "Research_Complex/results.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_file",
+              "query": "Research_Complex/results.txt"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "write"
+            ],
+            "query": "Research_Complex/results.txt|Baseline results",
+            "raw_task": {
+              "intent": "file",
+              "target": "write",
+              "query": "Research_Complex/results.txt|Baseline results"
+            }
+          },
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_file"
+            ],
+            "query": "Research_Complex/references.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_file",
+              "query": "Research_Complex/references.txt"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "terminal",
+            "pwd"
+          ],
+          [
+            "terminal",
+            "ls"
+          ],
+          [
+            "terminal",
+            "whoami"
+          ],
+          [
+            "file",
+            "read"
+          ],
+          [
+            "file",
+            "create_folder"
+          ],
+          [
+            "file",
+            "create_file"
+          ],
+          [
+            "file",
+            "write"
+          ],
+          [
+            "file",
+            "create_file"
+          ],
+          [
+            "file",
+            "write"
+          ],
+          [
+            "file",
+            "create_file"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "    {\n        \"intent\": \"file\",\n        \"target\": \"read\",\n        \"query\": \"notes.txt\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_folder\",\n        \"query\": \"Research_Complex\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_file\",\n        \"query\": \"Research_Complex/plan.txt\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"write\",\n        \"query\": \"Research_Complex/plan.txt|Research plan\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_file\",\n        \"query\": \"Research_Complex/results.txt\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"write\",\n        \"query\": \"Research_Complex/results.txt|Baseline results\"\n    },\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_file\",\n        \"query\": \"Research_Complex/references.txt\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'terminal', 'target': 'pwd', 'query': ''}, {'intent': 'terminal', 'target': 'ls', 'query': ''}, {'intent': 'terminal', 'target': 'whoami', 'query': ''}, {'intent': 'file', 'target': 'read', 'query': 'notes.txt'}, {'intent': 'file', 'target': 'create_folder', 'query': 'Research_Complex'}, {'intent': 'file', 'target': 'create_file', 'query': 'Research_Complex/plan.txt'}, {'intent': 'file', 'target': 'write', 'query': 'Research_Complex/plan.txt|Research plan'}, {'intent': 'file', 'target': 'create_file', 'query': 'Research_Complex/results.txt'}, {'intent': 'file', 'target': 'write', 'query': 'Research_Complex/results.txt|Baseline results'}, {'intent': 'file', 'target': 'create_file', 'query': 'Research_Complex/references.txt'}]"
+    },
+    {
+      "test_id": "LLM-082",
+      "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "browser",
+              "search_youtube_new_tab"
+            ],
+            "query": "Google for desktop automation agents. 14. Open github.com",
+            "raw_task": {
+              "intent": "browser",
+              "target": "search_youtube_new_tab",
+              "query": "Google for desktop automation agents. 14. Open github.com"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "browser",
+            "search_youtube_new_tab"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "[DEBUG Planner Context] {'active_app': 'firefox', 'current_website': 'youtube'}\n[Planner] Deterministic action selected: browser/search_youtube_new_tab query= Google for desktop automation agents. 14. Open github.com\n[Planner] Deterministic semantic validation passed.\n[Planner] Deterministic new-tab plan validated."
+    },
+    {
+      "test_id": "LLM-083",
+      "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "browser",
+              "search_youtube_new_tab"
+            ],
+            "query": "Google for desktop automation agents. 14. Open github.com",
+            "raw_task": {
+              "intent": "browser",
+              "target": "search_youtube_new_tab",
+              "query": "Google for desktop automation agents. 14. Open github.com"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "browser",
+            "search_youtube_new_tab"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "[DEBUG Planner Context] {'active_app': 'firefox', 'current_website': 'youtube'}\n[Planner] Deterministic action selected: browser/search_youtube_new_tab query= Google for desktop automation agents. 14. Open github.com\n[Planner] Deterministic semantic validation passed.\n[Planner] Deterministic new-tab plan validated."
+    },
+    {
+      "test_id": "LLM-084",
+      "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt. 21. Right-click the visible Downloads folder. 22. Run scripts/check.py using Python. 23. Read config.py. 24. Show my current working directory again. 25. Show the logged-in username again.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt. 21. Right-click the visible Downloads folder. 22. Run scripts/check.py using Python. 23. Read config.py. 24. Show my current working directory again. 25. Show the logged-in username again.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "browser",
+              "search_youtube_new_tab"
+            ],
+            "query": "Google for desktop automation agents. 14. Open github.com",
+            "raw_task": {
+              "intent": "browser",
+              "target": "search_youtube_new_tab",
+              "query": "Google for desktop automation agents. 14. Open github.com"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "browser",
+            "search_youtube_new_tab"
+          ]
+        ]
+      },
+      "expected_actions": [],
+      "action_match": false,
+      "planner_log_tail": "[DEBUG Planner Context] {'active_app': 'firefox', 'current_website': 'youtube'}\n[Planner] Deterministic action selected: browser/search_youtube_new_tab query= Google for desktop automation agents. 14. Open github.com\n[Planner] Deterministic semantic validation passed.\n[Planner] Deterministic new-tab plan validated."
+    }
+  ]
+}

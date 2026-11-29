@@ -1,0 +1,16 @@
+{
+  "status": "plan",
+  "goal": "Read notes.txt and then create an empty file named notes_copy.txt.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "read",
+      "query": "notes.txt"
+    },
+    {
+      "intent": "file",
+      "target": "create_file",
+      "query": "notes_copy.txt"
+    }
+  ]
+}

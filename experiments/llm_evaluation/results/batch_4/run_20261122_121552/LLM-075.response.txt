@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Install the numpy package using pip.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "run",
+            "query": "~/projects/requirements.txt|pip install numpy"
+        }
+    ]
+}

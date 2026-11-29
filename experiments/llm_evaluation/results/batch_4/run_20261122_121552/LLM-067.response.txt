@@ -1,0 +1,9 @@
+{
+  "goal": "Open youtubbe",
+  "tasks": [
+    {
+      "intent": "open_url",
+      "target": "youtube"
+    }
+  ]
+}

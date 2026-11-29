@@ -1,0 +1,16 @@
+{
+    "status": "plan",
+    "goal": "Create an empty file named draft.txt and then write Initial research notes into it.",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "draft.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "draft.txt|Initial research notes"
+        }
+    ]
+}

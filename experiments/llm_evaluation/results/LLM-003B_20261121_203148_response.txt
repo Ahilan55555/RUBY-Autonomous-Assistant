@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "List the files in the current directory",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "list",
+            "query": ""
+        }
+    ]
+}

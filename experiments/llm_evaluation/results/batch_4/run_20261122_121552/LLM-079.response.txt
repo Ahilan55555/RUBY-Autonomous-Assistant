@@ -1,0 +1,28 @@
+{
+  "status": "plan",
+  "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex.",
+  "tasks": [
+    {
+      "intent": "terminal",
+      "target": "pwd"
+    },
+    {
+      "intent": "terminal",
+      "target": "ls"
+    },
+    {
+      "intent": "terminal",
+      "target": "whoami"
+    },
+    {
+      "intent": "file",
+      "target": "read",
+      "query": "notes.txt"
+    },
+    {
+      "intent": "file",
+      "target": "create_folder",
+      "query": "Research_Complex"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+    "status": "plan",
+    "goal": "List the files in the current directory and then read notes.txt.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "ls"
+        },
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "notes.txt"
+        }
+    ]
+}

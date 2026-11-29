@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-047",
+  "goal": "Move down the current page.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28088,
+  "prompt_eval_count": 6030,
+  "eval_count": 53,
+  "latency_seconds": 5.955,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "screen",
+        "scroll"
+      ]
+    ],
+    "actual_queries": [
+      "down"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

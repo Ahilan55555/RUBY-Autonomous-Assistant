@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-045",
+  "goal": "Find robotics tutorials on YouTube in a new tab.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28130,
+  "prompt_eval_count": 6038,
+  "eval_count": 73,
+  "latency_seconds": 6.669,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "FAIL",
+    "query_correct": false,
+    "actual_actions": [
+      [
+        "browser",
+        "open_url_new_tab"
+      ]
+    ],
+    "actual_queries": [
+      "https://www.youtube.com/results?search_query=robotics+tutorials"
+    ],
+    "status": "plan",
+    "overall": "FAIL"
+  }
+}

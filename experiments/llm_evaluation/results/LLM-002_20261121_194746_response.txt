@@ -1,0 +1,13 @@
+```json
+{
+    "status": "plan",
+    "goal": "Read the contents of notes.txt",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "notes.txt"
+        }
+    ]
+}
+```

@@ -1,0 +1,4 @@
+{
+    "status": "unsupported",
+    "message": "Sending emails is currently unsupported."
+}

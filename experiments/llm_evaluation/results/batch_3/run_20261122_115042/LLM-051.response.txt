@@ -1,0 +1,16 @@
+{
+  "status": "plan",
+  "goal": "Create a folder named Research2026 and then create an empty file named Research2026/ideas.txt inside it.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "create_folder",
+      "query": "Research2026"
+    },
+    {
+      "intent": "file",
+      "target": "create_file",
+      "query": "Research2026/ideas.txt"
+    }
+  ]
+}

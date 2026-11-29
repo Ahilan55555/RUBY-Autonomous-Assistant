@@ -1,0 +1,10 @@
+{
+  "goal": "Open github.com in Firefox",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "open_url",
+      "query": "github.com"
+    }
+  ]
+}

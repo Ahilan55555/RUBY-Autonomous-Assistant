@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-039",
+  "goal": "Tell me the path of the directory I'm currently in.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28136,
+  "prompt_eval_count": 6042,
+  "eval_count": 52,
+  "latency_seconds": 5.87,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "terminal",
+        "pwd"
+      ]
+    ],
+    "actual_queries": [
+      ""
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

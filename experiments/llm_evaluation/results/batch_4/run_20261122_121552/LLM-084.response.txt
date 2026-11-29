@@ -1,0 +1,126 @@
+{
+    "status": "plan",
+    "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt. 21. Right-click the visible Downloads folder. 22. Run scripts/check.py using Python. 23. Read config.py. 24. Show my current working directory again. 25. Show the logged-in username again.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        },
+        {
+            "intent": "terminal",
+            "target": "ls"
+        },
+        {
+            "intent": "terminal",
+            "target": "whoami"
+        },
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "notes.txt"
+        },
+        {
+            "intent": "file",
+            "target": "create_folder",
+            "query": "Research_Complex"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "Research_Complex/plan.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "Research_Complex/plan.txt|Research plan"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "Research_Complex/results.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "Research_Complex/results.txt|Baseline results"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "Research_Complex/references.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "Research_Complex/references.txt|Related work"
+        },
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "Research_Complex/plan.txt"
+        },
+        {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "desktop automation agents"
+        },
+        {
+            "intent": "browser",
+            "target": "open_url_new_tab",
+            "query": "github.com"
+        },
+        {
+            "intent": "browser",
+            "target": "search_youtube_new_tab",
+            "query": "GUI automation tutorials"
+        },
+        {
+            "intent": "browser",
+            "target": "ask_chatgpt",
+            "query": "explain desktop AI agents"
+        },
+        {
+            "intent": "screen",
+            "target": "scroll",
+            "query": "down"
+        },
+        {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search|workflow"
+        },
+        {
+            "intent": "screen",
+            "target": "double_click_text",
+            "query": "report.txt"
+        },
+        {
+            "intent": "screen",
+            "target": "right_click_text",
+            "query": "Downloads"
+        },
+        {
+            "intent": "python",
+            "target": "run",
+            "query": "scripts/check.py"
+        },
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "config.py"
+        },
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        },
+        {
+            "intent": "terminal",
+            "target": "whoami"
+        }
+    ]
+}

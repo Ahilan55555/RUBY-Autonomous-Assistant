@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Enter robotics into the visible Search field.",
+    "tasks": [
+        {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search|robotics"
+        }
+    ]
+}

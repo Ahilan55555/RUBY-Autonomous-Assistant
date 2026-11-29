@@ -1,0 +1,10 @@
+{
+  "status": "plan",
+  "goal": "List the files in the current directory",
+  "tasks": [
+    {
+      "intent": "terminal",
+      "target": "ls"
+    }
+  ]
+}

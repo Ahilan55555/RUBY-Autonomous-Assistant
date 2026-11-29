@@ -1,7 +1,7 @@
 import gi
 
 
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from modules.automation.accessibility import (
     get_browser_url,
@@ -11,7 +11,10 @@ from modules.automation.accessibility import (
     find_selected_browser_document_in_frame,
 )
 
-from modules.perception.manager import normalize_browser_url
+from modules.perception.manager import (
+    normalize_browser_url,
+    is_internal_firefox_navigation_url,
+)
 
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
@@ -27,6 +30,40 @@ class BrowserTabController:
 
     def __init__(self):
         self.application = None
+
+    @staticmethod
+    def _destination_matches(actual_url, requested_url):
+        try:
+            actual = urlparse(actual_url or "")
+            requested = urlparse(requested_url or "")
+            if (
+                actual.scheme not in {"http", "https"}
+                or requested.scheme not in {"http", "https"}
+                or not actual.hostname
+                or not requested.hostname
+            ):
+                return False
+
+            actual_host = actual.hostname.casefold()
+            requested_host = requested.hostname.casefold()
+            if actual_host.startswith("www."):
+                actual_host = actual_host[4:]
+            if requested_host.startswith("www."):
+                requested_host = requested_host[4:]
+            if actual_host != requested_host:
+                return False
+
+            if (actual.path.rstrip("/") or "/") != (requested.path.rstrip("/") or "/"):
+                return False
+
+            actual_params = parse_qs(actual.query, keep_blank_values=True)
+            requested_params = parse_qs(requested.query, keep_blank_values=True)
+            for key, values in requested_params.items():
+                if actual_params.get(key) != values:
+                    return False
+            return True
+        except (TypeError, ValueError):
+            return False
 
     def _get_application(self):
         """Find Firefox's accessibility application."""
@@ -73,6 +110,49 @@ class BrowserTabController:
         address_url = get_browser_url_in_frame(frame)
         document_url = get_document_url(selection.get("document"))
 
+        address_url_source = "address_bar"
+
+        # Firefox can expose an empty URL bar on its internal start pages.
+        # Only trust the selected document's URL when it belongs to
+        # our explicitly permitted internal-page allowlist.
+        if (
+            address_url is None
+            and selection.get("success") is True
+            and is_internal_firefox_navigation_url(document_url)
+        ):
+            address_url = document_url
+            address_url_source = "selected_document_docurl"
+
+        identity_verified = (
+            address_url is not None
+            and document_url is not None
+            and normalize_browser_url(address_url) is not None
+            and normalize_browser_url(address_url)
+            == normalize_browser_url(document_url)
+        )
+
+        navigation_context_verified = (
+            selection.get("success") is True
+            and is_internal_firefox_navigation_url(address_url)
+            and is_internal_firefox_navigation_url(document_url)
+            and address_url.strip().casefold()
+            == document_url.strip().casefold()
+        )
+
+        identity_verified = (
+            address_url is not None
+            and document_url is not None
+            and normalize_browser_url(address_url) is not None
+            and normalize_browser_url(address_url)
+            == normalize_browser_url(document_url)
+        )
+        navigation_context_verified = (
+            selection.get("success") is True
+            and is_internal_firefox_navigation_url(address_url)
+            and is_internal_firefox_navigation_url(document_url)
+            and address_url.strip().casefold() == document_url.strip().casefold()
+        )
+
         return {
             "success": True,
             "window_title": window_title,
@@ -80,11 +160,13 @@ class BrowserTabController:
             "document_name": selection.get("document_name"),
             "address_url": address_url,
             "document_url": document_url,
-            "identity_verified": (
-                address_url is not None
-                and document_url is not None
-                and normalize_browser_url(address_url)
-                == normalize_browser_url(document_url)
+            "identity_verified": identity_verified,
+            "address_url_source": address_url_source,
+            "navigation_context_verified": navigation_context_verified,
+            "navigation_context_reason": (
+                "The selected Firefox internal page matches the address bar; "
+                "only an explicitly requested navigation is permitted."
+                if navigation_context_verified else None
             ),
         }
 
@@ -848,12 +930,16 @@ class BrowserTabController:
                     "details": before,
                 }
 
-            if before.get("identity_verified") is not True:
+            before_context_verified = (
+                before.get("identity_verified") is True
+                or before.get("navigation_context_verified") is True
+            )
+            if not before_context_verified:
                 return {
                     "success": False,
                     "error": (
-                        "The target window's selected webpage identity "
-                        "could not be verified."
+                        "The target window's selected webpage identity or "
+                        "internal navigation context could not be verified."
                     ),
                     "observation": before,
                 }
@@ -877,15 +963,16 @@ class BrowserTabController:
             # document is no longer verifiable.
             before = self.inspect_window(window_title)
 
-            if (
-                not before.get("success")
-                or before.get("identity_verified") is not True
-            ):
+            before_context_verified = (
+                before.get("identity_verified") is True
+                or before.get("navigation_context_verified") is True
+            )
+            if not before.get("success") or not before_context_verified:
                 return {
                     "success": False,
                     "error": (
-                        "The target webpage could not be verified "
-                        "after window activation."
+                        "The target webpage identity or internal navigation "
+                        "context could not be verified after window activation."
                     ),
                     "observation": before,
                 }
@@ -924,8 +1011,6 @@ class BrowserTabController:
 
             # Verify the destination using the same window's accessibility
             # frame, not the application-wide selected-tab listing.
-            expected_host = (requested.hostname or "").lower()
-            expected_path = requested.path.rstrip("/") or "/"
             deadline = time.monotonic() + 10
 
             last_observation = None
@@ -971,14 +1056,7 @@ class BrowserTabController:
                 if not actual_url:
                     continue
 
-                actual = urlparse(actual_url)
-                actual_host = (actual.hostname or "").lower()
-                actual_path = actual.path.rstrip("/") or "/"
-
-                if (
-                    actual_host == expected_host
-                    and actual_path == expected_path
-                ):
+                if self._destination_matches(actual_url, url):
                     return {
                         "success": True,
                         "window_id": window_id,
@@ -1137,7 +1215,10 @@ class BrowserTabController:
             before = self.inspect_window(window_title)
             if (
                 not before.get("success")
-                or before.get("identity_verified") is not True
+                or (
+                    before.get("identity_verified") is not True
+                    and before.get("navigation_context_verified") is not True
+                )
                 or not before.get("selected_tab")
                 or not before.get("document_url")
             ):
@@ -1194,7 +1275,10 @@ class BrowserTabController:
             before_active = self.inspect_window(window_title)
             if (
                 not before_active.get("success")
-                or before_active.get("identity_verified") is not True
+                or (
+                    before_active.get("identity_verified") is not True
+                    and before_active.get("navigation_context_verified") is not True
+                )
                 or before_active.get("selected_tab") != original_tab
                 or before_active.get("document_url") != original_url
             ):

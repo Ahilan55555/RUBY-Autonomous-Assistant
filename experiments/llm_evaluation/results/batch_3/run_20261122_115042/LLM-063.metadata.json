@@ -1,0 +1,35 @@
+{
+  "test_id": "LLM-063",
+  "goal": "Click the visible text Search and then type robotics into the visible Search field.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28200,
+  "prompt_eval_count": 6048,
+  "eval_count": 93,
+  "latency_seconds": 5.089,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "screen",
+        "click_text"
+      ],
+      [
+        "screen",
+        "type_at_text"
+      ]
+    ],
+    "actual_queries": [
+      "Search",
+      "Search|robotics"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

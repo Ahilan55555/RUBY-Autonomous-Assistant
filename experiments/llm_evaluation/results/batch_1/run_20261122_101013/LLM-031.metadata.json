@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-031",
+  "goal": "Double click the visible file report.txt",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28114,
+  "prompt_eval_count": 6034,
+  "eval_count": 58,
+  "latency_seconds": 6.281,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "screen",
+        "double_click_text"
+      ]
+    ],
+    "actual_queries": [
+      "report.txt"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

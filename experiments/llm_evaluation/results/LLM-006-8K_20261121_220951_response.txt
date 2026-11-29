@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Search robotics on Google",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "search_google",
+      "query": "robotics"
+    }
+  ]
+}

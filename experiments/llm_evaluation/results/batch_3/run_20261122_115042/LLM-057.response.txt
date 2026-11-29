@@ -1,0 +1,18 @@
+{
+    "status": "plan",
+    "goal": "Show the current directory, list its files, and tell me the logged-in username.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        },
+        {
+            "intent": "terminal",
+            "target": "ls"
+        },
+        {
+            "intent": "terminal",
+            "target": "whoami"
+        }
+    ]
+}

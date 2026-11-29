@@ -50,6 +50,7 @@ SCREEN_TYPE_QUERY = {
 # Explicit contracts for supported actions still dispatched
 # directly by core/intent_executor.py.
 LEGACY_ACTION_CONTRACTS = {
+    ("browser", "click_element"): REQUIRED_QUERY,
     ("open_app", "firefox"): NO_PARAMETERS,
     ("open_app", "sublime"): NO_PARAMETERS,
 

@@ -1,0 +1,15 @@
+{
+  "run_id": "20261122_105609",
+  "batch": "2",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "total_tests": 15,
+  "results": {
+    "PASS": 9,
+    "PARTIAL": 4,
+    "FAIL": 2,
+    "ERROR": 0
+  }
+}
