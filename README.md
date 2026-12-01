@@ -28,7 +28,7 @@ Use this index to jump directly to any part of the documentation. Select a secti
    - [Screenshots from the same task](#screenshots-from-the-same-task)
 6. [How RUBY acts](#6-how-ruby-acts)
 7. [How RUBY verifies whether an action worked](#7-how-ruby-verifies-whether-an-action-worked)
-8. [Runtime flow and main components](#8-runtime-flow-and-main-components)
+8. ⭐ **[Architecture diagram](#8-architecture-diagram)**
    - [Selected source files](#selected-source-files)
    - [Two planning paths](#two-planning-paths-an-important-distinction)
 9. [Local language models](#9-local-language-models)
@@ -283,7 +283,9 @@ This design matters because a click can be delivered to the wrong element, a pag
 
 ---
 
-## 8. Runtime flow and main components
+## 8. Architecture diagram
+
+> ⭐ **Architecture overview:** Follow this diagram from user input through routing, planning, perception, action execution, verification, recovery, and the final response.
 
 The following diagram summarizes the iterative browser path used for the demonstrated workflow:
 
