@@ -1,183 +1,357 @@
+<div align="center">
+
 # RUBY — Autonomous Desktop AI Assistant
 
-**RUBY is an AI assistant designed to turn natural-language goals into actions on a desktop computer.** Instead of only responding with text, it can interact with applications, inspect the current interface, carry out browser actions, and check whether those actions produced the expected result.
+### From natural-language goals to observable, verified desktop actions
 
-The central idea behind RUBY is:
+**RUBY explores how an AI assistant can do more than answer questions: it can interpret a goal, interact with a desktop environment, inspect what changed, and check whether the intended result was achieved.**
+
+</div>
+
+---
+
+## 1. What is RUBY?
+
+RUBY is an ongoing engineering project for an AI assistant that operates through a desktop computer interface. A user gives it an objective in natural language. RUBY then uses its planning, perception, action, and verification components to make progress toward that objective.
+
+A conventional chat interaction ends when an answer is produced. A desktop agent has a different responsibility: it must interact with an external environment whose state can change after every click, keystroke, navigation, or wait. It therefore needs to observe the environment, decide what action is appropriate now, execute that action, and inspect the result before continuing.
+
+The central idea is:
 
 ```text
-Understand → Plan the next action → Observe → Act → Verify → Continue
+Understand the goal
+        ↓
+Observe the current environment
+        ↓
+Choose an allowed next action
+        ↓
+Validate and execute the action
+        ↓
+Observe the environment again
+        ↓
+Verify the outcome
+        ↓
+Continue, ask for clarification, stop, or report uncertainty
 ```
 
-RUBY is an ongoing engineering project exploring how AI agents can operate software interfaces in a more goal-directed, observable, and verifiable way.
+RUBY is not presented as a finished general-purpose autonomous computer. It is an evolving system for engineering and studying goal-directed interaction with desktop software. The demonstration below documents one completed browser workflow; it does not establish reliability across every website, application, or task.
+
+## 2. Watch the demonstrated task
+
+The recording shows one end-to-end task completed by RUBY:
+
+> **“Open YouTube, search for math, and play the third video.”**
+
+Click the thumbnail to open the full recording stored on Google Drive.
+
+[![Watch RUBY execute the YouTube task](docs/images/03-third-video-opened-blurred.jpg)](https://drive.google.com/file/d/1b9-LnGOWrAxJMMBW2R2vet8_oiKpN8jG/view?usp=drive_link)
+
+*The thumbnail is a blurred screenshot from the same run. The complete sequence is in the linked video.*
+
+### What this run demonstrates
+
+In the recorded Linux desktop session, RUBY initialized its runtime, selected a Firefox window, opened YouTube, interacted with the search field, searched for `math`, identified the third visible video candidate, opened that candidate, and checked the resulting browser state.
+
+The execution log records the deterministic selection as `ordinal=3, visible_candidates=3`. The final browser observation included the YouTube player controls, including a `Pause (k)` control, and the goal controller reported that the goal was verified. This is evidence from one recorded run, not a benchmark claim or a guarantee of universal reliability.
 
 ---
 
-## Watch RUBY in action
+## 3. The example: from one sentence to a sequence of decisions
 
-The video below is one end-to-end recording of a task executed by RUBY. It demonstrates a single real workflow: opening YouTube, searching for `math`, selecting the third visible video result, and opening the video.
+A useful way to understand RUBY is to follow the actual task one decision at a time.
 
-<!-- Replace VIDEO_ID_HERE below with the ID from your YouTube video URL. -->
-[![Watch the RUBY desktop automation demo](docs/images/03-third-video-opened-blurred.jpg)](https://drive.google.com/file/d/1b9-LnGOWrAxJMMBW2R2vet8_oiKpN8jG/view?usp=drive_link)
-
-*Select the image to watch the full task execution on YouTube.*
-
----
-
-## Demonstrated task
-
-The instruction given to RUBY was:
-
-> Open YouTube, search for math, and play the third video.
-
-During this run, RUBY:
-
-1. Initialized its runtime and registered its available capabilities.
-2. Located and selected the Firefox window.
-3. Opened YouTube and observed the page.
-4. Located the YouTube search control, entered `math`, and submitted the search.
-5. Inspected the search-results page and identified the visible video candidates.
-6. Selected the third identifiable video result rather than substituting another result.
-7. Opened the selected video and checked the resulting browser state.
-
-The execution log records the numbered selection as `ordinal=3` with `visible_candidates=3`. It also records successful execution and verification for the actions, followed by the message `Goal verified after successful action.`
-
-This is evidence of one successful end-to-end task in the recorded environment. It should not be interpreted as proof that every website, task, or desktop environment is already supported.
-
----
-
-## How RUBY approaches a task
-
-### 1. Understand the goal
-
-RUBY receives a natural-language instruction. Its planning components interpret what the user is asking for and work within the actions and capabilities registered by the runtime. The planner is not supposed to invent an action that the runtime cannot execute.
-
-### 2. Choose the next action
-
-For the demonstrated browser workflow, RUBY uses an iterative approach: it chooses one permitted action based on the latest observation, rather than blindly executing a long sequence without checking the interface in between.
-
-For example, the task can progress through actions such as opening a URL, focusing the search field, typing a query, submitting it, and selecting a result. The next decision is made using the current browser state.
-
-### 3. Observe the computer
-
-RUBY has screen- and window-observation components. In this browser demonstration, its observation record includes information such as the selected Firefox window, page URL, page title, visible text, and identifiable controls or links. The execution log also records window-capture information.
-
-The browser observation is used as the current description of the interface. RUBY checks that the selected tab and observed URL agree before relying on that browser state for interaction. This is an identity consistency check; it is not a guarantee that a website itself is authentic.
-
-### 4. Act through registered capabilities
-
-The runtime registers capabilities and their permitted parameters. The executor dispatches the chosen action to the corresponding browser, keyboard, screen, or other capability implementation.
-
-In the YouTube example, this includes opening the website, interacting with the search field, typing the query, submitting it, and clicking the selected video link.
-
-### 5. Verify the result
-
-RUBY does not rely only on an executor saying that a click or keypress succeeded. The goal-execution workflow obtains a new observation after an action and passes the before-and-after state to verification logic.
-
-For the numbered-video selection, the implementation checks the selected result and its destination. For a playback request, the goal verifier also looks for visible player evidence such as a Pause control before treating playback as complete.
-
-### 6. Continue or finish
-
-When an action is verified, RUBY can continue with the remaining goal. When the observation or result is uncertain, the system can avoid claiming success. The controller also has explicit outcomes for completion, clarification, unsupported actions, and failed or uncertain verification.
-
----
-
-## Evidence from the recorded run
-
-The execution log contains these important events:
+### User's goal
 
 ```text
-[Browser Navigation] Navigation verified: https://www.youtube.com/
-
-[Browser Observation]
-URL: https://www.youtube.com/results?search_query=math
-Observation success: True
-Identity verified: True
-
-[Iterative GUI] Deterministic video selection:
-ordinal=3, visible_candidates=3
-
-[GoalExecutionController] Step outcome:
-executor_success=True verification=success
-
-Goal verified after successful action.
+Open YouTube, search for math, and play the third video.
 ```
 
-The screenshots below are blurred supporting images from the same demonstrated workflow. The complete sequence is shown in the single demo video above.
+The instruction contains several requirements:
 
-### YouTube page before the search
+- The destination must be YouTube.
+- The search phrase must be `math`.
+- The selected item must be the third identifiable video result, not simply any result.
+- Because the user asked to play it, opening a results page alone is not enough to declare the goal complete.
+
+### Execution trace, explained
+
+| Stage | What RUBY knows from the latest observation | Decision / action | What must be checked next |
+|---|---|---|---|
+| 1. Initial state | Firefox is open on an internal new-tab page. The external website identity is not yet verified. | Navigate to the explicitly requested destination: `https://www.youtube.com`. | Does the selected Firefox document now correspond to YouTube, and does the observed URL agree? |
+| 2. YouTube loaded | The browser observation reports YouTube and a verified URL/document match. The page exposes a search control. | Focus the search field using its observed accessible role and label. | Is the intended search input actually focused? |
+| 3. Search field focused | The latest observation identifies the Search input as focused. | Type the exact user-provided query: `math`. | Did the input receive the requested text? |
+| 4. Query entered | The search phrase is present in the interaction context. | Press Enter to submit the search. | Does the resulting page URL contain the expected `search_query=math` parameter, and is the browser identity still verified? |
+| 5. Results observed | The results page exposes identifiable video links. The original goal specifies result number three. | Apply the ordinal-selection rule and select candidate 3 from the currently observed video candidates. | Is the candidate's label unique, does it have a destination URL, and does navigation reach that exact destination? |
+| 6. Video opened | The browser is on the selected video's page. | Inspect the new player state. | Is there visible evidence that playback has started, such as the player exposing a Pause control? |
+| 7. Goal evaluation | The post-action observation contains the expected player evidence. | Mark the goal as completed for this run. | Report completion only after the verifier accepts the observed result. |
+
+This table is a readable reconstruction of the recorded workflow. It is not a claim that RUBY generated and blindly executed this entire fixed list before opening the browser. In the iterative browser path, the planner chooses **one next action**, then RUBY observes and verifies the result before deciding what to do next.
+
+### A compact example of the action representation
+
+RUBY represents a browser action using an intent, a target, and any required query or parameters. The following examples illustrate the shape of actions used in this workflow:
+
+```json
+{
+  "intent": "browser",
+  "target": "open_url",
+  "query": "https://www.youtube.com"
+}
+```
+
+After observing the page and identifying its search field, a click decision uses the observed role and exact accessible label:
+
+```json
+{
+  "intent": "browser",
+  "target": "click_element",
+  "query": "text_input|Search"
+}
+```
+
+Once the latest observation confirms the search input is focused, the next action can be:
+
+```json
+{
+  "intent": "keyboard",
+  "target": "type",
+  "query": "math"
+}
+```
+
+Then RUBY submits the query:
+
+```json
+{
+  "intent": "keyboard",
+  "target": "enter",
+  "query": "math"
+}
+```
+
+The final video click is not based on a guessed title. The iterative GUI logic derives the requested ordinal from the original goal, obtains the currently visible video candidates, and attaches the selected candidate's exact label and destination URL to the click task. The actual recorded run logged `ordinal=3` and `visible_candidates=3`.
+
+---
+
+## 4. How RUBY decides which action to take
+
+Action selection is constrained. The planner is given a description of the available actions and the latest observation; it is not supposed to invent arbitrary intent names, targets, or interface labels.
+
+For the iterative browser workflow, the decision process is:
+
+1. **Read the original goal and remaining goal.** RUBY keeps the user's requested outcome in view while the task progresses.
+2. **Read the latest observation.** The observation describes the currently selected browser context, URL, visible text, links, inputs, and other available interface evidence.
+3. **Read recent action and verification history.** This helps avoid repeating an action that has already succeeded and gives the planner context about what remains.
+4. **Choose exactly one next action from the allowed action set.** The iterative planner's prompt explicitly asks for one action rather than a list of future actions.
+5. **Apply deterministic checks where the requirement is precise.** For a numbered video request, the code parses the ordinal and selects that position from the current list of identifiable video candidates. It does not ask the model to guess which title is third.
+6. **Validate the action.** The controller checks that the action is permitted and its arguments satisfy the expected contract before execution.
+7. **Execute, observe again, and verify.** The controller does not treat an executor success flag as sufficient proof that the requested state change occurred.
+
+### What determines the next action?
+
+| Current evidence | Appropriate next decision | Why |
+|---|---|---|
+| The browser is on an internal page and the user explicitly requested a website. | Navigate to that requested website. | Page controls should not be interacted with as though the external website were already loaded and verified. |
+| The verified page exposes a Search input, but it is not focused. | Click the Search input using its observed role and exact label. | Typing should target the intended field, not an assumed screen coordinate. |
+| The latest observation says the Search input is already focused. | Type the exact requested search phrase. | Clicking the same field again is unnecessary and can disturb the current interaction state. |
+| The query is entered and the goal requires submitting it. | Press Enter. | This submits the query; the next observation checks the resulting search page and URL. |
+| The goal specifies the third video and at least three identifiable candidates are visible. | Select candidate index `3 - 1` from the ordered candidate list. | The requested ordinal is enforced deterministically rather than replaced by a model's guess. |
+| The requested candidate is not yet visible. | Use a bounded scroll action, then observe whether the candidate list or viewport changed. | Scrolling is only useful when a new observation confirms that it changed what is visible. |
+| The target label is ambiguous, duplicated, missing, or has no destination URL. | Stop with an unsupported/uncertain outcome rather than guessing. | A wrong click could satisfy the mechanics of a click while violating the user's actual request. |
+| The destination opens but the goal requires playback. | Inspect the player state for playback evidence. | Opening a video page and starting playback are different outcomes. |
+
+For the numbered-video path, the implementation also refuses to guess when a candidate cannot be uniquely identified. If the requested result remains unavailable after the configured bounded scrolling attempts, the planner can return an unsupported outcome instead of silently selecting a different video.
+
+---
+
+## 5. How RUBY sees the computer
+
+RUBY has both screen/window-oriented and browser-oriented perception components. In the demonstrated Firefox workflow, the browser observer requests a detailed observation through the perception layer and builds a structured representation from available interface elements, accessibility information, and OCR information when available.
+
+The observation can include:
+
+- The selected Firefox window and its window identifier.
+- The selected tab/document association.
+- The observed URL and browser window title.
+- A page/document name used as a provisional title when a separately verified page title is unavailable.
+- Visible text and identifiable links or input controls.
+- Whether observation succeeded.
+- Whether browser identity is considered verified.
+- Uncertainties or limitations discovered during observation.
+
+### Why identity verification matters
+
+Before RUBY interacts with browser controls, it checks whether the selected browser document and address-bar URL agree. In the recorded run, the initial internal page (`about:newtab`) was not treated as an already verified external website. After navigating to YouTube, the observed URL and selected document agreed, and the log reported `Identity verified: True`.
+
+This is an identity-consistency check within the browser observation pipeline. It is **not** a certificate that a website is trustworthy, safe, or authentic. The observation code also records uncertainty when the page title is inferred from an accessible document name rather than independently confirmed.
+
+### Screenshots from the same task
+
+#### 1. YouTube before the search
 
 ![RUBY observing the YouTube page](docs/images/01-youtube-home-blurred.jpg)
 
-### Search results for “math”
+#### 2. Search results for `math`
 
-![RUBY observing the YouTube math search results](docs/images/02-math-search-results-blurred.jpg)
+![RUBY observing YouTube search results](docs/images/02-math-search-results-blurred.jpg)
 
-### The selected third result
+#### 3. The selected third result opened
 
-![The selected YouTube video opened by RUBY](docs/images/03-third-video-opened-blurred.jpg)
+![The selected video page](docs/images/03-third-video-opened-blurred.jpg)
+
+The screenshots are supporting evidence from the demonstrated run. The single linked video is the complete walkthrough.
 
 ---
 
-## Architecture at a glance
+## 6. How RUBY acts
 
-RUBY is organized into cooperating components rather than one monolithic script. Some of the central modules include:
+RUBY separates the decision to perform an action from the component that performs it.
 
-| Component | Responsibility |
+A planned action identifies an intent and target, for example `browser/open_url` or `keyboard/type`. The runtime registers capability implementations with metadata such as purpose, limitations, examples, and parameter contracts. The executor then dispatches a validated action to the relevant implementation.
+
+This separation is useful because:
+
+- The planner chooses among known operations instead of inventing new capabilities.
+- Each capability can define what inputs it accepts.
+- Validation can reject missing, malformed, or disallowed parameters before execution.
+- The executor is responsible for carrying out the operation, not for deciding whether the user's overall goal has been achieved.
+
+For browser clicks, the iterative workflow uses a constrained target format such as `role|exact accessible label`. The role must be one of the supported role tokens, and the label must come from the latest observation. For example, `text_input|Search` identifies a text input named Search; a video target uses a link and its exact observed label.
+
+---
+
+## 7. How RUBY verifies whether an action worked
+
+A desktop action has at least two distinct outcomes:
+
+1. **Execution outcome:** Did the executor carry out the requested click, keypress, navigation, or other operation?
+2. **Environment outcome:** Did the computer actually reach the state required by the task?
+
+RUBY's goal-execution controller is designed to keep these separate.
+
+For each iterative browser step, the controller:
+
+1. Starts with a successful observation of the current environment.
+2. Asks the planner for one next decision.
+3. Validates the proposed action.
+4. Executes that action in the desktop window associated with the observation.
+5. Obtains a fresh post-action observation.
+6. Passes the before-and-after observations and executor result to verification logic.
+7. Continues only when the action is verified as successful; otherwise it can stop or report uncertainty.
+
+### Examples of outcome checks in the browser workflow
+
+| Action | Verification evidence |
 |---|---|
-| `core/bootstrap.py` | Initializes the runtime, loads memory, and registers capabilities. |
-| `core/capability_registry_v2.py` | Stores registered capability objects and their descriptions, examples, limitations, and parameter contracts. |
-| `modules/agents/adaptive_planner.py` | Builds a plan from a goal and runtime context. |
-| `modules/agents/llm_planner.py` | Provides LLM-based planning. |
-| `modules/agents/iterative_gui.py` | Supports observe–act–observe browser workflows and one-step GUI decisions. |
-| `modules/agents/goal_execution_controller.py` | Coordinates observations, action validation, execution, verification, and task completion. |
-| `modules/agents/verification_agent.py` | Checks whether observed outcomes match the requested action or goal. |
-| `modules/perception/manager.py` | Coordinates perception and interface observations. |
-| `modules/automation/accessibility.py` | Provides accessibility-based interface information. |
-| `core/intent_executor.py` | Dispatches supported intents to their implementations. |
-| `modules/vision/` | Contains screen, window, OCR, and related visual-observation components. |
-| `modules/memory/` | Contains memory-related components used by the assistant. |
+| Open YouTube | The observed browser URL matches the requested destination. |
+| Focus Search | The latest observation identifies the intended Search input as focused. |
+| Submit `math` | The observed results URL contains the requested search query. |
+| Select result 3 | The resulting URL matches the destination URL stored for the third selected candidate. |
+| Play the video | The final player observation contains evidence of playback, such as a visible Pause control. |
 
-These are selected architectural entry points, not an exhaustive list of every file in the repository.
+This design matters because a click can be delivered to the wrong element, a page can fail to load, or an action can appear to succeed without producing the requested state. RUBY aims to verify the resulting environment rather than equating an attempted action with task completion.
 
 ---
 
-## Local language models
+## 8. Runtime flow and main components
 
-The current configuration in `configs/settings.py` specifies Ollama models:
+The following diagram summarizes the iterative browser path used for the demonstrated workflow:
 
-- Primary model: `qwen3.5:9b-q4_K_M`
-- Classifier model: `llama3.2:3b`
+```mermaid
+flowchart TD
+    A[User gives a natural-language goal] --> B[Observe current Firefox state]
+    B --> C{Observation usable and identity sufficient?}
+    C -- No --> X[Stop or report uncertainty]
+    C -- Yes --> D[Planner reads goal, observation and action history]
+    D --> E[Choose one allowed next action]
+    E --> F[Validate action and parameters]
+    F --> G{Action valid?}
+    G -- No --> X
+    G -- Yes --> H[Execute in the observed desktop window]
+    H --> I[Collect a fresh observation]
+    I --> J[Verify before/after state]
+    J --> K{Verified?}
+    K -- No --> X
+    K -- Yes --> L{Goal complete?}
+    L -- No --> D
+    L -- Yes --> M[Report verified completion]
+```
 
-The configured models and runtime requirements may change as the project develops.
+### Selected source files
+
+| File | Responsibility |
+|---|---|
+| `main.py` | Application entry point. |
+| `core/bootstrap.py` | Initializes runtime services, loads memory, and registers capabilities. |
+| `core/capability_registry_v2.py` | Stores capability implementations and their descriptions, examples, limitations, and parameter contracts. |
+| `core/capability_contracts.py` | Defines parameter contracts for registered and supported actions. |
+| `core/intent_executor.py` | Dispatches supported intents and targets to their implementations. |
+| `modules/agents/adaptive_planner.py` | Builds plans using the goal and runtime context for the general planner path. |
+| `modules/agents/llm_planner.py` | LLM-based planning component used by the planner system. |
+| `modules/agents/iterative_gui.py` | Implements one-step browser planning, GUI execution adapters, and browser-step verification used by the demonstrated iterative workflow. |
+| `modules/agents/goal_execution_controller.py` | Coordinates observation, planning, validation, execution, verification, action history, and completion. |
+| `modules/perception/manager.py` | Coordinates detailed perception requests. |
+| `modules/perception/browser_observer.py` | Builds browser observations from the perception pipeline. |
+| `modules/perception/observation_builder.py` | Constructs structured observations from interface information. |
+| `modules/automation/accessibility.py` | Reads accessibility information from desktop applications. |
+| `modules/vision/` | Contains screen capture, window capture, OCR, and related visual-processing components. |
+| `modules/memory/` | Contains memory, task-history, strategy, and context-related components. |
+| `modules/llm/ollama_client.py` | Provides the local Ollama model client. |
+
+These are selected entry points to help a reader navigate the codebase. They are not an exhaustive dependency graph, and not every listed component is exercised in the single video demonstration.
+
+### Two planning paths: an important distinction
+
+RUBY contains a general `AdaptivePlanner` and a more constrained iterative GUI planner. The adaptive planner uses runtime context and the LLM planner to construct task plans for the broader assistant. The **recorded YouTube workflow uses the iterative browser path**: the planner is prompted to choose exactly one next action from an allowed set, then the controller observes and verifies before asking for another action.
+
+This distinction is intentional in the documentation: it avoids suggesting that the YouTube recording demonstrates every planner or every subsystem in the repository.
 
 ---
 
-## Repository structure
+## 9. Local language models
+
+The current `configs/settings.py` configuration specifies these Ollama models:
+
+| Role | Configured model |
+|---|---|
+| Primary model | `qwen3.5:9b-q4_K_M` |
+| Classifier model | `llama3.2:3b` |
+
+The configuration also sets the Ollama context size and separate thinking options for planner and chat use. Model names and settings may change as development continues. The local models must be installed and available through Ollama for the corresponding features to run.
+
+---
+
+## 10. Repository layout
 
 ```text
 ruby/
-├── core/              # Runtime, actions, capability registry, execution control
+├── main.py
+├── configs/                 # Model and runtime settings
+├── core/                    # Runtime, schemas, actions, registry and execution
 ├── modules/
-│   ├── agents/        # Planning, GUI control, verification, and assistant agents
-│   ├── automation/    # Keyboard, mouse, browser, window, and system interaction
-│   ├── capabilities/  # Registered executable capabilities
-│   ├── memory/        # Memory-related components
-│   ├── perception/   # Interface observation and perception
-│   ├── vision/        # Screen/window capture and visual processing
-│   └── voice/         # Speech input/output components
-├── configs/           # Runtime and model settings
-├── docs/              # Documentation images and project material
-├── logs/              # Runtime logs
-└── main.py            # Application entry point
+│   ├── agents/               # Planning, GUI control, verification and agents
+│   ├── automation/           # Browser, keyboard, mouse, window and system I/O
+│   ├── capabilities/         # Executable capability implementations
+│   ├── llm/                  # Local LLM clients
+│   ├── memory/               # Memory and task-history components
+│   ├── perception/           # Structured interface observation
+│   ├── vision/               # Screen/window capture and OCR
+│   └── voice/                # Speech-related components
+├── data/                     # Runtime state and memory data
+├── docs/
+│   └── images/               # Blurred screenshots used in this README
+├── experiments/              # Evaluation and experimental code
+├── tests/                    # Unit, integration and diagnostic tests
+└── requirements.txt
 ```
 
-The exact contents of the repository may evolve; this diagram is a high-level guide to the main areas of the codebase.
+The repository contains more modules than are required to understand the demonstrated task. Begin with the files in the architecture table, then follow their imports into the relevant implementations.
 
 ---
 
-## Running RUBY
+## 11. Running RUBY
 
-RUBY is under active development. To run it, first configure the Python environment and the required local services and dependencies for your checkout. In the development environment used for the demonstration, the application was started with:
+RUBY is under active development, and exact setup requirements can change. In the development environment used for the demonstration, it was launched with:
 
 ```bash
 cd ~/ruby
@@ -185,40 +359,51 @@ source venv/bin/activate
 python3 main.py
 ```
 
-The configured Ollama models must also be available locally. Setup details may change as dependencies and runtime components evolve.
+The configured Ollama models and the Python dependencies for your checkout must be available. A fresh installation may require additional operating-system packages and model downloads; consult the current requirements and configuration before running it on another machine.
 
 ---
 
-## Current scope and limitations
+## 12. Current scope and limitations
 
-- The video demonstrates one completed browser task, not a guarantee of general-purpose autonomy.
-- Browser interaction depends on the current page exposing enough reliable observation information to identify the intended controls and links.
-- The demonstration was run with Firefox in a Linux desktop environment.
-- Websites can change their layouts, accessibility information, and navigation behavior, which may affect automation.
-- A successful result in this example does not establish reliability across all applications or websites.
+- The attached recording documents **one completed YouTube browser task**.
+- The demonstration was run with Firefox on a Linux desktop environment.
+- Browser interaction depends on the current page exposing enough reliable accessibility or perception information to identify the intended controls and links.
+- URL/document agreement is an identity-consistency check within the observation pipeline; it is not website-authenticity verification.
+- A page layout, accessibility tree, browser version, or website behavior can change and affect the interaction.
+- The codebase contains multiple agents and subsystems, but the video does not demonstrate every one of them.
+- A successful run does not establish a task success rate or reliability across all applications and websites.
 
-Being explicit about these limits is important: RUBY should report what it can verify, not claim success based only on an attempted action.
-
----
-
-## Development direction
-
-The broader direction of RUBY is to improve dependable computer interaction, including:
-
-- More reliable observation of changing desktop and browser state.
-- Better handling of ambiguous or failed actions.
-- Verification and recovery that avoid unsafe duplicate actions.
-- Stronger long-running, multi-step task execution.
-- More systematic evaluation across tasks and applications.
-
-These are development goals; they should not be read as claims that every item is already complete.
+RUBY should distinguish success, failure, unsupported actions, and uncertainty. It should not report success simply because an input event was sent.
 
 ---
 
-## Project goal
+## 13. Development and research direction
 
-RUBY explores a practical question:
+The broader engineering direction is to make desktop interaction more dependable and easier to evaluate. Current areas of interest include:
 
-**How can an AI system move beyond describing what should be done and become capable of carrying out a user's goal on a computer—while observing its environment and checking whether its actions actually worked?**
+- More reliable perception of changing desktop and browser state.
+- Better target selection when interface elements are ambiguous.
+- Verification based on observed outcomes rather than executor return values alone.
+- Safe handling of uncertain actions and recovery decisions.
+- Prevention of duplicate or unintended side effects when an action's outcome is unclear.
+- Reproducible evaluation across more tasks, interfaces, and failure conditions.
 
-The project is an ongoing attempt to investigate that question through implementation, experiments, and reproducible demonstrations.
+These are development and research directions, not claims that all of these capabilities are complete.
+
+---
+
+## 14. Project goal
+
+RUBY is built around a practical question:
+
+> **How can an AI system move beyond describing what should be done and carry out a user's goal on a computer—while observing its environment and checking whether its actions actually worked?**
+
+The YouTube task is one small, inspectable step toward that goal. The source code, execution trace, screenshots, and recording are provided so that readers can examine both what happened and how the system is structured.
+
+---
+
+<div align="center">
+
+**RUBY — an ongoing exploration of goal-directed, observable, and verifiable computer interaction.**
+
+</div>
