@@ -1,0 +1,14 @@
+{
+    "status": "plan",
+    "goal": "Show my current working directory and then list its files.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        },
+        {
+            "intent": "terminal",
+            "target": "ls"
+        }
+    ]
+}

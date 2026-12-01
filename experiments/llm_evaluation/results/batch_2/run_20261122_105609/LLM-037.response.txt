@@ -1,0 +1,10 @@
+{
+  "status": "plan",
+  "goal": "What files are currently in this folder?",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "list"
+    }
+  ]
+}

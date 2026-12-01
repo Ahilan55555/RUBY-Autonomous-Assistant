@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-038",
+  "goal": "Save the words Neural Networks in research.txt.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28128,
+  "prompt_eval_count": 6036,
+  "eval_count": 61,
+  "latency_seconds": 6.192,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "file",
+        "write"
+      ]
+    ],
+    "actual_queries": [
+      "research.txt|Neural Networks"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

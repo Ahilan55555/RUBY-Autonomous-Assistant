@@ -1,0 +1,10 @@
+{
+  "goal": "Click the visible text Search",
+  "tasks": [
+    {
+      "intent": "screen",
+      "target": "click_text",
+      "query": "Search"
+    }
+  ]
+}

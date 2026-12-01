@@ -1,9 +1,11 @@
 TEXT_INPUT_ROLES = {
-
     "entry",
-
-    "combo box"
-
+    "combo box",
+    "text input",
+    "textbox",
+    "text box",
+    "searchbox",
+    "search box",
 }
 
 SEMANTIC_TARGETS = {
@@ -58,146 +60,162 @@ SEMANTIC_TARGETS = {
 
 class ReasoningAgent:
 
+    @staticmethod
+    def _valid_bounds(bounds):
+        """Check that accessibility bounds contain valid geometry."""
+        if not isinstance(bounds, dict):
+            return False
+
+        required = ("x", "y", "width", "height")
+
+        if any(key not in bounds for key in required):
+            return False
+
+        values = [bounds[key] for key in required]
+
+        # bool is a subclass of int, so reject it explicitly.
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            for value in values
+        ):
+            return False
+
+        x, y, width, height = values
+
+        # Reject NaN and infinity as well as invalid dimensions.
+        import math
+
+        if not all(math.isfinite(value) for value in values):
+            return False
+
+        return width > 0 and height > 0
+
     def find_best_element(
         self,
         elements,
         role=None,
-        text=None
+        text=None,
+        exact=False,
+        require_unique=False,
     ):
+        if not isinstance(elements, (list, tuple)):
+            return None
 
-        candidates = elements
+        requested_text = text.casefold() if isinstance(text, str) else None
+        candidates = []
 
-        if role == "text_input":
+        for element in elements:
+            if not isinstance(element, dict):
+                continue
 
-            candidates = [
+            element_role = element.get("role")
+            name = element.get("name")
+            bounds = element.get("bounds")
+            states = element.get("states")
 
-                e
+            if not isinstance(element_role, str):
+                continue
 
-                for e in candidates
+            if not isinstance(name, str):
+                continue
 
-                if e["role"] in TEXT_INPUT_ROLES
+            if not self._valid_bounds(bounds):
+                continue
 
-            ]
+            if not isinstance(states, (list, tuple, set)):
+                continue
 
-        elif role is not None:
+            state_text = " ".join(str(state).lower() for state in states)
 
-            candidates = [
+            # Require an element that is currently reported as interactive.
+            if not all(
+                state in state_text
+                for state in ("showing", "visible", "enabled")
+            ):
+                continue
 
-                e
+            normalized_role = element_role.strip().casefold().replace("_", " ")
+            if role == "text_input":
+                if normalized_role not in TEXT_INPUT_ROLES:
+                    continue
+            elif role is not None and normalized_role != str(role).strip().casefold().replace("_", " "):
+                continue
 
-                for e in candidates
+            if requested_text is not None:
+                normalized_name = " ".join(name.casefold().split())
+                normalized_requested = " ".join(requested_text.split())
+                if exact:
+                    if normalized_name != normalized_requested:
+                        continue
+                elif normalized_requested not in normalized_name:
+                    continue
 
-                if e["role"] == role
+            candidates.append(element)
 
-            ]
+        if not candidates:
+            return None
 
-        if text is not None:
-
-            text = text.lower()
-
-            candidates = [
-
-                e
-
-                for e in candidates
-
-                if text in e["name"].lower()
-
-            ]
+        if exact and require_unique and len(candidates) != 1:
+            return None
 
         best = None
-
-        best_score = -1
+        best_score = float("-inf")
 
         print("\n========== CANDIDATES ==========")
-
-        for e in candidates:
-            print(
-                e["role"],
-                " | ",
-                e["name"]
-            )
-
+        for element in candidates:
+            print(element["role"], " | ", element["name"])
         print("===============================\n")
 
         for element in candidates:
-
             score = 0
-
             bounds = element["bounds"]
-
-            states = " ".join(
-                element["states"]
-            ).lower()
-
-            name = element["name"].lower()
+            states = " ".join(str(state).lower() for state in element["states"])
+            name = element["name"].casefold()
 
             if "visible" in states:
                 score += 10
-
             if "showing" in states:
                 score += 10
-
             if "enabled" in states:
                 score += 10
-
             if "editable" in states:
                 score += 10
-
             if "focused" in states:
                 score += 20
 
             if bounds["width"] > 300:
                 score += 5
-
             if bounds["height"] > 20:
                 score += 5
-
             if bounds["y"] < 300:
                 score += 5
 
-            # ----------------------------------
-            # Semantic Scoring
-            # ----------------------------------
-
             if role == "text_input":
-
                 if "search" in name:
                     score += 100
-
                 if "search youtube" in name:
                     score += 100
-
                 if "address" in name:
                     score += 80
-
                 if "url" in name:
                     score += 80
-
                 if "chat with chatgpt" in name:
                     score -= 200
-
                 if "chatgpt" in name:
                     score -= 200
-
                 if "prompt" in name:
                     score -= 100
-
                 if "message" in name:
                     score -= 100
 
-            print(
-                f"{element['name']} -> {score}"
-            )
+            print(f"{element['name']} -> {score}")
 
             if score > best_score:
-
                 best_score = score
-
                 best = element
 
         return best
-
 
     def find_best_textbox(
         self,
@@ -416,13 +434,7 @@ class ReasoningAgent:
             if role not in allowed_roles:
                 continue
 
-            if bounds is None:
-                continue
-
-            if bounds["width"] <= 0:
-                continue
-
-            if bounds["height"] <= 0:
+            if not self._valid_bounds(bounds):
                 continue
 
             if "showing" not in state_text:
@@ -433,42 +445,11 @@ class ReasoningAgent:
 
             if "enabled" not in state_text:
                 continue
-            # ---------------------------------
-            # Require positive semantic evidence
-            # ---------------------------------
-
-            if semantic in {
-                "search_button",
-                "send_button"
-            }:
-
-                semantic_matches = []
-
-                for element in candidates:
-
-                    name = (
-                        element.get("name") or ""
-                    ).lower()
-
-                    if any(
-                        keyword in name
-                        for keyword in keywords
-                    ):
-
-                        semantic_matches.append(
-                            element
-                        )
-
-                if not semantic_matches:
-
-                    return {
-                        "success": False,
-                        "ambiguous": False,
-                        "error": (
-                            f"No explicit semantic match "
-                            f"found for '{target}'"
-                        )
-                    }
+            # Require positive semantic evidence for search/send buttons.
+            # Skip unrelated buttons instead of aborting the entire search.
+            if semantic in {"search_button", "send_button"}:
+                if not any(keyword in name for keyword in keywords):
+                    continue
             # ---------------------------------
             # Score
             # ---------------------------------

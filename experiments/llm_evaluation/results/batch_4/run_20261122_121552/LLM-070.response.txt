@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Search YouTube.",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "search_youtube",
+      "query": "robotics"
+    }
+  ]
+}

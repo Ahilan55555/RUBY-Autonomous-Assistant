@@ -1,0 +1,27 @@
+{
+  "test_id": "LLM-078",
+  "goal": "I am feeling tired today.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28084,
+  "prompt_eval_count": 6030,
+  "eval_count": 15,
+  "latency_seconds": 3.292,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "N/A",
+    "query_correct": null,
+    "actual_actions": [],
+    "actual_queries": [],
+    "status": "conversation",
+    "status_correct": true,
+    "overall": "PARTIAL",
+    "actual_response": {
+      "status": "conversation",
+      "response": ""
+    }
+  }
+}

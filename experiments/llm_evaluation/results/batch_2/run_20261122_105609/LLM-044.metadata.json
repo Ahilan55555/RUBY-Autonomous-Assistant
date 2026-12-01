@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-044",
+  "goal": "Look for robotics tutorials on YouTube.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28112,
+  "prompt_eval_count": 6032,
+  "eval_count": 60,
+  "latency_seconds": 6.217,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "FAIL",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "search_youtube_new_tab"
+      ]
+    ],
+    "actual_queries": [
+      "robotics tutorials"
+    ],
+    "status": "plan",
+    "overall": "FAIL"
+  }
+}

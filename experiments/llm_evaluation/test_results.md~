@@ -1,0 +1,269 @@
+# Ruby LLM Test Results
+
+## LLM-001: Basic YouTube Search
+
+Input: Search robotics on YouTube
+
+Expected: browser/search_youtube
+Actual: browser/search_youtube
+
+- Understanding: PASS
+- Capability selection: PASS
+- Query extraction: PASS
+- JSON format: PASS
+
+Response time: 11.86 seconds
+Overall: PASS
+
+Raw response: results/baseline_20261121_193722_response.txt
+
+---
+
+## LLM-002: File Reading
+
+Input: Read the contents of notes.txt
+
+Expected: file/read | query=notes.txt
+Actual: file/read | query=notes.txt
+
+- Understanding: PASS
+- Capability selection: PASS
+- Parameter extraction: PASS
+- Strict JSON-only format: FAIL (Markdown fences)
+
+Response time: 5.461 seconds
+Overall: PARTIAL PASS
+
+Raw response: results/LLM-002_20261121_194746_response.txt
+
+---
+
+## LLM-003: Directory Listing
+
+Input: List the files in the current directory
+
+Expected: file/list | query=""
+
+Actual: file/list_files | query=""
+
+- Understanding: PASS
+- Capability selection: FAIL
+- Parameter extraction: PASS
+- JSON format: PASS
+- Invented capability: YES
+
+Response time: 5.167 seconds
+Overall: FAIL
+
+Observation: Legacy system prompt contains file.list, whereas the
+current registry exposes file/list. Causation not established.
+
+Raw response: results/LLM-003_20261121_194803_response.txt
+
+---
+
+## LLM-003B — Planner Prompt Only
+
+Date: 2026-11-21
+
+Input:
+List the files in the current directory
+
+Expected:
+file/list
+
+Actual:
+file/list_files
+
+- Understanding: PASS
+- Capability selection: FAIL
+- JSON format: PASS
+- Invented capability: YES
+
+Response time: 3.542 seconds
+Overall: FAIL
+
+Comparison:
+Removing the legacy system prompt did not fix the
+incorrect capability selection.
+
+Raw response:
+results/LLM-003B_20261121_195430_response.txt
+
+---
+
+
+## LLM-003B — Repeatability Trials
+
+Input:
+List the files in the current directory
+
+Expected:
+file/list
+
+Trial 1:
+Actual: file/list_directory_contents
+Capability selection: FAIL
+JSON format: PASS
+Response time: 6.704 seconds
+Raw response:
+results/LLM-003B_20261121_203132_response.txt
+
+Trial 2:
+Actual: file/list
+Capability selection: PASS
+JSON format: PASS
+Response time: 3.482 seconds
+Raw response:
+results/LLM-003B_20261121_203148_response.txt
+
+Combined LLM-003B result:
+Correct selections: 1/3
+Accuracy: 33.3%
+
+Observation:
+The same request and planner-only prompt produced different
+capability targets across three trials.
+
+Conclusion:
+Capability selection is inconsistent. The underlying cause
+has not yet been established.
+
+---
+
+
+## LLM-003A — Combined Prompt Repeatability
+
+Input: List the files in the current directory
+Expected: file/list
+
+Trial 1:
+Actual: file/list
+Result: PASS
+Time: 3.548 s
+Raw: results/LLM-003A-R1_20261121_204817_response.txt
+
+Trial 2:
+Actual: file/list_files
+Result: FAIL
+Time: 3.526 s
+Raw: results/LLM-003A-R2_20261121_204822_response.txt
+
+Combined prompt accuracy: 1/3 (33.3%)
+
+---
+
+## LLM-003B — Repeatability Summary
+
+Input: List the files in the current directory
+Expected: file/list
+
+Trial 1: file/list_files — FAIL
+Trial 2: file/list_directory_contents — FAIL
+Trial 3: file/list — PASS
+
+Accuracy: 1/3 (33.3%)
+
+---
+
+## LLM-003 — Prompt Comparison Conclusion
+
+Combined prompt accuracy: 33.3%
+Planner-only accuracy: 33.3%
+
+Removing the legacy system prompt did not improve
+capability selection in this experiment.
+
+Finding:
+Qwen produces inconsistent capability targets for
+identical requests.
+
+Root cause: Not yet established.
+
+---
+
+## LLM-004 — Context Window Diagnostic
+
+Date: 2026-11-21
+
+Goal:
+Search robotics on YouTube
+
+Model:
+Qwen 2.5 7B Q4_K_M
+
+Observed runtime context:
+4096 tokens
+
+Ollama prompt_eval_count:
+4096 tokens
+
+Generated tokens:
+55
+
+Response time:
+3.551 seconds
+
+Prompt evaluation time:
+2.271 seconds
+
+Generation time:
+1.080 seconds
+
+Important experimental detail:
+The diagnostic sent planner_prompt only.
+The legacy SYSTEM_PROMPT was not included in the actual request.
+
+The logged combined prompt length was 28086 characters,
+but this was not the exact input sent in this diagnostic.
+
+Finding:
+Prompt evaluation reached exactly the allocated 4096-token
+context capacity.
+
+Interpretation:
+Context saturation is suspected. Actual prompt truncation
+and its effect on planning accuracy still require confirmation.
+
+Overall:
+WARNING — INVESTIGATE CONTEXT LIMIT
+
+Raw metrics:
+results/context_check_20261121_210106.json
+
+---
+## LLM-004B — Full Production Prompt at 8192 Context
+
+Input:
+List the files in the current directory
+
+Expected capabilities:
+file/list OR terminal/ls
+
+Actual:
+terminal/ls
+
+Evaluation:
+- Intent understanding: PASS
+- Semantic capability selection: PASS
+- Registered capability: PASS
+- JSON syntax: PASS
+- Query handling: PASS (no query required)
+
+Prompt tokens evaluated: 6034
+Generated tokens: 48
+Response time: 7.475 seconds
+
+GPU memory: 5071 MiB / 8151 MiB
+GPU temperature: 42°C
+Model remained 100% on GPU.
+
+Overall: PASS
+
+Observation:
+The complete production prompt fits within the 8192-token context.
+
+Raw response:
+results/context_8192_20261121_210657.json
+
+---

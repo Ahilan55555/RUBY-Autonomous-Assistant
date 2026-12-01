@@ -1,0 +1,21 @@
+{
+    "status": "plan",
+    "goal": "Search Google for Python tutorials, open github.com in a new tab, and then scroll down.",
+    "tasks": [
+        {
+            "intent": "browser",
+            "target": "search_google",
+            "query": "Python tutorials"
+        },
+        {
+            "intent": "browser",
+            "target": "open_url_new_tab",
+            "query": "github.com"
+        },
+        {
+            "intent": "screen",
+            "target": "scroll",
+            "query": "down"
+        }
+    ]
+}

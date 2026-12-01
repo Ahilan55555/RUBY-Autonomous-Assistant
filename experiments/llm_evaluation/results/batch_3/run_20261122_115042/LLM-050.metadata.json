@@ -1,0 +1,35 @@
+{
+  "test_id": "LLM-050",
+  "goal": "Tell me which user is logged in and then show the current directory.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28170,
+  "prompt_eval_count": 6046,
+  "eval_count": 73,
+  "latency_seconds": 4.57,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "terminal",
+        "whoami"
+      ],
+      [
+        "terminal",
+        "pwd"
+      ]
+    ],
+    "actual_queries": [
+      "",
+      ""
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

@@ -1,0 +1,53 @@
+{
+    "status": "plan",
+    "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        },
+        {
+            "intent": "terminal",
+            "target": "ls"
+        },
+        {
+            "intent": "terminal",
+            "target": "whoami"
+        },
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "notes.txt"
+        },
+        {
+            "intent": "file",
+            "target": "create_folder",
+            "query": "Research_Complex"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "Research_Complex/plan.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "Research_Complex/plan.txt|Research plan"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "Research_Complex/results.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "Research_Complex/results.txt|Baseline results"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "Research_Complex/references.txt"
+        }
+    ]
+}

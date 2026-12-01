@@ -8,13 +8,15 @@ import time
 OLLAMA_URL = (
     "http://localhost:11434/api/generate"
 )
+from configs.settings import OLLAMA_NUM_CTX, OLLAMA_MODEL, OLLAMA_CHAT_THINK
 
 
 def ask_chat(prompt):
 
     payload = {
 
-        "model": "qwen2.5:7b",
+        "model": OLLAMA_MODEL,
+        "think": OLLAMA_CHAT_THINK,
 
         "keep_alive": "30m",
 
@@ -53,7 +55,10 @@ Conversation:
 {prompt}
 """,
 
-        "stream": False
+        "stream": False,
+        "options": {
+                "num_ctx": OLLAMA_NUM_CTX,
+        }
     }
 
     start = time.time()

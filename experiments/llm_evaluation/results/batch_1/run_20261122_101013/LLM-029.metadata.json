@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-029",
+  "goal": "Scroll down the current screen",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28094,
+  "prompt_eval_count": 6030,
+  "eval_count": 46,
+  "latency_seconds": 5.89,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "screen",
+        "scroll"
+      ]
+    ],
+    "actual_queries": [
+      "down"
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

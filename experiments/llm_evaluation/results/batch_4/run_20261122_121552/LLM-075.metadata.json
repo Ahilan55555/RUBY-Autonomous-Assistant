@@ -1,0 +1,34 @@
+{
+  "test_id": "LLM-075",
+  "goal": "Install the numpy package using pip.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28106,
+  "prompt_eval_count": 6032,
+  "eval_count": 61,
+  "latency_seconds": 4.32,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "N/A",
+    "query_correct": null,
+    "actual_actions": [],
+    "actual_queries": [],
+    "status": "plan",
+    "status_correct": false,
+    "overall": "FAIL",
+    "actual_response": {
+      "status": "plan",
+      "goal": "Install the numpy package using pip.",
+      "tasks": [
+        {
+          "intent": "terminal",
+          "target": "run",
+          "query": "~/projects/requirements.txt|pip install numpy"
+        }
+      ]
+    }
+  }
+}

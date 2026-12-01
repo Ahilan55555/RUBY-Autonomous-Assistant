@@ -1,0 +1,9 @@
+{
+  "goal": "Open another Firefox browser window",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "open_new_window"
+    }
+  ]
+}

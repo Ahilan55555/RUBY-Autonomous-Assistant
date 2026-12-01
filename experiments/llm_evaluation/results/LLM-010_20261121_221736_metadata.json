@@ -1,0 +1,20 @@
+{
+    "test_id": "LLM-010",
+    "run_id": "LLM-010_20261121_221736",
+    "model": "qwen2.5:7b",
+    "goal": "Create an empty file named research_notes.txt",
+    "context": {
+        "active_app": "firefox",
+        "current_website": "youtube"
+    },
+    "capability_count": 21,
+    "num_ctx": 8192,
+    "temperature": 0,
+    "seed": 42,
+    "prompt_characters": 28124,
+    "prompt_eval_count": 6036,
+    "eval_count": 59,
+    "response_time_seconds": 4.25,
+    "postprocessing": false,
+    "execution": false
+}

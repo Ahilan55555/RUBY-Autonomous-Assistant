@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Change my desktop wallpaper to mountains.png.",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "/tmp/mountains.png|path/to/desktop/wallpaper"
+        }
+    ]
+}

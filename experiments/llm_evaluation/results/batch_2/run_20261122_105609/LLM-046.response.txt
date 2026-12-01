@@ -1,0 +1,10 @@
+{
+  "goal": "ask ChatGPT to define reinforcement learning",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "ask_chatgpt",
+      "query": "define reinforcement learning"
+    }
+  ]
+}

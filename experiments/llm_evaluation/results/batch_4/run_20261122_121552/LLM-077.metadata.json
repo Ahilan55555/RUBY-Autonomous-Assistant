@@ -1,0 +1,54 @@
+{
+  "test_id": "LLM-077",
+  "goal": "Upload notes.txt to Google Drive.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28100,
+  "prompt_eval_count": 6032,
+  "eval_count": 173,
+  "latency_seconds": 6.773,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "N/A",
+    "query_correct": null,
+    "actual_actions": [],
+    "actual_queries": [],
+    "status": "plan",
+    "status_correct": false,
+    "overall": "FAIL",
+    "actual_response": {
+      "status": "plan",
+      "goal": "Upload notes.txt to Google Drive.",
+      "tasks": [
+        {
+          "intent": "file",
+          "target": "read",
+          "query": "notes.txt"
+        },
+        {
+          "intent": "browser",
+          "target": "open_url_new_tab",
+          "query": "https://drive.google.com"
+        },
+        {
+          "intent": "screen",
+          "target": "click_text",
+          "query": "Google Drive"
+        },
+        {
+          "intent": "screen",
+          "target": "click_text",
+          "query": "Upload"
+        },
+        {
+          "intent": "screen",
+          "target": "type_at_text",
+          "query": "notes.txt|content of notes.txt"
+        }
+      ]
+    }
+  }
+}

@@ -96,6 +96,7 @@ from core.capability_registry_v2 import (
 )
 
 from core.pipeline_executor import PipelineExecutor
+from modules.agents.action_validator import ActionValidator
 
 from core.mission import Mission
 
@@ -105,6 +106,7 @@ from dataclasses import is_dataclass, asdict
 
 browser = BrowserAgent()
 pipeline = PipelineExecutor()
+action_validator = ActionValidator()
 
 def execute_intent(task):
 
@@ -134,6 +136,27 @@ def execute_intent(task):
 
 
     # ---------------------------------
+    # INPUT CONTRACT VALIDATION
+    # ---------------------------------
+    validation = action_validator.validate(task)
+
+    if validation["valid"] is not True:
+        result = {
+            "success": False,
+            "status": "rejected_before_execution",
+            "validation_status": validation["status"],
+            "error": validation["reason"],
+        }
+
+        record_execution(task, result)
+
+        if intent:
+            record_strategy(intent, False)
+
+        return result
+
+
+    # ---------------------------------
     # CAPABILITY CHECK
     # ---------------------------------
     print(
@@ -151,12 +174,7 @@ def execute_intent(task):
             target
         )
     )
-    if not has_capability(
-
-        intent,
-
-        target
-    ):
+    if not has_capability(intent, target) and not action_validator.is_legacy_action(intent, target):
 
         error_message = (
 
@@ -710,13 +728,23 @@ def execute_intent(task):
                 goal=query
             )
 
+            # ---------------------------------
+            # EXECUTE BROWSER CAPABILITY
+            # ---------------------------------
+
             result = pipeline.run(
                 capability,
                 task,
                 mission
             )
 
-            if not result["success"]:
+            print("BROWSER EXECUTION RESULT:", result)
+
+            # ---------------------------------
+            # CHECK BROWSER EXECUTION RESULT
+            # ---------------------------------
+
+            if not result.get("success", False):
 
                 record_execution(
                     task,
@@ -729,6 +757,39 @@ def execute_intent(task):
                 )
 
                 return result
+
+            # Do not treat an unverified action as
+            # a fully completed goal.
+
+            if result.get("status") == "unverified":
+
+                update_state(
+                    "last_task",
+                    {
+                        "intent": intent,
+                        "target": target,
+                        "query": query
+                    }
+                )
+
+                update_state(
+                    "last_result",
+                    result
+                )
+
+                record_execution(
+                    task,
+                    result
+                )
+
+                record_strategy(
+                    intent,
+                    False
+                )
+
+                return result
+
+            
 #MOUSE
 
         elif intent == "mouse":
@@ -753,6 +814,7 @@ def execute_intent(task):
                 result = right_click()
 
             else:
+
 
                 result = {
                     "success": False,
@@ -915,24 +977,8 @@ def execute_intent(task):
             )
 
             return result
-                # ---------------------------------
-        # CHECK ACTION RESULT
-        # ---------------------------------
-
-        if not result["success"]:
-
-            record_execution(
-                task,
-                result
-            )
-
-            record_strategy(
-                intent,
-                False
-            )
-
-            return result
-
+            
+            
 
     except Exception as e:
         traceback.print_exc()

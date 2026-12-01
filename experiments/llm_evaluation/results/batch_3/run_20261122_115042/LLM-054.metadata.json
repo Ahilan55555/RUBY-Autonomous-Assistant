@@ -1,0 +1,35 @@
+{
+  "test_id": "LLM-054",
+  "goal": "List the files in the current directory and then read notes.txt.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28162,
+  "prompt_eval_count": 6044,
+  "eval_count": 79,
+  "latency_seconds": 4.692,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "terminal",
+        "ls"
+      ],
+      [
+        "file",
+        "read"
+      ]
+    ],
+    "actual_queries": [
+      "",
+      "notes.txt"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

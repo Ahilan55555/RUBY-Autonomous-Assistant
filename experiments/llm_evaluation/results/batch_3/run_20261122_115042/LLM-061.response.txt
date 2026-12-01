@@ -1,0 +1,16 @@
+{
+    "status": "plan",
+    "goal": "Search YouTube for robotics tutorials in a new tab and then scroll down.",
+    "tasks": [
+        {
+            "intent": "browser",
+            "target": "search_youtube_new_tab",
+            "query": "robotics tutorials"
+        },
+        {
+            "intent": "screen",
+            "target": "scroll",
+            "query": "down"
+        }
+    ]
+}

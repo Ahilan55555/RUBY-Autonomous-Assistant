@@ -1,0 +1,15 @@
+{
+    "test_id": "LLM-003B",
+    "condition": "planner_prompt_without_legacy_system_prompt",
+    "model": "qwen2.5:7b",
+    "goal": "List the files in the current directory",
+    "context": {
+        "active_app": "firefox",
+        "current_website": "youtube"
+    },
+    "capability_count": 21,
+    "prompt_characters": 23026,
+    "response_time_seconds": 6.704,
+    "postprocessing": false,
+    "execution": false
+}

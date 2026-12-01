@@ -1,3 +1,4 @@
+from core.capability_contracts import REQUIRED_QUERY, NO_PARAMETERS, SCREEN_SCROLL_QUERY, SCREEN_TYPE_QUERY
 import importlib
 import os
 import asyncio
@@ -17,6 +18,13 @@ from modules.capabilities.browser.search import (
 )
 from modules.capabilities.browser.open_url import (
     BrowserOpenURLCapability,
+)
+from modules.capabilities.browser.new_tab import (
+    BrowserOpenURLNewTabCapability,
+    BrowserSearchYouTubeNewTabCapability,
+)
+from modules.capabilities.browser.open_new_window import (
+    BrowserOpenNewWindowCapability,
 )
 from modules.capabilities.screen.actions import (
     ScreenCapability
@@ -74,7 +82,8 @@ def initialize_runtime():
         examples=[
             "search python on google",
             "google AI news"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
     register_capability(
 
@@ -94,8 +103,9 @@ def initialize_runtime():
 
             "google AI news"
 
-        ]
+        ],
 
+        parameters=REQUIRED_QUERY,
     )
     register_capability(
 
@@ -119,8 +129,56 @@ def initialize_runtime():
 
             "open https://example.com"
 
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
+    register_capability(
+        intent="browser",
+        target="open_url_new_tab",
+        capability=BrowserOpenURLNewTabCapability(),
+        purpose="Open a website in a new tab in a verified Firefox window.",
+        limitations=(
+            "Requires exactly one identifiable Firefox window "
+            "and verified tab navigation."
+        ),
+        examples=[
+            "open youtube in a new tab",
+            "open github.com in a new tab",
+        ],
+        parameters=REQUIRED_QUERY,
+    )
+
+    register_capability(
+        intent="browser",
+        target="search_youtube_new_tab",
+        capability=BrowserSearchYouTubeNewTabCapability(),
+        purpose="Open YouTube search results in a new tab.",
+        limitations=(
+            "Requires a non-empty search query and exactly one "
+            "identifiable Firefox window."
+        ),
+        examples=[
+            "search robotics on youtube in a new tab",
+            "open youtube and search math in a new tab",
+            "find machine learning videos on youtube in a new tab",
+        ],
+        parameters=REQUIRED_QUERY,
+    )
+
+    register_capability(
+        intent="browser",
+        target="open_new_window",
+        capability=BrowserOpenNewWindowCapability(),
+        purpose="Open a separate Firefox browser window.",
+        limitations="Requires Firefox to be installed.",
+        examples=[
+            "open another Firefox window",
+            "open a new Firefox window",
+            "launch another Firefox window"
+        ],
+        parameters=NO_PARAMETERS,
+    )
+
     register_capability(
 
         intent="browser",
@@ -139,8 +197,9 @@ def initialize_runtime():
 
             "find robot videos"
 
-        ]
+        ],
 
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -161,8 +220,9 @@ def initialize_runtime():
 
             "ask ChatGPT explain AI"
 
-        ]
+        ],
 
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -187,8 +247,9 @@ def initialize_runtime():
 
             "scroll up the page"
 
-        ]
+        ],
 
+        parameters=SCREEN_SCROLL_QUERY,
     )
     register_capability(
         intent="screen",
@@ -200,7 +261,8 @@ def initialize_runtime():
             "click the text box",
             "click Search",
             "click the Firefox button"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -212,7 +274,8 @@ def initialize_runtime():
         examples=[
             "double click the file",
             "double click Downloads"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -224,7 +287,8 @@ def initialize_runtime():
         examples=[
             "right click the folder",
             "right click Downloads"
-        ]
+        ],
+        parameters=REQUIRED_QUERY,
     )
 
     register_capability(
@@ -236,7 +300,8 @@ def initialize_runtime():
         examples=[
             "type hello into the search box",
             "type python into the text box"
-        ]
+        ],
+        parameters=SCREEN_TYPE_QUERY,
     )
 
     print("Runtime V2 capabilities registered.")

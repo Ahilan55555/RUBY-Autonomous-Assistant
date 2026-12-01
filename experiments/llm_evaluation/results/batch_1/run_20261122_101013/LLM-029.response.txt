@@ -1,0 +1,10 @@
+{
+  "goal": "scroll down the current screen",
+  "tasks": [
+    {
+      "intent": "screen",
+      "target": "scroll",
+      "query": "down"
+    }
+  ]
+}

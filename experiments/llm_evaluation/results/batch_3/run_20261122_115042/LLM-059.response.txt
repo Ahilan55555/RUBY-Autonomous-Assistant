@@ -1,0 +1,15 @@
+{
+  "goal": "Open github.com and then scroll down the page.",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "open_url",
+      "query": "github.com"
+    },
+    {
+      "intent": "screen",
+      "target": "scroll",
+      "query": "down"
+    }
+  ]
+}

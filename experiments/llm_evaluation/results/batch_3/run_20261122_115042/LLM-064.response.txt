@@ -1,0 +1,16 @@
+{
+  "status": "plan",
+  "goal": "Ask ChatGPT to define reinforcement learning and then scroll down the current screen.",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "ask_chatgpt",
+      "query": "define reinforcement learning"
+    },
+    {
+      "intent": "screen",
+      "target": "scroll",
+      "query": "down"
+    }
+  ]
+}

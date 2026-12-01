@@ -1,0 +1,35 @@
+{
+  "test_id": "LLM-059",
+  "goal": "Open github.com and then scroll down the page.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28126,
+  "prompt_eval_count": 6038,
+  "eval_count": 77,
+  "latency_seconds": 4.681,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "open_url"
+      ],
+      [
+        "screen",
+        "scroll"
+      ]
+    ],
+    "actual_queries": [
+      "github.com",
+      "down"
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Execute the existing Python file scripts/check.py",
+    "tasks": [
+        {
+            "intent": "python",
+            "target": "run",
+            "query": "/scripts/check.py"
+        }
+    ]
+}

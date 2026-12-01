@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Read the file.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "read",
+      "query": ""
+    }
+  ]
+}

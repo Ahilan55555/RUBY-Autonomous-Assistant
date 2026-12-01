@@ -1,0 +1,21 @@
+{
+    "status": "plan",
+    "goal": "Create a folder called Experiments, create an empty file Experiments/results.txt, and write Baseline run into that file.",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "create_folder",
+            "query": "Experiments"
+        },
+        {
+            "intent": "file",
+            "target": "create_file",
+            "query": "Experiments/results.txt"
+        },
+        {
+            "intent": "file",
+            "target": "write",
+            "query": "Experiments/results.txt|Baseline run"
+        }
+    ]
+}

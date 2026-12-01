@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Find robotics tutorials on YouTube in a new tab.",
+    "tasks": [
+        {
+            "intent": "browser",
+            "target": "open_url_new_tab",
+            "query": "https://www.youtube.com/results?search_query=robotics+tutorials"
+        }
+    ]
+}

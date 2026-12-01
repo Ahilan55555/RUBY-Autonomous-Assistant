@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Click the visible button.",
+  "tasks": [
+    {
+      "intent": "screen",
+      "target": "click_text",
+      "query": "button"
+    }
+  ]
+}

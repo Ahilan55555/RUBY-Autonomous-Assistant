@@ -1,0 +1,16 @@
+{
+  "status": "plan",
+  "goal": "Read config.py and then run scripts/check.py using Python.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "read",
+      "query": "config.py"
+    },
+    {
+      "intent": "python",
+      "target": "run",
+      "query": "scripts/check.py"
+    }
+  ]
+}

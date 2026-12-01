@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-018",
+  "goal": "Show my current working directory",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28100,
+  "prompt_eval_count": 6030,
+  "eval_count": 39,
+  "latency_seconds": 5.613,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "terminal",
+        "pwd"
+      ]
+    ],
+    "actual_queries": [
+      ""
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

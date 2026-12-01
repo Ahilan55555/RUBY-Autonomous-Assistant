@@ -1,0 +1,10 @@
+{
+  "goal": "take me to github.com",
+  "tasks": [
+    {
+      "intent": "browser",
+      "target": "open_url",
+      "query": "github.com"
+    }
+  ]
+}

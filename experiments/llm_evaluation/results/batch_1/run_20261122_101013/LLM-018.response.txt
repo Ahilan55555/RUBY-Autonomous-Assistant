@@ -1,0 +1,9 @@
+{
+    "goal": "Show my current working directory",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        }
+    ]
+}

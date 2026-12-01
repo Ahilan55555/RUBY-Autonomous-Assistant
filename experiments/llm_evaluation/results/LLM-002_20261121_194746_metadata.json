@@ -1,0 +1,16 @@
+{
+    "test_id": "LLM-002",
+    "run_id": "LLM-002_20261121_194746",
+    "model": "qwen2.5:7b",
+    "goal": "Read the contents of notes.txt",
+    "context": {
+        "active_app": "firefox",
+        "current_website": "youtube"
+    },
+    "capability_count": 21,
+    "prompt_characters": 28094,
+    "response_characters": 217,
+    "response_time_seconds": 5.461,
+    "postprocessing": false,
+    "execution": false
+}

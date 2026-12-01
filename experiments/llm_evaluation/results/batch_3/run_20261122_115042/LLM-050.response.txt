@@ -1,0 +1,14 @@
+{
+    "status": "plan",
+    "goal": "tell me which user is logged in and then show the current directory",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "whoami"
+        },
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        }
+    ]
+}

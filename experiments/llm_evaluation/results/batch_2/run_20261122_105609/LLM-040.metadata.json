@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-040",
+  "goal": "Run scripts/check.py using Python.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28102,
+  "prompt_eval_count": 6032,
+  "eval_count": 56,
+  "latency_seconds": 6.019,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": false,
+    "actual_actions": [
+      [
+        "python",
+        "run"
+      ]
+    ],
+    "actual_queries": [
+      "/scripts/check.py"
+    ],
+    "status": "plan",
+    "overall": "PARTIAL"
+  }
+}

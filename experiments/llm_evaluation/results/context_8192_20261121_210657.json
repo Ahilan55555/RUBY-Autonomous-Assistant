@@ -1,0 +1,17 @@
+{
+    "test_id": "LLM-004B",
+    "context_requested": 8192,
+    "goal": "List the files in the current directory",
+    "combined_prompt_characters": 28112,
+    "metrics": {
+        "model": "qwen2.5:7b",
+        "prompt_eval_count": 6034,
+        "eval_count": 48,
+        "prompt_eval_duration": 3439407437,
+        "eval_duration": 984045729,
+        "total_duration": 7459978642,
+        "load_duration": 2928921948,
+        "response_time_seconds": 7.475
+    },
+    "raw_response": "{\n    \"status\": \"plan\",\n    \"goal\": \"List the files in the current directory\",\n    \"tasks\": [\n        {\n            \"intent\": \"terminal\",\n            \"target\": \"ls\"\n        }\n    ]\n}"
+}

@@ -1,0 +1,97 @@
+from modules.agents.iterative_gui import BrowserStepVerifier
+
+
+def make_observation(url):
+    return {
+        "success": True,
+        "identity_verified": True,
+        "url": url,
+        "buttons": [],
+        "visible_text": [],
+        "page_text": [],
+    }
+
+
+def test_google_enter_is_verified_for_matching_query():
+    verifier = BrowserStepVerifier()
+
+    result = verifier.verify_action(
+        {
+            "intent": "keyboard",
+            "target": "enter",
+            "query": "math",
+        },
+        make_observation("https://www.google.com/"),
+        make_observation("https://www.google.com/search?q=math"),
+        {"success": True},
+    )
+
+    assert result["status"] == "success", result
+
+
+def test_google_enter_rejects_wrong_query():
+    verifier = BrowserStepVerifier()
+
+    result = verifier.verify_action(
+        {
+            "intent": "keyboard",
+            "target": "enter",
+            "query": "math",
+        },
+        make_observation("https://www.google.com/"),
+        make_observation("https://www.google.com/search?q=physics"),
+        {"success": True},
+    )
+
+    assert result["status"] != "success", result
+
+
+def make_completed_search_session(query):
+    return {
+        "completed_steps": [
+            {
+                "task": {
+                    "intent": "keyboard",
+                    "target": "enter",
+                    "query": query,
+                },
+                "verification": {"status": "success"},
+            }
+        ]
+    }
+
+
+def test_google_search_goal_is_verified():
+    verifier = BrowserStepVerifier()
+
+    result = verifier.verify_goal(
+        "Search math on Google",
+        make_observation("https://www.google.com/search?q=math"),
+        make_completed_search_session("math"),
+    )
+
+    assert result["status"] == "success", result
+
+
+def test_google_goal_rejects_results_for_a_different_completed_query():
+    verifier = BrowserStepVerifier()
+
+    result = verifier.verify_goal(
+        "Search math on Google",
+        make_observation("https://www.google.com/search?q=physics"),
+        make_completed_search_session("math"),
+    )
+
+    assert result["status"] != "success", result
+
+
+def test_google_homepage_is_not_a_completed_search():
+    verifier = BrowserStepVerifier()
+
+    result = verifier.verify_goal(
+        "Search math on Google",
+        make_observation("https://www.google.com/"),
+        {},
+    )
+
+    assert result["status"] != "success", result

@@ -1,0 +1,45 @@
+{
+  "test_id": "LLM-065",
+  "goal": "Tell me the logged-in username, show my current directory, list its files, and read notes.txt.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28222,
+  "prompt_eval_count": 6060,
+  "eval_count": 124,
+  "latency_seconds": 5.75,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "terminal",
+        "whoami"
+      ],
+      [
+        "terminal",
+        "pwd"
+      ],
+      [
+        "terminal",
+        "ls"
+      ],
+      [
+        "file",
+        "read"
+      ]
+    ],
+    "actual_queries": [
+      "",
+      "",
+      "",
+      "notes.txt"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

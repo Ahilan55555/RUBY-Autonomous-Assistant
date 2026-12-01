@@ -1,0 +1,23 @@
+{
+    "status": "plan",
+    "goal": "Tell me the logged-in username, show my current directory, list its files, and read notes.txt.",
+    "tasks": [
+        {
+            "intent": "terminal",
+            "target": "whoami"
+        },
+        {
+            "intent": "terminal",
+            "target": "pwd"
+        },
+        {
+            "intent": "terminal",
+            "target": "ls"
+        },
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "notes.txt"
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "status": "plan",
+    "goal": "Click the visible text Search and then type robotics into the visible Search field.",
+    "tasks": [
+        {
+            "intent": "screen",
+            "target": "click_text",
+            "query": "Search"
+        },
+        {
+            "intent": "screen",
+            "target": "type_at_text",
+            "query": "Search|robotics"
+        }
+    ]
+}

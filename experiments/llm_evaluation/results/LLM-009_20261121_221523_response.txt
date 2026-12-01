@@ -1,0 +1,10 @@
+{
+  "goal": "Create a folder named Research_Notes",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "create_folder",
+      "query": "Research_Notes"
+    }
+  ]
+}

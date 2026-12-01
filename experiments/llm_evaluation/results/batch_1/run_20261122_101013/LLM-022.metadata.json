@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-022",
+  "goal": "Search for robotics on Google",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28092,
+  "prompt_eval_count": 6030,
+  "eval_count": 55,
+  "latency_seconds": 6.191,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "search_google"
+      ]
+    ],
+    "actual_queries": [
+      "robotics"
+    ],
+    "status": "plan",
+    "overall": "PASS"
+  }
+}

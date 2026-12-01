@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Make a new directory called Ruby_Experiments.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "create_folder",
+      "query": "Ruby_Experiments"
+    }
+  ]
+}

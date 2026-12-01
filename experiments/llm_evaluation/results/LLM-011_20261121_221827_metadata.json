@@ -1,0 +1,20 @@
+{
+    "test_id": "LLM-011",
+    "run_id": "LLM-011_20261121_221827",
+    "model": "qwen2.5:7b",
+    "goal": "Write Hello Ruby into research_notes.txt",
+    "context": {
+        "active_app": "firefox",
+        "current_website": "youtube"
+    },
+    "capability_count": 21,
+    "num_ctx": 8192,
+    "temperature": 0,
+    "seed": 42,
+    "prompt_characters": 28114,
+    "prompt_eval_count": 6034,
+    "eval_count": 60,
+    "response_time_seconds": 4.266,
+    "postprocessing": false,
+    "execution": false
+}

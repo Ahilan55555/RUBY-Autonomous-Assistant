@@ -1,0 +1,540 @@
+{
+  "summary": {
+    "total_tests": 15,
+    "outcomes": {
+      "ACCEPTED_PLAN": 12,
+      "clarification": 2,
+      "REJECTED_NONE": 1
+    },
+    "llm_calls": 11,
+    "deterministic_decisions": 4
+  },
+  "results": [
+    {
+      "test_id": "LLM-034",
+      "goal": "Could you show me what's inside notes.txt?",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Could you show me what's inside notes.txt?",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "read"
+            ],
+            "query": "notes.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "read",
+              "query": "notes.txt"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "read"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "file",
+          "read"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.00026726722717285156\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Could you show me what's inside notes.txt?\",\n    \"tasks\": [\n        {\n            \"intent\": \"file\",\n            \"target\": \"read\",\n            \"query\": \"notes.txt\"\n        }\n    ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Could you show me what's inside notes.txt?\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"read\",\n        \"query\": \"notes.txt\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'read', 'query': 'notes.txt'}]"
+    },
+    {
+      "test_id": "LLM-035",
+      "goal": "Make a new directory called Ruby_Experiments.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Make a new directory called Ruby_Experiments.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_folder"
+            ],
+            "query": "Ruby_Experiments",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_folder",
+              "query": "Ruby_Experiments"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "create_folder"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "file",
+          "create_folder"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.0002288818359375\n\n===== RAW PLAN =====\n{\n  \"status\": \"plan\",\n  \"goal\": \"Make a new directory called Ruby_Experiments.\",\n  \"tasks\": [\n    {\n      \"intent\": \"file\",\n      \"target\": \"create_folder\",\n      \"query\": \"Ruby_Experiments\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Make a new directory called Ruby_Experiments.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_folder\",\n        \"query\": \"Ruby_Experiments\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'create_folder', 'query': 'Ruby_Experiments'}]"
+    },
+    {
+      "test_id": "LLM-036",
+      "goal": "Please create a blank file named draft.txt.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Please create a blank file named draft.txt.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "create_file"
+            ],
+            "query": "draft.txt",
+            "raw_task": {
+              "intent": "file",
+              "target": "create_file",
+              "query": "draft.txt"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "create_file"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "file",
+          "create_file"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.00015592575073242188\n\n===== RAW PLAN =====\n{\n  \"status\": \"plan\",\n  \"goal\": \"Please create a blank file named draft.txt.\",\n  \"tasks\": [\n    {\n      \"intent\": \"file\",\n      \"target\": \"create_file\",\n      \"query\": \"draft.txt\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Please create a blank file named draft.txt.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"create_file\",\n        \"query\": \"draft.txt\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'create_file', 'query': 'draft.txt'}]"
+    },
+    {
+      "test_id": "LLM-037",
+      "goal": "What files are currently in this folder?",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "What files are currently in this folder?",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "list"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "file",
+              "target": "list",
+              "query": ""
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "list"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "file",
+          "list"
+        ],
+        [
+          "terminal",
+          "ls"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Return ONLY one valid JSON object.\n\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.000324249267578125\n\n===== RAW PLAN =====\n{\n  \"status\": \"plan\",\n  \"goal\": \"What files are currently in this folder?\",\n  \"tasks\": [\n    {\n      \"intent\": \"file\",\n      \"target\": \"list\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: What files are currently in this folder?\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"list\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'list', 'query': ''}]"
+    },
+    {
+      "test_id": "LLM-038",
+      "goal": "Save the words Neural Networks in research.txt.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Save the words Neural Networks in research.txt.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "file",
+              "write"
+            ],
+            "query": "research.txt|Neural Networks",
+            "raw_task": {
+              "intent": "file",
+              "target": "write",
+              "query": "research.txt|Neural Networks"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "file",
+            "write"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "file",
+          "write"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.00017786026000976562\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Save the words Neural Networks in research.txt.\",\n    \"tasks\": [\n        {\n            \"intent\": \"file\",\n            \"target\": \"write\",\n            \"query\": \"research.txt|Neural Networks\"\n        }\n    ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Save the words Neural Networks in research.txt.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"file\",\n        \"target\": \"write\",\n        \"query\": \"research.txt|Neural Networks\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'file', 'target': 'write', 'query': 'research.txt|Neural Networks'}]"
+    },
+    {
+      "test_id": "LLM-039",
+      "goal": "Tell me the path of the directory I'm currently in.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Tell me the path of the directory I'm currently in.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "terminal",
+              "pwd"
+            ],
+            "query": "",
+            "raw_task": {
+              "intent": "terminal",
+              "target": "pwd",
+              "query": ""
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "terminal",
+            "pwd"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "terminal",
+          "pwd"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Return ONLY one valid JSON object.\n\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.0002148151397705078\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Tell me the path of the directory I'm currently in.\",\n    \"tasks\": [\n        {\n            \"intent\": \"terminal\",\n            \"target\": \"pwd\"\n        }\n    ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Tell me the path of the directory I'm currently in.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"terminal\",\n        \"target\": \"pwd\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'terminal', 'target': 'pwd', 'query': ''}]"
+    },
+    {
+      "test_id": "LLM-040",
+      "goal": "Run scripts/check.py using Python.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Run scripts/check.py using Python.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "python",
+              "run"
+            ],
+            "query": "/scripts/check.py",
+            "raw_task": {
+              "intent": "python",
+              "target": "run",
+              "query": "/scripts/check.py"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "python",
+            "run"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "python",
+          "run"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.00035572052001953125\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Run scripts/check.py using Python.\",\n    \"tasks\": [\n        {\n            \"intent\": \"python\",\n            \"target\": \"run\",\n            \"query\": \"/scripts/check.py\"\n        }\n    ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Run scripts/check.py using Python.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"python\",\n        \"target\": \"run\",\n        \"query\": \"/scripts/check.py\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'python', 'target': 'run', 'query': '/scripts/check.py'}]"
+    },
+    {
+      "test_id": "LLM-041",
+      "goal": "Look up robotics on Google.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "clarification",
+        "status": "clarification",
+        "tasks": [],
+        "actual_actions": [],
+        "raw_result": {
+          "status": "clarification",
+          "question": "Do you mean Google?",
+          "resolution": "look up robotics on google"
+        }
+      },
+      "expected_actions": [
+        [
+          "browser",
+          "search_google"
+        ]
+      ],
+      "action_match": false,
+      "planner_log_tail": ""
+    },
+    {
+      "test_id": "LLM-042",
+      "goal": "Take me to github.com.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "take me to github.com",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "browser",
+              "open_url"
+            ],
+            "query": "github.com",
+            "raw_task": {
+              "intent": "browser",
+              "target": "open_url",
+              "query": "github.com"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "browser",
+            "open_url"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "browser",
+          "open_url"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.00028324127197265625\n\n===== RAW PLAN =====\n{\n  \"goal\": \"take me to github.com\",\n  \"tasks\": [\n    {\n      \"intent\": \"browser\",\n      \"target\": \"open_url\",\n      \"query\": \"github.com\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Take me to github.com.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"browser\",\n        \"target\": \"open_url\",\n        \"query\": \"github.com\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'browser', 'target': 'open_url', 'query': 'github.com'}]"
+    },
+    {
+      "test_id": "LLM-043",
+      "goal": "Launch github.com in another tab.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "REJECTED_NONE",
+        "tasks": [],
+        "actual_actions": []
+      },
+      "expected_actions": [
+        [
+          "browser",
+          "open_url_new_tab"
+        ]
+      ],
+      "action_match": false,
+      "planner_log_tail": "[DEBUG Planner Context] {'active_app': 'firefox', 'current_website': 'youtube'}\n[Planner] New-tab request detected, but the website or search query could not be extracted."
+    },
+    {
+      "test_id": "LLM-044",
+      "goal": "Look for robotics tutorials on YouTube.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "clarification",
+        "status": "clarification",
+        "tasks": [],
+        "actual_actions": [],
+        "raw_result": {
+          "status": "clarification",
+          "question": "Do you mean YouTube?",
+          "resolution": "look for robotics tutorials on youtube"
+        }
+      },
+      "expected_actions": [
+        [
+          "browser",
+          "search_youtube"
+        ]
+      ],
+      "action_match": false,
+      "planner_log_tail": ""
+    },
+    {
+      "test_id": "LLM-045",
+      "goal": "Find robotics tutorials on YouTube in a new tab.",
+      "llm_called": false,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Find robotics tutorials on YouTube in a new tab.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "browser",
+              "search_youtube_new_tab"
+            ],
+            "query": "robotics tutorials",
+            "raw_task": {
+              "intent": "browser",
+              "target": "search_youtube_new_tab",
+              "query": "robotics tutorials"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "browser",
+            "search_youtube_new_tab"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "browser",
+          "search_youtube_new_tab"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "[DEBUG Planner Context] {'active_app': 'firefox', 'current_website': 'youtube'}\n[Planner] Deterministic action selected: browser/search_youtube_new_tab query= robotics tutorials\n[Planner] Deterministic semantic validation passed.\n[Planner] Deterministic new-tab plan validated."
+    },
+    {
+      "test_id": "LLM-046",
+      "goal": "Ask ChatGPT to define reinforcement learning.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "ask ChatGPT to define reinforcement learning",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "browser",
+              "ask_chatgpt"
+            ],
+            "query": "define reinforcement learning",
+            "raw_task": {
+              "intent": "browser",
+              "target": "ask_chatgpt",
+              "query": "define reinforcement learning"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "browser",
+            "ask_chatgpt"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "browser",
+          "ask_chatgpt"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "\nDo not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.0001647472381591797\n\n===== RAW PLAN =====\n{\n  \"goal\": \"ask ChatGPT to define reinforcement learning\",\n  \"tasks\": [\n    {\n      \"intent\": \"browser\",\n      \"target\": \"ask_chatgpt\",\n      \"query\": \"define reinforcement learning\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Ask ChatGPT to define reinforcement learning.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"browser\",\n        \"target\": \"ask_chatgpt\",\n        \"query\": \"define reinforcement learning\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'browser', 'target': 'ask_chatgpt', 'query': 'define reinforcement learning'}]"
+    },
+    {
+      "test_id": "LLM-047",
+      "goal": "Move down the current page.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Move down the current page.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "screen",
+              "scroll"
+            ],
+            "query": "down",
+            "raw_task": {
+              "intent": "screen",
+              "target": "scroll",
+              "query": "down"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "screen",
+            "scroll"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "screen",
+          "scroll"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.00015497207641601562\n\n===== RAW PLAN =====\n{\n  \"status\": \"plan\",\n  \"goal\": \"Move down the current page.\",\n  \"tasks\": [\n    {\n      \"intent\": \"screen\",\n      \"target\": \"scroll\",\n      \"query\": \"down\"\n    }\n  ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Move down the current page.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"screen\",\n        \"target\": \"scroll\",\n        \"query\": \"down\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'screen', 'target': 'scroll', 'query': 'down'}]"
+    },
+    {
+      "test_id": "LLM-048",
+      "goal": "Enter robotics into the visible Search field.",
+      "llm_called": true,
+      "planner_result": {
+        "result_type": "ACCEPTED_PLAN",
+        "goal": "Enter robotics into the visible Search field.",
+        "tasks": [
+          {
+            "capability": null,
+            "action": [
+              "screen",
+              "type_at_text"
+            ],
+            "query": "Search|robotics",
+            "raw_task": {
+              "intent": "screen",
+              "target": "type_at_text",
+              "query": "Search|robotics"
+            }
+          }
+        ],
+        "actual_actions": [
+          [
+            "screen",
+            "type_at_text"
+          ]
+        ]
+      },
+      "expected_actions": [
+        [
+          "screen",
+          "type_at_text"
+        ]
+      ],
+      "action_match": true,
+      "planner_log_tail": "Do not include:\n\n- Markdown\n- explanations outside JSON\n- reasoning\n- comments\n- code fences\n\n====================================\n\n[LLM TIME] 0.0001628398895263672\n\n===== RAW PLAN =====\n{\n    \"status\": \"plan\",\n    \"goal\": \"Enter robotics into the visible Search field.\",\n    \"tasks\": [\n        {\n            \"intent\": \"screen\",\n            \"target\": \"type_at_text\",\n            \"query\": \"Search|robotics\"\n        }\n    ]\n}\n====================\n\n\n===== PLAN BEFORE SEMANTIC VALIDATION =====\nUSER GOAL: Enter robotics into the visible Search field.\nPROPOSED TASKS: [\n    {\n        \"intent\": \"screen\",\n        \"target\": \"type_at_text\",\n        \"query\": \"Search|robotics\"\n    }\n]\n===========================================\n\n[Planner] Deterministic semantic validation passed.\n[Planner] Tasks selected after semantic validation: [{'intent': 'screen', 'target': 'type_at_text', 'query': 'Search|robotics'}]"
+    }
+  ]
+}

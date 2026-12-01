@@ -2,6 +2,12 @@ import requests
 import time
 
 
+from configs.settings import (
+    OLLAMA_NUM_CTX as NUM_CTX,
+    OLLAMA_MODEL,
+    OLLAMA_PLANNER_THINK,
+)
+
 OLLAMA_URL = "http://localhost:11434/api/generate"
 
 
@@ -370,13 +376,19 @@ def ask_llm(user_input):
 
     payload = {
 
-        "model": "qwen2.5:7b",
+        "model": OLLAMA_MODEL,
+        "think": OLLAMA_PLANNER_THINK,
+        "format": "json",
 
         "keep_alive": "30m",
         
         "prompt": f"{SYSTEM_PROMPT}\n\nUser: {user_input}",
 
-        "stream": False
+        "stream": False,
+
+        "options": {
+            "num_ctx": NUM_CTX,
+        },
     }
 
     full_prompt = f"{SYSTEM_PROMPT}\n\nUser: {user_input}"

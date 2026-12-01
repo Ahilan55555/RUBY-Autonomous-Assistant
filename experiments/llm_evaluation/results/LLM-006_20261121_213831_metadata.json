@@ -1,0 +1,16 @@
+{
+    "test_id": "LLM-006",
+    "run_id": "LLM-006_20261121_213831",
+    "model": "qwen2.5:7b",
+    "goal": "Search robotics on Google",
+    "context": {
+        "active_app": "firefox",
+        "current_website": "youtube"
+    },
+    "capability_count": 21,
+    "prompt_characters": 28084,
+    "response_characters": 224,
+    "response_time_seconds": 6.441,
+    "postprocessing": false,
+    "execution": false
+}

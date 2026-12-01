@@ -1,0 +1,125 @@
+{
+  "test_id": "LLM-083",
+  "goal": "Perform the following actions in exactly this order: 1. Show my current working directory. 2. Run ls in the terminal. 3. Show the currently logged-in username. 4. Read notes.txt. 5. Create a folder named Research_Complex. 6. Create an empty file named Research_Complex/plan.txt. 7. Write Research plan into Research_Complex/plan.txt. 8. Create an empty file named Research_Complex/results.txt. 9. Write Baseline results into Research_Complex/results.txt. 10. Create an empty file named Research_Complex/references.txt. 11. Write Related work into Research_Complex/references.txt. 12. Read Research_Complex/plan.txt. 13. Search Google for desktop automation agents. 14. Open github.com in a new tab. 15. Search YouTube for GUI automation tutorials in a new tab. 16. Ask ChatGPT to explain desktop AI agents. 17. Scroll down the current screen. 18. Click the visible text Search. 19. Type workflow into the visible Search field. 20. Double-click the visible file report.txt.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 29978,
+  "prompt_eval_count": 6520,
+  "eval_count": 822,
+  "latency_seconds": 21.734,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "sequence_correct": true,
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "terminal",
+        "pwd"
+      ],
+      [
+        "terminal",
+        "ls"
+      ],
+      [
+        "terminal",
+        "whoami"
+      ],
+      [
+        "file",
+        "read"
+      ],
+      [
+        "file",
+        "create_folder"
+      ],
+      [
+        "file",
+        "create_file"
+      ],
+      [
+        "file",
+        "write"
+      ],
+      [
+        "file",
+        "create_file"
+      ],
+      [
+        "file",
+        "write"
+      ],
+      [
+        "file",
+        "create_file"
+      ],
+      [
+        "file",
+        "write"
+      ],
+      [
+        "file",
+        "read"
+      ],
+      [
+        "browser",
+        "search_google"
+      ],
+      [
+        "browser",
+        "open_url_new_tab"
+      ],
+      [
+        "browser",
+        "search_youtube_new_tab"
+      ],
+      [
+        "browser",
+        "ask_chatgpt"
+      ],
+      [
+        "screen",
+        "scroll"
+      ],
+      [
+        "screen",
+        "click_text"
+      ],
+      [
+        "screen",
+        "type_at_text"
+      ],
+      [
+        "screen",
+        "double_click_text"
+      ]
+    ],
+    "actual_queries": [
+      "",
+      "",
+      "",
+      "notes.txt",
+      "Research_Complex",
+      "Research_Complex/plan.txt",
+      "Research_Complex/plan.txt|Research plan",
+      "Research_Complex/results.txt",
+      "Research_Complex/results.txt|Baseline results",
+      "Research_Complex/references.txt",
+      "Research_Complex/references.txt|Related work",
+      "Research_Complex/plan.txt",
+      "desktop automation agents",
+      "github.com",
+      "GUI automation tutorials",
+      "explain desktop AI agents",
+      "down",
+      "Search",
+      "Search|workflow",
+      "report.txt"
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

@@ -1,19 +1,9 @@
 {
     "messages": [
-        "Assistant: Opening YouTube and searching for \"AI distillation\"\u2026 Results will be shown based on your browser's activity.",
-        "User: pen youtube and search 3blue1brown and play the firast video",
-        "Assistant: Opening YouTube and searching for \"3blue1brown\"\u2026 Playing the first video in the search results.",
-        "User: open youtube and search hello",
-        "Assistant: Opening YouTube and searching for \"hello\"... Playing the first video in the search results.",
-        "User: open youtube and search hello and play the first video",
-        "Assistant: Opening YouTube and searching for \"hello\"\u2026 Playing the first video in the search results.",
-        "User: open youtube and search helo",
-        "Assistant: Opening YouTube and searching for \"helo\"... Playing the first video in the search results.",
-        "User: open youtube and search hello",
-        "Assistant: Opening YouTube and searching for \"hello\"\u2026 Playing the first video in the search results.",
-        "User: open youtube and search hello",
-        "Assistant: Opening YouTube and searching for \"hello\"\u2026 Playing the first video in the search results.",
-        "User: create test123.txt and write hello in it",
-        "Assistant: Creating a file named `test123.txt` and writing \"hello\" into it. Done."
+        "User: What is robotics? Explain in two sentences.",
+        "Assistant: Robotics is an interdisciplinary branch of engineering that focuses on the design, construction, and operation of robots. It integrates mechanics, electronics, and computer science to create machines capable of performing tasks autonomously or semi-autonomously.",
+        "User: Explain what Firefox is.",
+        "Assistant: Firefox is a free and open-source web browser developed by Mozilla Corporation. It is known for prioritizing user privacy and offering strong security features without relying on ads or tracking data.",
+        "Assistant: Hello. How can I help you today?"
     ]
 }

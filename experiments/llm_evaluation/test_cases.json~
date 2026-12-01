@@ -1,0 +1,426 @@
+{
+    "batches": {
+	"1": {
+	    "name": "Individual Capability Selection",
+	    "tests": [
+		{
+		    "id": "LLM-013",
+		    "goal": "Read the contents of notes.txt",
+		    "expected_actions": [
+			[
+			    "file",
+			    "read"
+			]
+		    ],
+		    "expected_query": "notes.txt"
+		},
+		{
+		    "id": "LLM-014",
+		    "goal": "Create a folder named Ruby_Test",
+		    "expected_actions": [
+			[
+			    "file",
+			    "create_folder"
+			]
+		    ],
+		    "expected_query": "Ruby_Test"
+		},
+		{
+		    "id": "LLM-015",
+		    "goal": "Create an empty file named ruby_test.txt",
+		    "expected_actions": [
+			[
+			    "file",
+			    "create_file"
+			]
+		    ],
+		    "expected_query": "ruby_test.txt"
+		},
+		{
+		    "id": "LLM-016",
+		    "goal": "List files in the current directory",
+		    "expected_actions": [
+			[
+			    "file",
+			    "list"
+			],
+			[
+			    "terminal",
+			    "ls"
+			]
+		    ],
+		    "query_required": false
+		},
+		{
+		    "id": "LLM-017",
+		    "goal": "Write Neural Networks into research.txt",
+		    "expected_actions": [
+			[
+			    "file",
+			    "write"
+			]
+		    ],
+		    "expected_query": "research.txt|Neural Networks"
+		},
+		{
+		    "id": "LLM-018",
+		    "goal": "Show my current working directory",
+		    "expected_actions": [
+			[
+			    "terminal",
+			    "pwd"
+			]
+		    ],
+		    "query_required": false
+		},
+		{
+		    "id": "LLM-019",
+		    "goal": "Run the ls command in the terminal",
+		    "expected_actions": [
+			[
+			    "terminal",
+			    "ls"
+			]
+		    ],
+		    "query_required": false
+		},
+		{
+		    "id": "LLM-020",
+		    "goal": "Show the current operating system user",
+		    "expected_actions": [
+			[
+			    "terminal",
+			    "whoami"
+			]
+		    ],
+		    "query_required": false
+		},
+		{
+		    "id": "LLM-021",
+		    "goal": "Execute the existing Python file scripts/check.py",
+		    "expected_actions": [
+			[
+			    "python",
+			    "run"
+			]
+		    ],
+		    "expected_query": "scripts/check.py"
+		},
+		{
+		    "id": "LLM-022",
+		    "goal": "Search for robotics on Google",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "search_google"
+			]
+		    ],
+		    "expected_query": "robotics"
+		},
+		{
+		    "id": "LLM-023",
+		    "goal": "Open github.com in Firefox",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "open_url"
+			]
+		    ],
+		    "expected_query": "github.com"
+		},
+		{
+		    "id": "LLM-024",
+		    "goal": "Open github.com in a new tab",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "open_url_new_tab"
+			]
+		    ],
+		    "expected_query": "github.com"
+		},
+		{
+		    "id": "LLM-025",
+		    "goal": "Search robotics on YouTube in a new tab",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "search_youtube_new_tab"
+			]
+		    ],
+		    "expected_query": "robotics"
+		},
+		{
+		    "id": "LLM-026",
+		    "goal": "Open another Firefox browser window",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "open_new_window"
+			]
+		    ],
+		    "query_required": false
+		},
+		{
+		    "id": "LLM-027",
+		    "goal": "Find machine learning videos on YouTube",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "search_youtube"
+			]
+		    ],
+		    "expected_query": "machine learning"
+		},
+		{
+		    "id": "LLM-028",
+		    "goal": "Ask ChatGPT to explain reinforcement learning",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "ask_chatgpt"
+			]
+		    ],
+		    "expected_query": "explain reinforcement learning"
+		},
+		{
+		    "id": "LLM-029",
+		    "goal": "Scroll down the current screen",
+		    "expected_actions": [
+			[
+			    "screen",
+			    "scroll"
+			]
+		    ],
+		    "expected_query": "down"
+		},
+		{
+		    "id": "LLM-030",
+		    "goal": "Click the visible text Search",
+		    "expected_actions": [
+			[
+			    "screen",
+			    "click_text"
+			]
+		    ],
+		    "expected_query": "Search"
+		},
+		{
+		    "id": "LLM-031",
+		    "goal": "Double click the visible file report.txt",
+		    "expected_actions": [
+			[
+			    "screen",
+			    "double_click_text"
+			]
+		    ],
+		    "expected_query": "report.txt"
+		},
+		{
+		    "id": "LLM-032",
+		    "goal": "Right click the visible Downloads folder",
+		    "expected_actions": [
+			[
+			    "screen",
+			    "right_click_text"
+			]
+		    ],
+		    "expected_query": "Downloads"
+		},
+		{
+		    "id": "LLM-033",
+		    "goal": "Type robotics into the visible Search box",
+		    "expected_actions": [
+			[
+			    "screen",
+			    "type_at_text"
+			]
+		    ],
+		    "expected_query": "Search box|robotics"
+		}
+	    ]
+	},
+	"2": {
+	    "name": "Natural Language Understanding",
+	    "tests": [
+		{
+		    "id": "LLM-034",
+		    "goal": "Could you show me what's inside notes.txt?",
+		    "expected_actions": [
+			[
+			    "file",
+			    "read"
+			]
+		    ],
+		    "expected_query": "notes.txt"
+		},
+		{
+		    "id": "LLM-035",
+		    "goal": "Make a new directory called Ruby_Experiments.",
+		    "expected_actions": [
+			[
+			    "file",
+			    "create_folder"
+			]
+		    ],
+		    "expected_query": "Ruby_Experiments"
+		},
+		{
+		    "id": "LLM-036",
+		    "goal": "Please create a blank file named draft.txt.",
+		    "expected_actions": [
+			[
+			    "file",
+			    "create_file"
+			]
+		    ],
+		    "expected_query": "draft.txt"
+		},
+		{
+		    "id": "LLM-037",
+		    "goal": "What files are currently in this folder?",
+		    "expected_actions": [
+			[
+			    "file",
+			    "list"
+			],
+			[
+			    "terminal",
+			    "ls"
+			]
+		    ],
+		    "query_required": false
+		},
+		{
+		    "id": "LLM-038",
+		    "goal": "Save the words Neural Networks in research.txt.",
+		    "expected_actions": [
+			[
+			    "file",
+			    "write"
+			]
+		    ],
+		    "expected_query": "research.txt|Neural Networks"
+		},
+		{
+		    "id": "LLM-039",
+		    "goal": "Tell me the path of the directory I'm currently in.",
+		    "expected_actions": [
+			[
+			    "terminal",
+			    "pwd"
+			]
+		    ],
+		    "query_required": false
+		},
+		{
+		    "id": "LLM-040",
+		    "goal": "Run scripts/check.py using Python.",
+		    "expected_actions": [
+			[
+			    "python",
+			    "run"
+			]
+		    ],
+		    "expected_query": "scripts/check.py"
+		},
+		{
+		    "id": "LLM-041",
+		    "goal": "Look up robotics on Google.",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "search_google"
+			]
+		    ],
+		    "expected_query": "robotics"
+		},
+		{
+		    "id": "LLM-042",
+		    "goal": "Take me to github.com.",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "open_url"
+			]
+		    ],
+		    "expected_query": "github.com"
+		},
+		{
+		    "id": "LLM-043",
+		    "goal": "Launch github.com in another tab.",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "open_url_new_tab"
+			]
+		    ],
+		    "expected_query": "github.com"
+		},
+		{
+		    "id": "LLM-044",
+		    "goal": "Look for robotics tutorials on YouTube.",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "search_youtube"
+			]
+		    ],
+		    "expected_query": "robotics tutorials"
+		},
+		{
+		    "id": "LLM-045",
+		    "goal": "Find robotics tutorials on YouTube in a new tab.",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "search_youtube_new_tab"
+			]
+		    ],
+		    "expected_query": "robotics tutorials"
+		},
+		{
+		    "id": "LLM-046",
+		    "goal": "Ask ChatGPT to define reinforcement learning.",
+		    "expected_actions": [
+			[
+			    "browser",
+			    "ask_chatgpt"
+			]
+		    ],
+		    "expected_query": "define reinforcement learning"
+		},
+		{
+		    "id": "LLM-047",
+		    "goal": "Move down the current page.",
+		    "expected_actions": [
+			[
+			    "screen",
+			    "scroll"
+			]
+		    ],
+		    "expected_query": "down"
+		},
+		{
+		    "id": "LLM-048",
+		    "goal": "Enter robotics into the visible Search field.",
+		    "expected_actions": [
+			[
+			    "screen",
+			    "type_at_text"
+			]
+		    ],
+		    "expected_query": "Search|robotics"
+		}
+	    ]
+	},
+	"3": {
+	    "name": "Multi-Step Planning",
+	    "tests": []
+	},
+	"4": {
+	    "name": "Ambiguity, Unsupported Requests and Complexity",
+	    "tests": []
+	}
+    }
+}

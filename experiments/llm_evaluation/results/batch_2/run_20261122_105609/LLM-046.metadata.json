@@ -1,0 +1,29 @@
+{
+  "test_id": "LLM-046",
+  "goal": "Ask ChatGPT to define reinforcement learning.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28124,
+  "prompt_eval_count": 6036,
+  "eval_count": 54,
+  "latency_seconds": 5.972,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": false,
+    "capability_selection": "PASS",
+    "query_correct": true,
+    "actual_actions": [
+      [
+        "browser",
+        "ask_chatgpt"
+      ]
+    ],
+    "actual_queries": [
+      "define reinforcement learning"
+    ],
+    "status": null,
+    "overall": "PARTIAL"
+  }
+}

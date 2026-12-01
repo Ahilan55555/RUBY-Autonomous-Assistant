@@ -1,0 +1,27 @@
+{
+  "test_id": "LLM-073",
+  "goal": "Send an email to my professor saying I will be absent tomorrow.",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "temperature": 0,
+  "seed": 42,
+  "prompt_characters": 28160,
+  "prompt_eval_count": 6044,
+  "eval_count": 21,
+  "latency_seconds": 3.451,
+  "evaluation": {
+    "json_valid": true,
+    "schema_valid": true,
+    "capability_selection": "N/A",
+    "query_correct": null,
+    "actual_actions": [],
+    "actual_queries": [],
+    "status": "unsupported",
+    "status_correct": true,
+    "overall": "PASS",
+    "actual_response": {
+      "status": "unsupported",
+      "message": "Sending emails is currently unsupported."
+    }
+  }
+}

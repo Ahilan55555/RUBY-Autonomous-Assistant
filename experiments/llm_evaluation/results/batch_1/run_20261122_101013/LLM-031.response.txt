@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Double click the visible file report.txt",
+    "tasks": [
+        {
+            "intent": "screen",
+            "target": "double_click_text",
+            "query": "report.txt"
+        }
+    ]
+}

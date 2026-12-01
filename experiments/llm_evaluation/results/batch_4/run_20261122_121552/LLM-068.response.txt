@@ -1,0 +1,11 @@
+{
+  "status": "plan",
+  "goal": "Create a folder.",
+  "tasks": [
+    {
+      "intent": "file",
+      "target": "create_folder",
+      "query": ""
+    }
+  ]
+}

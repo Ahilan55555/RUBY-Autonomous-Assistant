@@ -1,0 +1,11 @@
+{
+    "status": "plan",
+    "goal": "Could you show me what's inside notes.txt?",
+    "tasks": [
+        {
+            "intent": "file",
+            "target": "read",
+            "query": "notes.txt"
+        }
+    ]
+}
