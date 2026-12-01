@@ -1,5 +1,5 @@
 {
-    "last_command": "Open YouTube, search for math, and play the third video",
+    "last_command": "open google search math go to videos section and play the third video",
     "command_usage": {
         "Open Firefox.": 3,
         "Open Firefox": 2,
@@ -9,6 +9,13 @@
         "open youtube search math and ply the third video": 2,
         "Open YouTube, search for math, and play the third video.": 1,
         "python3 main.py": 1,
-        "Open YouTube, search for math, and play the third video": 1
+        "Open YouTube, search for math, and play the third video": 1,
+        "open google and search math and go to videos section and play the video posted by 3blue1brown": 1,
+        "open youtube search math and play the second video": 1,
+        "open chatgpt and ask it what is ruby and tell me the answer u found from it": 1,
+        "Search Google for math, open Videos, and open the third video.": 6,
+        "Search Google for math, open Videos, and open the third video": 1,
+        "open youtube search hello and play the third video": 1,
+        "open google search math go to videos section and play the third video": 1
     }
 }

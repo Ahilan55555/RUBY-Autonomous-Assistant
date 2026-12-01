@@ -377,6 +377,32 @@ class GoalExecutionController:
                     session["remaining_goal"],
                 )
 
+                # Check the overall goal after each verified action. This avoids
+                # an unnecessary planner/LLM round-trip when the action itself
+                # has already satisfied the goal (e.g. verified video playback).
+                try:
+                    post_action_goal_verification = self.verifier.verify_goal(
+                        goal,
+                        observation,
+                        session,
+                    )
+                except Exception as exc:
+                    post_action_goal_verification = {
+                        "status": "uncertain",
+                        "reason": str(exc),
+                    }
+
+                if (
+                    self._verification_status(post_action_goal_verification)
+                    == "success"
+                ):
+                    return self._finish(
+                        session,
+                        "completed",
+                        summary="Goal verified after successful action.",
+                        goal_verification=post_action_goal_verification,
+                    )
+
                 continue
 
             if verification_status == "failure":

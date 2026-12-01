@@ -146,6 +146,67 @@ def get_browser_url(application):
     return None
 
 
+def get_browser_address_bar_value_in_frame(frame):
+    """Read the raw value from Firefox's uniquely identified address bar.
+
+    This deliberately does not assume that the displayed value is a URL.
+    The caller must classify and verify it against the selected document URL.
+    The accessible name is not used because it may be a title or placeholder.
+    """
+    if frame is None:
+        return None
+
+    try:
+        elements = get_ui_elements(frame)
+    except Exception:
+        return None
+
+    address_bars = []
+    for element in elements:
+        if element.get("role") != "combo box":
+            continue
+        node = element.get("node")
+        if node is None:
+            continue
+        try:
+            attributes = node.get_attributes() or {}
+        except Exception:
+            continue
+        if (
+            attributes.get("id") == "urlbar-input"
+            and attributes.get("tag") == "input"
+            and "urlbar-input" in attributes.get("class", "").split()
+        ):
+            address_bars.append(node)
+
+    # Fail closed if the address bar is missing or ambiguous.
+    if len(address_bars) != 1:
+        return None
+
+    node = address_bars[0]
+    values = []
+    for interface_name in ("queryEditableText", "queryText"):
+        try:
+            getter = getattr(node, interface_name, None)
+            if not callable(getter):
+                continue
+            raw_value = getter().getText(0, -1)
+            if isinstance(raw_value, str) and raw_value.strip():
+                values.append(raw_value.strip())
+        except Exception:
+            continue
+
+    # Conflicting accessibility interfaces are ambiguous; do not guess.
+    distinct_values = set(values)
+    if len(distinct_values) != 1:
+        return None
+
+    value = next(iter(distinct_values))
+    if not value or len(value) > 4096 or any(ord(char) < 32 for char in value):
+        return None
+    return value
+
+
 def get_browser_url_in_frame(frame):
     """
     Read the URL only from Firefox's identified address-bar element.

@@ -152,8 +152,8 @@ class TestGoalExecutionController(unittest.TestCase):
                     [str(i) for i in range(length)],
                 )
 
-                # One additional planning call confirms completion.
-                self.assertEqual(planner.calls, length + 1)
+                # Final-state verification avoids an unnecessary planning call.
+                self.assertEqual(planner.calls, length)
 
     def test_uncertain_outcome_does_not_trigger_blind_retry(self):
         controller, environment, planner = self.build_controller(

@@ -31,6 +31,17 @@ def _normalize_window_id(value):
             return None
 
 
+def _has_google_video_filter(params):
+    # Accept the legacy and current Google Videos URL markers.
+    if not isinstance(params, dict):
+        return False
+
+    return (
+        params.get("tbm") == ["vid"]
+        or params.get("udm") in (["7"], ["vids"])
+    )
+
+
 class IterativeGUIPlanner:
     """Ask the LLM for exactly one action based on the latest observation."""
 
@@ -164,9 +175,232 @@ class IterativeGUIPlanner:
             host = host[4:]
         is_google = host in {"google.com", "google.co.in"} or host.endswith(".google.com")
         if is_google and parsed.path == "/search":
-            return params.get("tbm") == ["vid"] or params.get("udm") == ["7"]
+            return _has_google_video_filter(params)
         is_youtube = host in {"youtube.com", "youtu.be"}
         return is_youtube and parsed.path.startswith("/results") and bool(params.get("search_query"))
+
+
+    @classmethod
+    def _google_videos_filter_navigation_decision(cls, goal, session, observation):
+        # Open the requested Videos filter before looking for numbered results.
+        requested_ordinal = cls._requested_video_ordinal(goal)
+        if requested_ordinal is None or not isinstance(observation, dict):
+            return None
+
+        goal_text = " ".join(str(goal or "").casefold().split())
+        explicitly_requests_videos = bool(
+            re.search(
+                r"\b(?:open|go\s+to|switch\s+to|select|click|choose|show)\s+(?:the\s+)?videos?\b",
+                goal_text,
+            )
+            or re.search(r"\bvideos?\s+(?:section|tab|filter)\b", goal_text)
+        )
+        if not explicitly_requests_videos:
+            return None
+
+        current_url = observation.get("url")
+        try:
+            parsed = urlparse(current_url or "")
+            host = (parsed.hostname or "").casefold()
+            if host.startswith("www."):
+                host = host[4:]
+            params = parse_qs(parsed.query, keep_blank_values=True)
+        except (TypeError, ValueError):
+            return None
+
+        is_google = (
+            host in {"google.com", "google.co.in"}
+            or host.endswith(".google.com")
+            or host.endswith(".google.co.in")
+        )
+        if not is_google or parsed.path.rstrip("/") != "/search":
+            return None
+
+        # An already-filtered page proceeds through the existing ordinal path.
+        if cls._is_video_results_page(current_url):
+            return None
+
+        if (
+            observation.get("success") is not True
+            or observation.get("identity_verified") is not True
+        ):
+            return {
+                "decision": "unsupported",
+                "reason": (
+                    "Opening Google's Videos filter requires a successful, "
+                    "identity-verified search-results observation."
+                ),
+            }
+
+        observed_queries = params.get("q")
+        if not isinstance(observed_queries, list) or len(observed_queries) != 1:
+            return {
+                "decision": "unsupported",
+                "reason": "The current Google results URL does not contain exactly one search query.",
+            }
+
+        observed_query = " ".join(str(observed_queries[0]).split()).casefold()
+        if not observed_query:
+            return {
+                "decision": "unsupported",
+                "reason": "The current Google search query is empty.",
+            }
+
+        # Bind the current URL query to a successful search submission in this run.
+        history = session.get("action_history", []) if isinstance(session, dict) else []
+        verified_query = None
+        if isinstance(history, (list, tuple)):
+            for record in reversed(history):
+                if not isinstance(record, dict):
+                    continue
+                task = record.get("task") or {}
+                verification = record.get("verification") or {}
+                if not isinstance(task, dict) or not isinstance(verification, dict):
+                    continue
+                if (
+                    task.get("intent") == "keyboard"
+                    and task.get("target") == "enter"
+                    and verification.get("status") == "success"
+                    and isinstance(task.get("query"), str)
+                    and task.get("query").strip()
+                ):
+                    verified_query = " ".join(
+                        unquote(task["query"].strip()).split()
+                    ).casefold()
+                    break
+
+        if not verified_query:
+            return {
+                "decision": "unsupported",
+                "reason": "No successful search submission is recorded in this execution session.",
+            }
+
+        if observed_query != verified_query:
+            return {
+                "decision": "unsupported",
+                "reason": (
+                    "The current Google results query differs from the "
+                    "previously verified search submission."
+                ),
+            }
+
+        elements = observation.get("accessibility_tree")
+        if not isinstance(elements, (list, tuple)):
+            elements = observation.get("accessibility_elements")
+        if not isinstance(elements, (list, tuple)):
+            elements = []
+
+        videos_links = []
+        seen = set()
+
+        for element in elements:
+            if not isinstance(element, dict):
+                continue
+
+            role = str(element.get("role", "")).strip().casefold().replace("_", " ")
+            if role not in {"link", "hyperlink", "anchor"}:
+                continue
+
+            name = (
+                element.get("name")
+                or element.get("label")
+                or element.get("accessible_name")
+            )
+            if not isinstance(name, str) or name.strip().casefold() != "videos":
+                continue
+
+            states = element.get("states") or []
+            if isinstance(states, str):
+                states = [states]
+            if not isinstance(states, (list, tuple, set)):
+                continue
+            state_text = " ".join(str(state).casefold() for state in states)
+            if not all(flag in state_text for flag in ("showing", "visible", "enabled")):
+                continue
+
+            node = element.get("node")
+            identity = (
+                ("node", id(node))
+                if node is not None
+                else ("element", id(element))
+            )
+            if identity in seen:
+                continue
+            seen.add(identity)
+
+            href = cls._unwrap_google_redirect(cls._link_href(element))
+            if isinstance(href, str) and href.strip():
+                try:
+                    target = urlparse(href)
+                    target_host = (target.hostname or "").casefold()
+                    if target_host.startswith("www."):
+                        target_host = target_host[4:]
+                    target_params = parse_qs(target.query, keep_blank_values=True)
+                except (TypeError, ValueError):
+                    return {
+                        "decision": "unsupported",
+                        "reason": "The Videos link exposes an invalid destination.",
+                    }
+
+                target_queries = target_params.get("q")
+                target_is_google = (
+                    target_host in {"google.com", "google.co.in"}
+                    or target_host.endswith(".google.com")
+                    or target_host.endswith(".google.co.in")
+                )
+                if (
+                    target.scheme not in {"http", "https"}
+                    or not target_is_google
+                    or target.path.rstrip("/") != "/search"
+                    or not isinstance(target_queries, list)
+                    or len(target_queries) != 1
+                    or " ".join(str(target_queries[0]).split()).casefold() != observed_query
+                    or not cls._is_video_results_page(href)
+                ):
+                    return {
+                        "decision": "unsupported",
+                        "reason": (
+                            "The Videos link destination does not preserve the "
+                            "verified Google query and video-results route."
+                        ),
+                    }
+
+            videos_links.append(name.strip())
+
+        if len(videos_links) != 1:
+            return {
+                "decision": "unsupported",
+                "reason": (
+                    "Ruby could not identify exactly one visible, enabled "
+                    "Videos link on the verified Google results page."
+                ),
+            }
+
+        label = videos_links[0]
+        expected_result = (
+            "Google's Videos filter opens for the previously verified query; "
+            "the resulting URL will be checked before video selection."
+        )
+        task = {
+            "intent": "browser",
+            "target": "click_element",
+            "query": f"link|{label}",
+            "expected_result": expected_result,
+        }
+        print(
+            "[Iterative GUI] Deterministic Google Videos navigation: "
+            "unique filter link identified."
+        )
+        return {
+            "decision": "execute",
+            "task": task,
+            "expected_result": expected_result,
+            "remaining_goal": (
+                session.get("remaining_goal", goal)
+                if isinstance(session, dict)
+                else goal
+            ),
+        }
 
     @classmethod
     def _visible_video_result_candidates(cls, observation):
@@ -1045,6 +1279,14 @@ class IterativeGUIPlanner:
         if search_type is not None:
             return search_type
 
+        # Google All has no video candidates yet. Open the requested Videos
+        # filter first; numbered-result selection happens on the next observation.
+        videos_filter_decision = self._google_videos_filter_navigation_decision(
+            goal, session, observation
+        )
+        if videos_filter_decision is not None:
+            return videos_filter_decision
+
         requested_video_ordinal = self._requested_video_ordinal(goal)
         current_url = observation.get("url") if isinstance(observation, dict) else None
         if (
@@ -1429,6 +1671,142 @@ class IterativeGUIExecutor:
         self.ui = UIAgent()
         self.perception = PerceptionManager()
 
+
+    @staticmethod
+    def _refine_numbered_video_click_target(element):
+        # A Google result link can include breadcrumb whitespace above its title.
+        # Prefer one matching descendant heading only when its centre lies
+        # strictly inside the original link bounds.
+        if not isinstance(element, dict):
+            return element
+
+        role = str(element.get("role", "")).strip().casefold().replace("_", " ")
+        if role not in {"link", "hyperlink", "anchor"}:
+            return element
+
+        node = element.get("node")
+        parent_name = " ".join(str(element.get("name", "")).split()).casefold()
+        parent_bounds = element.get("bounds")
+        if node is None or not parent_name or not isinstance(parent_bounds, dict):
+            return element
+
+        required = ("x", "y", "width", "height")
+        if any(key not in parent_bounds for key in required):
+            return element
+
+        parent_values = [parent_bounds[key] for key in required]
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            for value in parent_values
+        ):
+            return element
+
+        parent_x, parent_y, parent_width, parent_height = parent_values
+        if parent_width <= 0 or parent_height <= 0:
+            return element
+
+        try:
+            import pyatspi
+        except Exception:
+            return element
+
+        candidates = []
+        visited = set()
+        max_depth = 5
+        max_nodes = 64
+
+        def read_screen_bounds(accessible_node):
+            try:
+                component = accessible_node.queryComponent()
+                rect = component.getExtents(pyatspi.XY_SCREEN)
+            except Exception:
+                return None
+
+            bounds = {
+                "x": rect.x,
+                "y": rect.y,
+                "width": rect.width,
+                "height": rect.height,
+            }
+            values = [bounds[key] for key in required]
+            if any(
+                isinstance(value, bool) or not isinstance(value, (int, float))
+                for value in values
+            ):
+                return None
+            if bounds["width"] <= 0 or bounds["height"] <= 0:
+                return None
+            return bounds
+
+        def walk(parent, depth):
+            if depth > max_depth or len(visited) >= max_nodes:
+                return
+
+            try:
+                child_count = int(parent.childCount)
+            except Exception:
+                return
+
+            for index in range(min(child_count, max_nodes - len(visited))):
+                try:
+                    child = parent.getChildAtIndex(index)
+                except Exception:
+                    continue
+
+                if child is None or id(child) in visited:
+                    continue
+                visited.add(id(child))
+
+                try:
+                    child_role = (
+                        str(child.getRoleName()).strip().casefold().replace("_", " ")
+                    )
+                except Exception:
+                    child_role = ""
+
+                try:
+                    child_name = " ".join(str(child.name or "").split()).casefold()
+                except Exception:
+                    child_name = ""
+
+                if (
+                    child_role == "heading"
+                    and len(child_name) >= 4
+                    and child_name in parent_name
+                ):
+                    child_bounds = read_screen_bounds(child)
+                    if child_bounds is not None:
+                        child_center_x = (
+                            child_bounds["x"] + child_bounds["width"] // 2
+                        )
+                        child_center_y = (
+                            child_bounds["y"] + child_bounds["height"] // 2
+                        )
+                        inside_parent = (
+                            parent_x <= child_center_x < parent_x + parent_width
+                            and parent_y <= child_center_y < parent_y + parent_height
+                        )
+                        if inside_parent:
+                            candidates.append(child_bounds)
+
+                walk(child, depth + 1)
+                if len(visited) >= max_nodes:
+                    return
+
+        walk(node, 1)
+
+        # Missing or ambiguous semantic children fall back to existing behaviour.
+        unique = {
+            (b["x"], b["y"], b["width"], b["height"]): b
+            for b in candidates
+        }
+        if len(unique) != 1:
+            return element
+
+        refined = dict(element)
+        refined["bounds"] = dict(next(iter(unique.values())))
+        refined["_click_target_refinement"] = "matching_heading"
+        return refined
     def _verified_page(self, expected_window_id=None):
         if expected_window_id is not None:
             from modules.automation.window_controller import activate_window
@@ -1558,7 +1936,21 @@ class IterativeGUIExecutor:
                     "success": False,
                     "error": f"Could not identify the verified browser element: {label.strip()}",
                 }
-            return self.ui.click(element)
+
+            click_element = element
+            result_ordinal = task.get("result_ordinal")
+            if (
+                role == "link"
+                and isinstance(result_ordinal, int)
+                and not isinstance(result_ordinal, bool)
+                and result_ordinal > 0
+            ):
+                click_element = self._refine_numbered_video_click_target(element)
+
+            click_result = self.ui.click(click_element)
+            if isinstance(click_result, dict) and click_element is not element:
+                click_result["click_target_refinement"] = "matching_heading"
+            return click_result
 
         if intent == "screen" and target == "scroll":
             direction = str(query).strip().casefold()
@@ -2116,7 +2508,7 @@ class BrowserStepVerifier:
                 is_google_videos = (
                     self._canonical_host(after_url.hostname) in {"google.com", "google.co.in"}
                     and after_url.path == "/search"
-                    and (params.get("tbm") == ["vid"] or params.get("udm") == ["7"])
+                    and _has_google_video_filter(params)
                 )
                 is_videos_filter = label.strip().casefold() in {"video", "videos"}
 
@@ -2300,6 +2692,74 @@ class BrowserStepVerifier:
         is_youtube = host == "youtube.com" or host.endswith(".youtube.com")
         goal_lower = goal.casefold()
 
+        # Opening a numbered video is a separate goal from opening the Videos
+        # results filter. Require a verified click to the exact requested URL.
+        requested_ordinal = IterativeGUIPlanner._requested_video_ordinal(goal)
+        ordinal_match = re.search(
+            r"\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|"
+            r"ninth|tenth|\d+(?:st|nd|rd|th)?)\s+(?:video|result)\b",
+            goal_lower,
+        )
+        requests_opened_numbered_video = bool(
+            requested_ordinal is not None
+            and ordinal_match is not None
+            and re.search(
+                r"\b(?:open|select|click|choose|navigate|visit)\b",
+                goal_lower[:ordinal_match.start()],
+            )
+        )
+        requires_playback = bool(
+            re.search(r"\b(play|ply|watch)\b", goal_lower)
+        )
+
+        if requests_opened_numbered_video and not requires_playback:
+            completed_steps = (
+                session.get("completed_steps", [])
+                if isinstance(session, dict)
+                else []
+            )
+            selected_task = None
+
+            for record in reversed(completed_steps or []):
+                task = record.get("task") if isinstance(record, dict) else None
+                verification = record.get("verification") if isinstance(record, dict) else None
+                if (
+                    isinstance(task, dict)
+                    and isinstance(verification, dict)
+                    and verification.get("status") == "success"
+                    and task.get("intent") == "browser"
+                    and task.get("target") == "click_element"
+                    and task.get("result_ordinal") == requested_ordinal
+                ):
+                    selected_task = task
+                    break
+
+            if (
+                selected_task
+                and self._same_video_destination(
+                    observation.get("url"),
+                    selected_task.get("result_href"),
+                )
+            ):
+                return {
+                    "status": "success",
+                    "evidence": {
+                        "url": observation.get("url"),
+                        "result_ordinal": requested_ordinal,
+                        "result_name": selected_task.get("result_name"),
+                        "result_href": selected_task.get("result_href"),
+                        "video_opened": True,
+                    },
+                }
+
+            return {
+                "status": "uncertain",
+                "reason": (
+                    "The requested numbered video has not been opened at the "
+                    "verified destination; a filtered results page is not completion."
+                ),
+            }
+
         if re.search(r"\b(play|ply|watch)\b", goal_lower):
             pause_controls = self._all_text(observation, ("buttons",))
             if (
@@ -2427,9 +2887,7 @@ class BrowserStepVerifier:
                     break
 
             videos_requested = "video" in goal_lower
-            videos_filter_verified = (
-                params.get("tbm") == ["vid"] or params.get("udm") == ["7"]
-            )
+            videos_filter_verified = _has_google_video_filter(params)
             if videos_requested and not videos_filter_verified:
                 return {
                     "status": "uncertain",

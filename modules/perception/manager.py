@@ -6,8 +6,11 @@ from modules.automation.accessibility import (
     find_browser_frame,
     find_selected_browser_document_in_frame,
     get_browser_url_in_frame,
+    get_browser_address_bar_value_in_frame,
     get_document_url,
 )
+
+from modules.perception.browser_location import BrowserLocationResolver
 from modules.automation.window_controller import (
     get_active_window_info,
     list_windows,
@@ -412,81 +415,90 @@ class PerceptionManager:
 
         browser_url = result.get("browser_url")
         document_url = result.get("document_url")
-        # A recognized Firefox internal page can be identified through
-        # its selected document URL even when the URL bar is empty.
+
+        location_value = browser_url
+        # Preserve the pre-existing exact allowlist fallback for Firefox start pages.
         if (
-            browser_url is None
+            location_value is None
             and is_internal_firefox_navigation_url(document_url)
         ):
-            browser_url = document_url
+            location_value = document_url
             result["browser_url"] = document_url
-
             result["uncertainties"].append(
                 "Address bar value unavailable; internal Firefox "
-                "navigation context was derived from the selected "
-                "document URL."
+                "navigation context was derived from the selected document URL."
             )
 
-        normalized_browser_url = normalize_browser_url(browser_url)
-        normalized_document_url = normalize_browser_url(document_url)
+        # Firefox may display only a search term on Google All results.
+        # Read the raw value only for a recognized Google result document.
+        if (
+            location_value is None
+            and BrowserLocationResolver.is_google_search_results_url(document_url)
+        ):
+            try:
+                location_value = get_browser_address_bar_value_in_frame(frame)
+            except Exception as exc:
+                result["uncertainties"].append(
+                    "Raw address-bar value lookup failed: "
+                    f"{type(exc).__name__}."
+                )
+
+        location_evidence = BrowserLocationResolver.resolve(
+            location_value,
+            document_url,
+            selected_document_verified=(
+                selection.get("success") is True
+                and document is not None
+                and result.get("active_document_found") is True
+            ),
+        )
+        result["location_representation"] = location_evidence["representation"]
+        result["location_verification_reason"] = location_evidence["reason"]
+        result["navigation_context_verified"] = location_evidence[
+            "navigation_context_verified"
+        ]
+        result["navigation_context_reason"] = location_evidence[
+            "navigation_context_reason"
+        ]
+        result["identity_verified"] = location_evidence["identity_verified"]
+        result["identity_verification_reason"] = location_evidence[
+            "identity_verification_reason"
+        ]
 
         if (
-            is_internal_firefox_navigation_url(browser_url)
-            and is_internal_firefox_navigation_url(document_url)
-            and browser_url.strip().casefold() == document_url.strip().casefold()
+            location_evidence["representation"] == "search_term"
+            and location_evidence["identity_verified"] is True
         ):
-            # This verifies only that the selected Firefox tab/document agrees
-            # with its address bar. It authorizes a subsequent explicit URL
-            # navigation, not page interaction or claims about website identity.
-            result["navigation_context_verified"] = True
-            result["navigation_context_reason"] = (
-                "The selected Firefox internal start page matches the address bar; "
-                "only an explicitly requested navigation is permitted."
+            # Downstream BrowserObserver consumers need a canonical location.
+            # The displayed search term is not itself a URL, so after its exact
+            # q-parameter match, use the selected document URL as browser_url.
+            result["browser_url"] = document_url
+            result["address_url_source"] = "verified_search_term"
+            stale_address_uncertainty = (
+                "The active Firefox address-bar URL is unavailable."
             )
-            result["identity_verified"] = False
-            result["identity_verification_reason"] = (
-                "The selected document is an internal Firefox page, not a "
-                "verified external website."
-            )
-            result["uncertainties"].append(
-                result["navigation_context_reason"]
-            )
+            result["uncertainties"] = [
+                uncertainty
+                for uncertainty in result["uncertainties"]
+                if uncertainty != stale_address_uncertainty
+            ]
+        elif location_evidence["representation"] == "search_term":
+            result["address_url_source"] = "unverified_search_term"
 
-        elif not normalized_browser_url or not normalized_document_url:
-            result["identity_verified"] = False
-            result["identity_verification_reason"] = (
-                "Verification failed because the address-bar URL or "
-                "selected document URL is missing or invalid."
-            )
+        if location_evidence["identity_verified"] is False:
             result["uncertainties"].append(
-                result["identity_verification_reason"]
+                location_evidence["identity_verification_reason"]
             )
-
-        elif normalized_browser_url != normalized_document_url:
-            result["identity_verified"] = False
-            result["identity_verification_reason"] = (
-                "Verification failed because the address-bar URL and "
-                "selected document URL do not match."
-            )
+        elif location_evidence["navigation_context_verified"] is True:
             result["uncertainties"].append(
-                result["identity_verification_reason"]
+                location_evidence["navigation_context_reason"]
             )
-
         else:
-            result["identity_verified"] = True
-            result["identity_verification_reason"] = (
-                "The selected tab is structurally associated with the "
-                "webpage document, and the normalized address-bar URL "
-                "matches the document URL. This verifies URL agreement "
-                "within the observed accessibility tree, not page authenticity."
-            )
-
             stale_uncertainty = (
                 "The document is structurally associated with the selected "
                 "tab through Firefox's accessibility tree. URL-to-document "
                 "identity has not been independently verified."
             )
-
             result["uncertainties"] = [
                 uncertainty
                 for uncertainty in result["uncertainties"]

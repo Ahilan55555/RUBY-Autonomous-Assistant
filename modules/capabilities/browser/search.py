@@ -194,7 +194,12 @@ class BrowserSearchCapability(Capability):
         )
         if not isinstance(resolved, dict) or resolved.get("success") is not True:
             print(
-                "[Browser Capability] Firefox identity verification failed."
+                "[Browser Capability] Firefox identity verification failed.",
+                {
+                    "selected_window_id": hex(selected["window_id"]),
+                    "selected_window_title": selected["window_title"],
+                    "resolution_result": resolved,
+                },
             )
             return None
 

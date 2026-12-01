@@ -6,6 +6,7 @@ from modules.agents.ui_agent import UIAgent
 from modules.agents.iterative_gui import (
     BrowserStepVerifier,
     IterativeGUIExecutor,
+    IterativeGUIPlanner,
 )
 from modules.automation.browser_tabs import BrowserTabController
 from modules.automation.screen_actions import find_accessibility_text
@@ -150,6 +151,73 @@ class TestStrictNavigationAndResultVerification(unittest.TestCase):
         )
         self.assertNotEqual(result["status"], "success")
 
+    def test_google_videos_filter_accepts_current_udm_vids_and_preserves_query(self):
+        result = self.verifier.verify_action(
+            {
+                "intent": "browser",
+                "target": "click_element",
+                "query": "link|Videos",
+            },
+            {
+                "success": True,
+                "identity_verified": True,
+                "url": "https://www.google.com/search?q=math",
+                "links": ["Videos"],
+            },
+            {
+                "success": True,
+                "identity_verified": True,
+                "url": (
+                    "https://www.google.com/search?sca_esv=123&udm=vids"
+                    "&q=math&sa=X&ved=example"
+                ),
+            },
+            {"success": True},
+        )
+        self.assertEqual(result["status"], "success", result)
+
+    def test_google_videos_goal_accepts_current_udm_vids(self):
+        result = self.verifier.verify_goal(
+            "Search Google for math and open Videos.",
+            {
+                "success": True,
+                "identity_verified": True,
+                "url": "https://www.google.com/search?udm=vids&q=math",
+            },
+            {
+                "completed_steps": [
+                    {
+                        "task": {
+                            "intent": "keyboard",
+                            "target": "enter",
+                            "query": "math",
+                        },
+                        "verification": {"status": "success"},
+                    },
+                ],
+            },
+        )
+        self.assertEqual(result["status"], "success", result)
+
+    def test_google_video_results_classifier_accepts_supported_markers(self):
+        urls = (
+            "https://www.google.com/search?q=math&tbm=vid",
+            "https://www.google.com/search?q=math&udm=7",
+            "https://www.google.com/search?q=math&udm=vids",
+        )
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertTrue(
+                    IterativeGUIPlanner._is_video_results_page(url)
+                )
+
+        self.assertFalse(
+            IterativeGUIPlanner._is_video_results_page(
+                "https://www.google.com/search?q=math&udm=isch"
+            )
+        )
+
+
     def test_google_videos_goal_requires_filter(self):
         result = self.verifier.verify_goal(
             "Search Google for math, open Videos, and play the third video.",
@@ -167,6 +235,105 @@ class TestStrictNavigationAndResultVerification(unittest.TestCase):
             },
         )
         self.assertEqual(result["status"], "uncertain")
+
+    def test_open_only_numbered_video_waits_for_video_destination(self):
+        result = self.verifier.verify_goal(
+            "Search Google for math, open Videos, and open the third video.",
+            {
+                "success": True,
+                "identity_verified": True,
+                "url": "https://www.google.com/search?q=math&udm=7",
+            },
+            {
+                "completed_steps": [
+                    {
+                        "task": {
+                            "intent": "keyboard",
+                            "target": "enter",
+                            "query": "math",
+                        },
+                        "verification": {"status": "success"},
+                    },
+                ],
+            },
+        )
+        self.assertEqual(result["status"], "uncertain")
+
+    def test_open_only_numbered_video_completes_at_matching_destination(self):
+        video_url = "https://www.youtube.com/watch?v=third"
+        result = self.verifier.verify_goal(
+            "Search Google for math, open Videos, and open the third video.",
+            {
+                "success": True,
+                "identity_verified": True,
+                "url": video_url,
+            },
+            {
+                "completed_steps": [
+                    {
+                        "task": {
+                            "intent": "browser",
+                            "target": "click_element",
+                            "result_ordinal": 3,
+                            "result_name": "Third video",
+                            "result_href": video_url,
+                        },
+                        "verification": {"status": "success"},
+                    },
+                ],
+            },
+        )
+        self.assertEqual(result["status"], "success", result)
+        self.assertEqual(result["evidence"]["result_ordinal"], 3)
+        self.assertTrue(result["evidence"]["video_opened"])
+
+    def test_open_only_numbered_video_rejects_wrong_destination(self):
+        result = self.verifier.verify_goal(
+            "Search Google for math, open Videos, and open the third video.",
+            {
+                "success": True,
+                "identity_verified": True,
+                "url": "https://www.youtube.com/watch?v=first",
+            },
+            {
+                "completed_steps": [
+                    {
+                        "task": {
+                            "intent": "browser",
+                            "target": "click_element",
+                            "result_ordinal": 3,
+                            "result_name": "Third video",
+                            "result_href": "https://www.youtube.com/watch?v=third",
+                        },
+                        "verification": {"status": "success"},
+                    },
+                ],
+            },
+        )
+        self.assertEqual(result["status"], "uncertain")
+
+    def test_videos_filter_only_goal_can_finish_on_filtered_results(self):
+        result = self.verifier.verify_goal(
+            "Search Google for math and open Videos.",
+            {
+                "success": True,
+                "identity_verified": True,
+                "url": "https://www.google.com/search?q=math&udm=7",
+            },
+            {
+                "completed_steps": [
+                    {
+                        "task": {
+                            "intent": "keyboard",
+                            "target": "enter",
+                            "query": "math",
+                        },
+                        "verification": {"status": "success"},
+                    },
+                ],
+            },
+        )
+        self.assertEqual(result["status"], "success", result)
 
     def test_numbered_playback_rejects_wrong_video_even_with_pause(self):
         result = self.verifier.verify_goal(

@@ -6,10 +6,13 @@ from urllib.parse import parse_qs, urlparse
 from modules.automation.accessibility import (
     get_browser_url,
     get_browser_url_in_frame,
+    get_browser_address_bar_value_in_frame,
     get_document_url,
     find_browser_frame,
     find_selected_browser_document_in_frame,
 )
+
+from modules.perception.browser_location import BrowserLocationResolver
 
 from modules.perception.manager import (
     normalize_browser_url,
@@ -110,48 +113,36 @@ class BrowserTabController:
         address_url = get_browser_url_in_frame(frame)
         document_url = get_document_url(selection.get("document"))
 
+        location_value = address_url
         address_url_source = "address_bar"
 
-        # Firefox can expose an empty URL bar on its internal start pages.
-        # Only trust the selected document's URL when it belongs to
-        # our explicitly permitted internal-page allowlist.
+        # Preserve the existing restricted fallback for Firefox start pages.
         if (
-            address_url is None
+            location_value is None
             and selection.get("success") is True
             and is_internal_firefox_navigation_url(document_url)
         ):
+            location_value = document_url
             address_url = document_url
             address_url_source = "selected_document_docurl"
 
-        identity_verified = (
-            address_url is not None
-            and document_url is not None
-            and normalize_browser_url(address_url) is not None
-            and normalize_browser_url(address_url)
-            == normalize_browser_url(document_url)
-        )
+        # Firefox may display only the search term on Google All results.
+        # Read the raw address-bar value only for a recognized Google result.
+        if (
+            location_value is None
+            and BrowserLocationResolver.is_google_search_results_url(document_url)
+        ):
+            location_value = get_browser_address_bar_value_in_frame(frame)
 
-        navigation_context_verified = (
-            selection.get("success") is True
-            and is_internal_firefox_navigation_url(address_url)
-            and is_internal_firefox_navigation_url(document_url)
-            and address_url.strip().casefold()
-            == document_url.strip().casefold()
+        location_evidence = BrowserLocationResolver.resolve(
+            location_value,
+            document_url,
+            selected_document_verified=selection.get("success") is True,
         )
-
-        identity_verified = (
-            address_url is not None
-            and document_url is not None
-            and normalize_browser_url(address_url) is not None
-            and normalize_browser_url(address_url)
-            == normalize_browser_url(document_url)
-        )
-        navigation_context_verified = (
-            selection.get("success") is True
-            and is_internal_firefox_navigation_url(address_url)
-            and is_internal_firefox_navigation_url(document_url)
-            and address_url.strip().casefold() == document_url.strip().casefold()
-        )
+        identity_verified = location_evidence["identity_verified"]
+        navigation_context_verified = location_evidence["navigation_context_verified"]
+        if location_evidence["representation"] == "search_term":
+            address_url_source = "verified_search_term"
 
         return {
             "success": True,
@@ -162,6 +153,8 @@ class BrowserTabController:
             "document_url": document_url,
             "identity_verified": identity_verified,
             "address_url_source": address_url_source,
+            "location_representation": location_evidence["representation"],
+            "location_verification_reason": location_evidence["reason"],
             "navigation_context_verified": navigation_context_verified,
             "navigation_context_reason": (
                 "The selected Firefox internal page matches the address bar; "
