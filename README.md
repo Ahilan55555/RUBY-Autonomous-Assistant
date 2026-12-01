@@ -258,23 +258,161 @@ This design matters because a click can be delivered to the wrong element, a pag
 The following diagram summarizes the iterative browser path used for the demonstrated workflow:
 
 ```mermaid
-flowchart TD
-    A[User gives a natural-language goal] --> B[Observe current Firefox state]
-    B --> C{Observation usable and identity sufficient?}
-    C -- No --> X[Stop or report uncertainty]
-    C -- Yes --> D[Planner reads goal, observation and action history]
-    D --> E[Choose one allowed next action]
-    E --> F[Validate action and parameters]
-    F --> G{Action valid?}
-    G -- No --> X
-    G -- Yes --> H[Execute in the observed desktop window]
-    H --> I[Collect a fresh observation]
-    I --> J[Verify before/after state]
-    J --> K{Verified?}
-    K -- No --> X
-    K -- Yes --> L{Goal complete?}
-    L -- No --> D
-    L -- Yes --> M[Report verified completion]
+flowchart TB
+    %% RUBY high-level runtime flow: input -> route -> respond or execute.
+    %% Complex goals use a plan plus an iterative observe/act/verify loop.
+
+    subgraph INPUT["1. User input"]
+        I1["Voice command"]
+        I2["Text command"]
+        I3["Question / chat"]
+        I4["Task / goal"]
+    end
+
+    subgraph PROCESS["2. Input processing"]
+        P1["STT (Vosk)<br/>voice input only"]
+        P2["Text normalization<br/>clean and format input"]
+        P3["Pass to router"]
+        P1 --> P2
+        P2 --> P3
+    end
+
+    I1 --> P1
+    I2 --> P2
+    I3 --> P2
+    I4 --> P2
+
+    subgraph PARSE["3. Parsing and understanding"]
+        N1["Grammar / command parsing"]
+        N2["Extract intent, target and arguments"]
+        N3["Structured command"]
+        N1 --> N2 --> N3
+    end
+    P3 --> N1
+
+    subgraph ROUTE["4. Routing and decision"]
+        R1["Analyze command + context"]
+        R2{"Command type?"}
+        R1 --> R2
+    end
+    N3 --> R1
+
+    subgraph MEMORY["5. Memory and context"]
+        M1["Session memory<br/>conversation and recent commands"]
+        M2["Context manager<br/>preferences and ongoing task"]
+        M3["Long-term memory<br/>past experience and key facts"]
+        M1 <--> M2
+        M2 <--> M3
+    end
+    R1 -. "read / update" .-> M1
+    M2 -. "context for planning" .-> A1
+
+    subgraph CHAT["6. Chat path"]
+        C1["ChatAgent receives query"]
+        C2["Use conversation context"]
+        C3["Generate response"]
+        C4["Update session memory"]
+        C1 --> C2 --> C3 --> C4
+    end
+
+    subgraph SIMPLE["7. Simple task path"]
+        S1["Call handler / capability"]
+        S2["Use automation module<br/>apps, browser, files, terminal"]
+        S3["Execute one action"]
+        S4["Collect result"]
+        S5["Update memory and context"]
+        S1 --> S2 --> S3 --> S4 --> S5
+    end
+
+    subgraph COMPLEX["8. Complex task / goal path"]
+        subgraph PLANNING["8.1 Planning"]
+            A1["Understand goal<br/>LLM + context"]
+            A2["Break goal into steps"]
+            A3["Choose tools and strategy"]
+            A4["Create / update plan<br/>Step 1, Step 2, ..."]
+            A1 --> A2 --> A3 --> A4
+        end
+
+        subgraph LOOP["8.2 Iterative execution loop"]
+            E1["Observe current state"]
+            E2["Select ONE next step<br/>from goal, plan, observation and history"]
+            E3["Validate action and arguments"]
+            E4["Call required capability"]
+            E5["Execute action"]
+            E6["Capture fresh observation"]
+            E1 --> E2 --> E3 --> E4 --> E5 --> E6
+        end
+
+        subgraph VERIFY["8.3 Verify and decide"]
+            V1["Compare expected outcome<br/>with new observation"]
+            V2{"Step verified?"}
+            V3["Mark step complete<br/>update task context"]
+            V4{"More steps?"}
+            V1 --> V2
+            V2 -- "Yes" --> V3 --> V4
+        end
+
+        subgraph RECOVERY["8.4 Failure handling / retry / replan"]
+            F1["Analyze failure<br/>observation + error + history"]
+            F2["Modify action or replan"]
+            F3["Retry within bounded limit"]
+            F4{"Retry limit reached?"}
+            F5["Mark goal failed / uncertain<br/>store reason and report"]
+            F1 --> F2 --> F3 --> F4
+            F4 -- "Yes" --> F5
+        end
+
+        A4 --> E1
+        E6 --> V1
+        V2 -- "No" --> F1
+        V4 -- "Yes" --> E1
+        V4 -- "No: goal complete" --> DONE["Goal verified"]
+        F4 -- "No" --> E1
+        F2 -. "updated plan if needed" .-> A4
+    end
+
+    R2 -- "chat" --> C1
+    R2 -- "simple command" --> S1
+    R2 -- "complex goal" --> A1
+
+    C4 --> FINAL
+    S5 --> FINAL
+    DONE --> FINAL
+    F5 --> FINAL
+
+    subgraph RESPONSE["9. Final response to user"]
+        FINAL["Prepare result and explain outcome"]
+        O1["Text output (CLI / GUI)"]
+        O2["Voice output (Piper TTS)"]
+        FINAL --> O1
+        FINAL --> O2
+    end
+
+    subgraph SERVICES["10. Background services"]
+        B1["Event bus / event queue"]
+        B2["Scheduler"]
+        B3["System and window monitor"]
+        B4["MonitorAgent"]
+        B5["GoalRetryAgent"]
+        B1 <--> B2
+        B3 --> B4
+        B4 -. "observed events" .-> B1
+        B5 -. "bounded retry / recovery support" .-> F1
+    end
+
+    classDef input fill:#f3efff,stroke:#8570c4,color:#222;
+    classDef process fill:#edf5ff,stroke:#5b8fca,color:#222;
+    classDef decision fill:#fff5e6,stroke:#c68b32,color:#222;
+    classDef verify fill:#eaf8ee,stroke:#4c9c68,color:#222;
+    classDef failure fill:#fff0ef,stroke:#c46a60,color:#222;
+    classDef memory fill:#fceefa,stroke:#b16aa7,color:#222;
+
+    class I1,I2,I3,I4 input;
+    class P1,P2,P3,N1,N2,N3 process;
+    class R2,V2,V4,F4 decision;
+    class V1,V3,DONE verify;
+    class F1,F2,F3,F5 failure;
+    class M1,M2,M3 memory;
 ```
 
 ### Selected source files
