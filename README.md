@@ -10,6 +10,36 @@
 
 ---
 
+
+## Contents
+
+Use this index to jump directly to any part of the documentation. Select a section title to navigate there.
+
+1. [What is RUBY?](#1-what-is-ruby)
+2. [Watch the demonstrated task](#2-watch-the-demonstrated-task)
+3. [The example: from one sentence to a sequence of decisions](#3-the-example-from-one-sentence-to-a-sequence-of-decisions)
+   - [User's goal](#users-goal)
+   - [Execution trace, explained](#execution-trace-explained)
+   - [Action representation](#a-compact-example-of-the-action-representation)
+4. [How RUBY decides which action to take](#4-how-ruby-decides-which-action-to-take)
+   - [What determines the next action?](#what-determines-the-next-action)
+5. [How RUBY sees the computer](#5-how-ruby-sees-the-computer)
+   - [Why identity verification matters](#why-identity-verification-matters)
+   - [Screenshots from the same task](#screenshots-from-the-same-task)
+6. [How RUBY acts](#6-how-ruby-acts)
+7. [How RUBY verifies whether an action worked](#7-how-ruby-verifies-whether-an-action-worked)
+8. [Runtime flow and main components](#8-runtime-flow-and-main-components)
+   - [Selected source files](#selected-source-files)
+   - [Two planning paths](#two-planning-paths-an-important-distinction)
+9. [Local language models](#9-local-language-models)
+10. [Repository layout](#10-repository-layout)
+11. [Running RUBY](#11-running-ruby)
+12. [Current scope and limitations](#12-current-scope-and-limitations)
+13. [Development and research direction](#13-development-and-research-direction)
+14. [Project goal](#14-project-goal)
+
+---
+
 ## 1. What is RUBY?
 
 RUBY is an ongoing engineering project for an AI assistant that operates through a desktop computer interface. A user gives it an objective in natural language. RUBY then uses its planning, perception, action, and verification components to make progress toward that objective.
