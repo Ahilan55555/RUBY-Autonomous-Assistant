@@ -935,6 +935,15 @@ def execute_intent(task):
                 mission
             )
 
+            # ResponseAgent reads the top-level output field. Promote only
+            # screen.observe's structured report; leave other screen actions
+            # and their result contracts unchanged.
+            if target == "observe" and isinstance(result, dict):
+                observation_result = result.get("result")
+                if isinstance(observation_result, dict):
+                    result["output"] = observation_result.get("output", "")
+                    result["observation"] = observation_result.get("observation")
+
             print(result)
 
             if not result["success"]:

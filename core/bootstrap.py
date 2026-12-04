@@ -253,6 +253,28 @@ def initialize_runtime():
     )
     register_capability(
         intent="screen",
+        target="observe",
+        capability=ScreenCapability(),
+        purpose=(
+            "Read-only observation of the active screen using existing "
+            "accessibility and OCR perception. Reports visible evidence; "
+            "does not click, type, scroll, or change the UI."
+        ),
+        limitations=(
+            "Requires an active application recorded in world state and "
+            "readable accessibility or OCR evidence."
+        ),
+        examples=[
+            "observe my screen",
+            "describe what is visible on my screen",
+            "what is currently displayed",
+            "read the visible screen content",
+        ],
+        parameters=NO_PARAMETERS,
+    )
+
+    register_capability(
+        intent="screen",
         target="click_text",
         capability=ScreenCapability(),
         purpose="Click visible text identified using screen OCR.",

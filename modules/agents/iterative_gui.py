@@ -60,17 +60,24 @@ class IterativeGUIPlanner:
 
     @staticmethod
     def _requested_video_ordinal(goal):
+        """Return a requested video/result ordinal, tolerating narrow ASR variants.
+
+        Non-standard spellings are accepted only after an ordinal and only in
+        a play/watch/open/select context, reducing accidental false positives.
+        """
         if not isinstance(goal, str) or not goal.strip():
             return None
+
         text = " ".join(goal.casefold().split())
         words = {
             "first": 1, "second": 2, "third": 3, "fourth": 4,
             "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
             "ninth": 9, "tenth": 10,
         }
+        ordinal = r"first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th)?"
+
         match = re.search(
-            r"\b(first|second|third|fourth|fifth|sixth|seventh|eighth|"
-            r"ninth|tenth|\d+(?:st|nd|rd|th)?)\s+(?:video|result)\b",
+            rf"\b({ordinal})\s+(?:video|videos|result)\b",
             text,
         )
         if match:
@@ -82,7 +89,22 @@ class IterativeGUIPlanner:
                 number = int(digits.group(0))
                 return number if number > 0 else None
 
-        match = re.search(r"\b(?:video|result)\s+(?:number\s+|#)?(\d+)\b", text)
+        # ASR variants are normalized only in an explicit media-action phrase.
+        if re.search(r"\b(?:play|watch|open|select)\b", text):
+            match = re.search(
+                rf"\b({ordinal})\s+(?:viro|veero|vidio)\b",
+                text,
+            )
+            if match:
+                token = match.group(1)
+                if token in words:
+                    return words[token]
+                digits = re.match(r"\d+", token)
+                if digits:
+                    number = int(digits.group(0))
+                    return number if number > 0 else None
+
+        match = re.search(r"\b(?:video|videos|result)\s+(?:number\s+|#)?(\d+)\b", text)
         if match:
             number = int(match.group(1))
             return number if number > 0 else None
@@ -457,6 +479,212 @@ class IterativeGUIPlanner:
             candidate.pop("_order", None)
         return candidates
 
+    @classmethod
+    def _youtube_playback_decision(cls, goal, session, observation):
+        """Start playback on the verified selected YouTube video, if paused.
+
+        This is deliberately deterministic: the LLM is not asked to infer
+        whether the final Play action should happen when an accessible control
+        already establishes the next safe action.
+        """
+        if not isinstance(goal, str) or not re.search(r"\b(play|ply|watch)\b", goal.casefold()):
+            return None
+        if not isinstance(observation, dict):
+            return None
+
+        try:
+            parsed = urlparse(observation.get("url") or "")
+            host = (parsed.hostname or "").casefold()
+        except (TypeError, ValueError):
+            return None
+
+        if host.startswith("www."):
+            host = host[4:]
+        is_youtube_video_page = (
+            host in {"youtube.com", "youtu.be"}
+            and cls._is_video_destination(observation.get("url"))
+        )
+        if not is_youtube_video_page:
+            return None
+
+        if (
+            observation.get("success") is not True
+            or observation.get("identity_verified") is not True
+        ):
+            return {
+                "decision": "unsupported",
+                "reason": (
+                    "The YouTube watch page is open, but its browser identity "
+                    "is not verified; Ruby will not interact with the player."
+                ),
+            }
+
+        # For numbered requests, only interact after the selected result's
+        # successful navigation has been tied to the exact observed video URL.
+        requested_ordinal = cls._requested_video_ordinal(goal)
+        if requested_ordinal is not None:
+            selected_task = None
+            completed = session.get("completed_steps", []) if isinstance(session, dict) else []
+            if isinstance(completed, (list, tuple)):
+                for record in reversed(completed):
+                    if not isinstance(record, dict):
+                        continue
+                    task = record.get("task")
+                    verification = record.get("verification")
+                    if (
+                        isinstance(task, dict)
+                        and isinstance(verification, dict)
+                        and verification.get("status") == "success"
+                        and task.get("result_ordinal") == requested_ordinal
+                        and isinstance(task.get("result_href"), str)
+                        and BrowserStepVerifier._same_video_destination(
+                            observation.get("url"), task.get("result_href")
+                        )
+                    ):
+                        selected_task = task
+                        break
+            if selected_task is None:
+                return {
+                    "decision": "unsupported",
+                    "reason": (
+                        "The current YouTube video is not tied to a successfully "
+                        "opened result with the requested ordinal; refusing to play it."
+                    ),
+                }
+
+        elements = []
+        for field in ("accessibility_tree", "accessibility_elements"):
+            value = observation.get(field)
+            if isinstance(value, dict):
+                elements.append(value)
+            elif isinstance(value, (list, tuple)):
+                elements.extend(value)
+
+        controls = []
+        seen = set()
+        for element in elements:
+            if not isinstance(element, dict):
+                continue
+
+            role = str(element.get("role", "")).strip().casefold()
+            role = role.replace("_", " ").replace("-", " ")
+            if role not in {"push button", "button", "pushbutton"}:
+                continue
+
+            name = (
+                element.get("name")
+                or element.get("label")
+                or element.get("accessible_name")
+            )
+            if not isinstance(name, str):
+                continue
+            label = " ".join(name.split())
+            normalized_label = label.casefold()
+            if normalized_label not in {"play", "play (k)", "pause", "pause (k)"}:
+                continue
+
+            states = element.get("states") or []
+            if isinstance(states, str):
+                states = [states]
+            if not isinstance(states, (list, tuple, set)):
+                continue
+            state_text = " ".join(str(state).casefold().replace("_", " ") for state in states)
+            if not all(flag in state_text for flag in ("showing", "visible", "enabled")):
+                continue
+
+            node = element.get("node")
+            bounds = element.get("bounds")
+            if node is not None:
+                identity = ("node", id(node))
+            elif isinstance(bounds, dict):
+                identity = (
+                    "bounds",
+                    role,
+                    normalized_label,
+                    *(bounds.get(key) for key in ("x", "y", "width", "height")),
+                )
+            else:
+                identity = ("element", id(element))
+            if identity in seen:
+                continue
+            seen.add(identity)
+            controls.append({"label": label, "normalized_label": normalized_label})
+
+        pause_controls = [
+            item for item in controls
+            if item["normalized_label"] in {"pause", "pause (k)"}
+        ]
+        play_shortcut_controls = [
+            item for item in controls if item["normalized_label"] == "play (k)"
+        ]
+        play_controls = [
+            item for item in controls if item["normalized_label"] == "play"
+        ]
+
+        if pause_controls and not play_shortcut_controls and not play_controls:
+            print("[Iterative GUI] YouTube playback already active: visible Pause control found.")
+            return {
+                "decision": "goal_complete",
+                "summary": "The selected YouTube video is already playing.",
+            }
+
+        if pause_controls and (play_shortcut_controls or play_controls):
+            return {
+                "decision": "unsupported",
+                "reason": (
+                    "The verified YouTube player exposes both Play and Pause "
+                    "controls as visible and enabled; Ruby will not guess its state."
+                ),
+            }
+
+        if len(play_shortcut_controls) == 1:
+            selected_control = play_shortcut_controls[0]
+        elif len(play_shortcut_controls) > 1:
+            return {
+                "decision": "unsupported",
+                "reason": "Multiple visible, enabled Play (k) controls were found; refusing to guess.",
+            }
+        elif len(play_controls) == 1:
+            selected_control = play_controls[0]
+        elif len(play_controls) > 1:
+            return {
+                "decision": "unsupported",
+                "reason": "Multiple visible, enabled Play controls were found; refusing to guess.",
+            }
+        else:
+            return {
+                "decision": "unsupported",
+                "reason": (
+                    "The selected YouTube video is open, but no unique visible, "
+                    "enabled Play control could be identified."
+                ),
+            }
+
+        label = selected_control["label"]
+        expected_result = (
+            "The selected YouTube player's Play control is activated; "
+            "the next browser observation must expose a Pause control."
+        )
+        print(
+            "[Iterative GUI] Deterministic YouTube playback: "
+            f"unique visible {label!r} control identified."
+        )
+        return {
+            "decision": "execute",
+            "task": {
+                "intent": "browser",
+                "target": "click_element",
+                "query": f"push button|{label}",
+                "expected_result": expected_result,
+            },
+            "expected_result": expected_result,
+            "remaining_goal": (
+                session.get("remaining_goal", goal)
+                if isinstance(session, dict)
+                else goal
+            ),
+        }
+
     ACTION_GUIDE = [
         {
             "intent": "browser",
@@ -667,24 +895,48 @@ class IterativeGUIPlanner:
 
     @staticmethod
     def _google_search_bootstrap_decision(goal, session, observation):
-        """Navigate to Google before GUI search when the explicit goal requests Google."""
+        """Open Google once, before search submission; never restart mid-goal."""
         if not isinstance(observation, dict) or observation.get("success") is not True:
             return None
         goal_text = str(goal or "").casefold()
         if not re.search(r"\bgoogle\b", goal_text) or not re.search(r"\bsearch\b", goal_text):
             return None
+
         query = IterativeGUIPlanner._extract_explicit_search_query(goal)
         if not query:
             return None
 
+        # A verified Enter for this exact query proves the Google search phase
+        # has already happened in this execution session. Do not navigate back
+        # to Google after the selected result opens on another site.
+        history = session.get("action_history", []) if isinstance(session, dict) else []
+        expected_query = " ".join(query.split()).casefold()
+        if isinstance(history, (list, tuple)):
+            for record in history:
+                if not isinstance(record, dict):
+                    continue
+                task = record.get("task") or {}
+                verification = record.get("verification") or {}
+                if not isinstance(task, dict) or not isinstance(verification, dict):
+                    continue
+                task_query = task.get("query")
+                if (
+                    str(task.get("intent", "")).strip().casefold() == "keyboard"
+                    and str(task.get("target", "")).strip().casefold() == "enter"
+                    and verification.get("status") == "success"
+                    and isinstance(task_query, str)
+                    and " ".join(task_query.split()).casefold() == expected_query
+                ):
+                    return None
+
         try:
             parsed = urlparse(observation.get("url") or "")
             host = (parsed.hostname or "").casefold()
-        except ValueError:
+        except (TypeError, ValueError):
             host = ""
         if host.startswith("www."):
             host = host[4:]
-        if host in {"google.com", "google.co.in"} or host.endswith(".google.com"):
+        if host in {"google.com", "google.co.in"} or host.endswith((".google.com", ".google.co.in")):
             return None
 
         context_is_verified = (
@@ -704,7 +956,7 @@ class IterativeGUIPlanner:
                 "expected_result": expected,
             },
             "expected_result": expected,
-            "remaining_goal": session.get("remaining_goal", goal),
+            "remaining_goal": session.get("remaining_goal", goal) if isinstance(session, dict) else goal,
         }
 
     @staticmethod
@@ -993,10 +1245,11 @@ class IterativeGUIPlanner:
 
     @staticmethod
     def _extract_explicit_search_query(goal):
-        """Extract the requested search phrase without follow-on actions."""
+        """Extract only the search phrase, excluding subsequent GUI actions."""
         if not isinstance(goal, str) or not goal.strip():
             return None
 
+        # Quoted search phrases are authoritative and should remain intact.
         quoted_patterns = (
             r'\bsearch(?:\s+(?:google|youtube|the\s+web|the\s+internet))?'
             r'\s+for\s*["“]([^"”]+)["”]',
@@ -1022,24 +1275,31 @@ class IterativeGUIPlanner:
             return None
 
         remainder = goal[prefix.end():]
-        stop = re.search(
-            r'(?:'
+        stop_patterns = (
+            # A navigation instruction to Google's Videos tab is not part of
+            # the user's search phrase (with or without a conjunction/comma).
+            r'\s*(?:[,;]\s*)?(?:(?:and|then)\s+)?'
+            r'(?:go\s+to|navigate\s+to|switch\s+to|open|click|select|choose|show)'
+            r'\s+(?:the\s+)?videos?\s+(?:section|tab|filter)\b',
             r'\s*[,;]\s*(?:and\s+)?(?:then\s+)?'
-            r'(?:open|click|identify|find|navigate|visit)\b'
-            r'|'
+            r'(?:open|click|identify|find|navigate|visit)\b',
             r'\s+(?:(?:and\s+then|and|then)\s+)?'
             r'(?:play|ply|watch)\s+(?:the\s+)?'
             r'(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|'
-            r'\d+(?:st|nd|rd|th)?)\s+(?:video|result)\b'
-            r'|'
-            r'\s+(?:and\s+then|then)\s+(?:play|ply|watch)\b'
-            r')',
-            remainder,
-            flags=re.IGNORECASE,
+            r'\d+(?:st|nd|rd|th)?)\s+(?:video|videos|result|viro|veero|vidio)\b',
+            r'\s+(?:and\s+then|then)\s+(?:play|ply|watch)\b',
         )
+        matches = [
+            match for pattern in stop_patterns
+            if (match := re.search(pattern, remainder, flags=re.IGNORECASE))
+        ]
+        stop = min(matches, key=lambda item: item.start()) if matches else None
         query = remainder[:stop.start()] if stop else remainder
-        query = query.strip().strip(" ,;.:\t\n")
-        query = re.sub(r'\s+on\s+(?:youtube|google(?:\.[a-z.]+)?)\s*$', '', query, flags=re.IGNORECASE).strip()
+        query = query.strip().strip(" ,;. :\t\n")
+        query = re.sub(
+            r'\s+on\s+(?:youtube|google(?:\.[a-z.]+)?)\s*$',
+            '', query, flags=re.IGNORECASE,
+        ).strip()
         if not query or len(query) > 300:
             return None
         return query
@@ -1393,6 +1653,12 @@ class IterativeGUIPlanner:
                 "expected_result": expected_result,
                 "remaining_goal": session.get("remaining_goal", goal),
             }
+
+        playback_decision = self._youtube_playback_decision(
+            goal, session, observation
+        )
+        if playback_decision is not None:
+            return playback_decision
 
         requested_video_ordinal = self._requested_video_ordinal(goal)
         compact_observation = self._compact_observation(observation)

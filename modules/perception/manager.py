@@ -1,4 +1,7 @@
+import subprocess
+
 from modules.automation.accessibility import (
+    get_desktop,
     get_ui_elements,
     find_application,
     find_active_document,
@@ -172,6 +175,230 @@ class PerceptionManager:
         if len(normalized) > 1:
             return None
         return nonempty[0] if nonempty else values[0]
+
+    def observe_active_window(self):
+        """Observe only the OS window that is foreground at capture time.
+
+        The active window ID/title are the source of truth. Accessibility
+        content is accepted only from one exact-title-matched AT-SPI frame.
+        OCR is always captured from that same window ID, never from a guessed
+        or remembered application.
+        """
+        result = {
+            "success": False,
+            "active_app": None,
+            "window": None,
+            "elements": [],
+            "evidence_counts": {
+                "accessibility": 0,
+                "ocr": 0,
+                "other": 0,
+            },
+            "uncertainties": [],
+        }
+
+        try:
+            active_window = get_active_window_info()
+        except Exception as exc:
+            result["uncertainties"].append(
+                f"Active-window lookup failed ({type(exc).__name__})."
+            )
+            return result
+
+        if not isinstance(active_window, dict) or not active_window.get("success"):
+            result["uncertainties"].append(
+                (active_window or {}).get(
+                    "error",
+                    "The foreground desktop window could not be identified.",
+                ) if isinstance(active_window, dict)
+                else "The foreground desktop window could not be identified."
+            )
+            return result
+
+        window_id = str(active_window.get("window_id") or "").strip()
+        window_title = str(active_window.get("title") or "").strip()
+        if not window_id or not window_title:
+            result["uncertainties"].append(
+                "The foreground window ID or title is missing."
+            )
+            return result
+
+        result["window"] = {
+            "window_id": window_id,
+            "title": window_title,
+        }
+
+        # Read WM_CLASS for this exact foreground window so we do not walk
+        # unrelated application trees. The title/frame match below is still
+        # required before accepting accessibility content.
+        window_class = None
+        class_tokens = set()
+        try:
+            wmctrl = subprocess.run(
+                ["wmctrl", "-lx"],
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=False,
+            )
+            if wmctrl.returncode == 0:
+                for line in wmctrl.stdout.splitlines():
+                    parts = line.split(None, 4)
+                    if len(parts) < 4:
+                        continue
+                    if normalize_window_id(parts[0]) != normalize_window_id(window_id):
+                        continue
+                    window_class = parts[3].strip()
+                    class_tokens = {
+                        token.strip().casefold()
+                        for token in window_class.split(".")
+                        if token.strip()
+                    }
+                    break
+        except Exception as exc:
+            result["uncertainties"].append(
+                f"Foreground window class lookup failed ({type(exc).__name__})."
+            )
+
+        if window_class:
+            class_label = window_class.split(".")[-1].strip()
+            result["active_app"] = class_label or None
+
+        # Map the OS window to an AT-SPI application only through its WM_CLASS
+        # candidate(s) and one exact accessible frame-title match. Never use
+        # find_application(name), which can select a background application.
+        matches = []
+        try:
+            desktop = list(get_desktop())
+            if class_tokens:
+                candidate_apps = []
+                for application in desktop:
+                    if application is None:
+                        continue
+                    app_name = str(getattr(application, "name", "") or "").strip().casefold()
+                    if app_name and any(
+                        app_name == token or app_name in token or token in app_name
+                        for token in class_tokens
+                    ):
+                        candidate_apps.append(application)
+            else:
+                # When WM_CLASS is unavailable, exact frame-title matching is
+                # the only allowed fallback; no remembered app name is used.
+                candidate_apps = [app for app in desktop if app is not None]
+
+            for application in candidate_apps:
+                try:
+                    application_elements = get_ui_elements(application)
+                except Exception:
+                    continue
+
+                for element in application_elements:
+                    if not isinstance(element, dict):
+                        continue
+                    if str(element.get("role") or "").strip().casefold() != "frame":
+                        continue
+                    if str(element.get("name") or "").strip() != window_title:
+                        continue
+                    node = element.get("node")
+                    if node is not None:
+                        matches.append((application, node))
+        except Exception as exc:
+            result["uncertainties"].append(
+                f"Accessibility application lookup failed ({type(exc).__name__})."
+            )
+
+        application_name = None
+        active_frame = None
+        accessibility_elements = []
+
+        if len(matches) == 1:
+            application, active_frame = matches[0]
+            application_name = str(getattr(application, "name", "") or "").strip() or None
+            result["active_app"] = application_name or result.get("active_app")
+
+            try:
+                frame_elements = get_ui_elements(active_frame)
+            except Exception as exc:
+                frame_elements = []
+                result["uncertainties"].append(
+                    f"Active-window accessibility collection failed ({type(exc).__name__})."
+                )
+
+            for element in frame_elements:
+                if not isinstance(element, dict):
+                    continue
+                name = str(element.get("name") or "").strip()
+                bounds = element.get("bounds")
+                if not name or not isinstance(bounds, dict):
+                    continue
+                try:
+                    if float(bounds.get("width", 0)) <= 0 or float(bounds.get("height", 0)) <= 0:
+                        continue
+                except (TypeError, ValueError):
+                    continue
+
+                accessibility_elements.append(
+                    create_ui_element(
+                        source="accessibility",
+                        name=name,
+                        role=str(element.get("role") or "unknown"),
+                        bounds=bounds,
+                        states=element.get("states") or [],
+                        node=element.get("node"),
+                        application=application_name,
+                        document=active_frame,
+                    )
+                )
+        elif len(matches) == 0:
+            result["uncertainties"].append(
+                "No AT-SPI frame exactly matched the foreground OS window title; "
+                "accessibility content from other applications was not used."
+            )
+        else:
+            result["uncertainties"].append(
+                "More than one AT-SPI frame matched the foreground window title; "
+                "accessibility application identity is ambiguous."
+            )
+
+        # Critical: pass the foreground window ID explicitly. The legacy
+        # observe_ocr() call with no window ID returns an empty list.
+        try:
+            ocr_elements = observe_ocr(
+                application=application_name,
+                document=active_frame,
+                window_id=window_id,
+            )
+            if not isinstance(ocr_elements, list):
+                ocr_elements = []
+                result["uncertainties"].append(
+                    "OCR returned data in an unexpected format."
+                )
+        except Exception as exc:
+            ocr_elements = []
+            result["uncertainties"].append(
+                f"Foreground-window OCR failed ({type(exc).__name__})."
+            )
+
+        combined = merge(accessibility_elements + ocr_elements)
+        counts = {"accessibility": 0, "ocr": 0, "other": 0}
+        for element in combined:
+            if not isinstance(element, dict):
+                continue
+            source = str(element.get("source") or "other").strip().lower()
+            if source not in counts:
+                source = "other"
+            counts[source] += 1
+
+        result["elements"] = combined
+        result["evidence_counts"] = counts
+        result["success"] = bool(combined)
+        if not combined:
+            result["uncertainties"].append(
+                "No named accessibility elements or OCR text were collected "
+                "from the foreground window."
+            )
+        return result
+
 
     def observe(
         self,

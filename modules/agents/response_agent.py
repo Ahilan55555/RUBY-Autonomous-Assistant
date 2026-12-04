@@ -1,6 +1,12 @@
+from modules.agents.screen_response_synthesizer import ScreenResponseSynthesizer
+
+
 class ResponseAgent:
 
-    def respond(self, result):
+    def __init__(self, screen_summarizer=None):
+        self.screen_summarizer = screen_summarizer or ScreenResponseSynthesizer()
+
+    def respond(self, result, user_request=None):
 
         if not result:
             return "I could not complete the task."
@@ -19,8 +25,19 @@ class ResponseAgent:
                 "that the requested outcome was achieved."
             )
 
-        if result.get("success"):
+        # An environment observation has two separate representations:
+        # - observation/output: complete internal evidence for reasoning/actions
+        # - spoken_response: concise response intended for the user and Piper
+        observation = result.get("observation")
+        if isinstance(observation, dict) and observation.get("source") in {"screen", "browser"}:
+            spoken = self.screen_summarizer.summarize(
+                observation,
+                user_request=user_request,
+            )
+            result["spoken_response"] = spoken
+            return spoken
 
+        if result.get("success"):
             if "output" in result:
                 return result["output"]
 

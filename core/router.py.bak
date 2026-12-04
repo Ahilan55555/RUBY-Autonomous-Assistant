@@ -1,5 +1,5 @@
 from core.logger import log_action, log_error
-from core.parser import parse_command
+from core.parser import parse_command, normalize_command_key
 from modules.memory.session_memory import save_command
 from core.event_queue import event_queue
 from modules.memory.experience_manager import (
@@ -46,6 +46,17 @@ from modules.agents.adaptive_planner import (
     AdaptivePlanner
 )
 
+from modules.agents.goal_execution_controller import (
+    GoalExecutionController
+)
+from modules.agents.iterative_gui import (
+    IterativeGUIPlanner,
+    IterativeGUIExecutor,
+    BrowserStepVerifier,
+    should_use_iterative_gui_goal,
+    IterativeGUIObserver,
+)
+
 from core.intent_executor import (
     execute_intent
 )
@@ -73,9 +84,12 @@ from core.code_handlers import (
     handle_run_python
 )
 
+import asyncio
 import time
 import threading
 from types import SimpleNamespace
+
+from modules.llm.classifier_client import classify, decompose_mixed
 
 chat_agent = ChatAgent()
 
@@ -143,7 +157,90 @@ PARSED_COMMANDS = {
 }
 
 
-async def handle_command(command):
+def _run_iterative_gui_goal(command, follow_up_answer=""):
+    """Run a browser goal through Ruby's observe-act-observe controller."""
+    iterative_goal = command
+    if follow_up_answer:
+        iterative_goal += "\nUser clarification: " + str(follow_up_answer)
+
+    controller = GoalExecutionController(
+        planner=IterativeGUIPlanner(),
+        executor=IterativeGUIExecutor(),
+        observer=IterativeGUIObserver(),
+        verifier=BrowserStepVerifier(),
+        max_steps=30,
+    )
+    iterative_result = controller.run(iterative_goal)
+    status = iterative_result.get("status")
+
+    if status == "completed":
+        message = iterative_result.get("summary") or "The browser task completed and its final state was verified."
+    elif status == "clarification":
+        message = iterative_result.get("question") or "I need one clarification before continuing."
+        conversation_manager.set_clarification(
+            original_command=command,
+            question=message,
+            context=iterative_result,
+        )
+    elif status == "uncertain":
+        message = "I stopped because I could not safely verify the latest browser action. " + str(iterative_result.get("reason", ""))
+    elif status == "unsupported":
+        message = "I cannot safely perform that browser step: " + str(iterative_result.get("reason", ""))
+    else:
+        message = "The browser workflow stopped with status " + str(status) + ". " + str(iterative_result.get("reason", iterative_result.get("error", "")))
+
+    print("\nAssistant:\n")
+    print(message)
+    threading.Thread(
+        target=speak,
+        args=(message,),
+        daemon=True,
+    ).start()
+    return iterative_result
+
+
+async def _enqueue_command_event(event, collect_result=False):
+    completion_future = None
+    if collect_result:
+        completion_future = asyncio.get_running_loop().create_future()
+        event["_completion_future"] = completion_future
+
+    await event_queue.put((5, event))
+
+    if completion_future is not None:
+        return await completion_future
+    return None
+
+
+async def _run_mixed_request(original_command, command_text, chat_text):
+    """Execute the action clause first, then answer using only captured evidence."""
+    action_result = await handle_command(
+        command_text,
+        _internal=True,
+        _collect_execution_result=True,
+    )
+    extra_context = {
+        "original_request": original_command,
+        "executed_command": command_text,
+        "action_result": action_result,
+    }
+    response = chat_agent.reply(chat_text, extra_context=extra_context)
+
+    print("\nAssistant:\n")
+    print(response)
+    threading.Thread(
+        target=speak,
+        args=(response,),
+        daemon=True,
+    ).start()
+    return {
+        "status": "mixed_completed",
+        "action_result": action_result,
+        "response": response,
+    }
+
+
+async def handle_command(command, _internal=False, _collect_execution_result=False):
 
     try:
 
@@ -159,7 +256,7 @@ async def handle_command(command):
         # CONVERSATION CONTINUATION
         # --------------------------------
 
-        if conversation_manager.has_pending():
+        if not _internal and conversation_manager.has_pending():
 
             resolution = (
                 conversation_manager
@@ -235,11 +332,83 @@ async def handle_command(command):
                     follow_up_answer
                 )
 
+        if not _internal:
+            try:
+                request_type = classify(command)
+            except Exception as exc:
+                message = (
+                    "I could not reliably classify that request, so I did not "
+                    "execute anything. Please try rephrasing it."
+                )
+                print("\nAssistant:\n")
+                print(message)
+                print(f"[Request Classifier Error] {type(exc).__name__}: {exc}")
+                threading.Thread(
+                    target=speak,
+                    args=(message,),
+                    daemon=True,
+                ).start()
+                return {"status": "classification_error", "error": str(exc)}
+
+            print(f"[Request Classification] {request_type}")
+
+            if request_type == "CHAT":
+                response = chat_agent.reply(command)
+                print("\nAssistant:\n")
+                print(response)
+                threading.Thread(
+                    target=speak,
+                    args=(response,),
+                    daemon=True,
+                ).start()
+                return {"status": "chat", "response": response}
+
+            if request_type == "MIXED":
+                try:
+                    parts = decompose_mixed(command)
+                except Exception as exc:
+                    message = (
+                        "I recognized a combined action and question, but could not "
+                        "separate them safely. Nothing was executed. Please split "
+                        "the request into an action and a question."
+                    )
+                    print("\nAssistant:\n")
+                    print(message)
+                    print(f"[Mixed Request Decomposition Error] {type(exc).__name__}: {exc}")
+                    threading.Thread(
+                        target=speak,
+                        args=(message,),
+                        daemon=True,
+                    ).start()
+                    return {"status": "decomposition_error", "error": str(exc)}
+
+                return await _run_mixed_request(
+                    command,
+                    parts["command"],
+                    parts["chat"],
+                )
+
+            if request_type != "COMMAND":
+                message = "I received an unsupported classification, so I did not execute anything."
+                print("\nAssistant:\n")
+                print(message)
+                return {"status": "classification_error", "error": "Unsupported label."}
+
         save_command(command)
         store_experience(command)
 
         command_lower = command.lower()
+        fixed_command_key = normalize_command_key(command)
 
+
+        # Route compound browser goals before grammar and legacy command handlers.
+        # One-action requests such as "Search Google for robotics" remain on
+        # their existing simple-command path.
+        if should_use_iterative_gui_goal(command, None):
+            iterative_result = _run_iterative_gui_goal(command, follow_up_answer)
+            if _collect_execution_result:
+                return iterative_result
+            return
 
         parsed = parse_command(
             command_lower
@@ -251,20 +420,15 @@ async def handle_command(command):
 
         if isinstance(parsed, dict) and "handler" in parsed:
 
-            await event_queue.put(
-
-                (
-                    5,
-                    {
-                        "type": "command",
-                        "command": command_lower,
-                        "handler": parsed["handler"],
-                        "args": parsed["args"]
-                    }
-                )
+            return await _enqueue_command_event(
+                {
+                    "type": "command",
+                    "command": command_lower,
+                    "handler": parsed["handler"],
+                    "args": parsed["args"],
+                },
+                collect_result=_collect_execution_result,
             )
-
-            return
 
         # -------------------------
         # Safe Extraction
@@ -294,32 +458,20 @@ async def handle_command(command):
         # Fixed Commands
         # -------------------------
 
-        if command_lower in COMMANDS:
+        if fixed_command_key in COMMANDS:
 
             log_action(
-                command_lower
+                fixed_command_key
             )
 
-            await event_queue.put(
-
-                (
-                    5,
-                    {
-                        "type":
-                        "fixed_command",
-
-                        "command":
-                        command_lower,
-
-                        "handler":
-                        COMMANDS[
-                            command_lower
-                        ]
-                    }
-                )
+            return await _enqueue_command_event(
+                {
+                    "type": "fixed_command",
+                    "command": fixed_command_key,
+                    "handler": COMMANDS[fixed_command_key],
+                },
+                collect_result=_collect_execution_result,
             )
-
-            return
 
         # -------------------------
         # Parsed Commands
@@ -327,29 +479,15 @@ async def handle_command(command):
 
         if command_key in PARSED_COMMANDS:
 
-            await event_queue.put(
-
-                (
-                    5,
-                    {
-                        "type":
-                        "command",
-
-                        "command":
-                        command_lower,
-
-                        "handler":
-                        PARSED_COMMANDS[
-                            command_key
-                        ],
-
-                        "args":
-                        args
-                    }
-                )
+            return await _enqueue_command_event(
+                {
+                    "type": "command",
+                    "command": command_lower,
+                    "handler": PARSED_COMMANDS[command_key],
+                    "args": args,
+                },
+                collect_result=_collect_execution_result,
             )
-
-            return
 
         # -------------------------
         # Planner Fallback
@@ -450,7 +588,7 @@ async def handle_command(command):
                 daemon=True
             ).start()
 
-            return
+            return plan if _collect_execution_result else None
         if (
             isinstance(plan, dict)
             and plan.get("status") == "clarification"
@@ -493,6 +631,13 @@ async def handle_command(command):
                 daemon=True
             ).start()
 
+            return plan if _collect_execution_result else None
+
+        # Keep the plan-based fallback for browser tasks identified by the planner.
+        if should_use_iterative_gui_goal(command, plan):
+            iterative_result = _run_iterative_gui_goal(command, follow_up_answer)
+            if _collect_execution_result:
+                return iterative_result
             return
 
         if not plan:
@@ -505,7 +650,7 @@ async def handle_command(command):
                 "I could not create a valid plan."
             )
 
-            return
+            return {"status": "not_executed", "reason": "No valid plan."} if _collect_execution_result else None
 
         print(
             f"[PLAN TASKS] {len(plan.tasks)}"
@@ -521,35 +666,25 @@ async def handle_command(command):
                 "I don't currently support that action."
             )
 
-            return
+            return {"status": "unsupported", "reason": "Unsupported action."} if _collect_execution_result else None
             
         if not plan.tasks:
 
-            start = time.time()
-
-            reply = chat_agent.reply(
-                command
+            message = (
+                "I couldn't create a valid action plan, "
+                "so I haven't executed that request."
             )
 
-            print(
-                "\nAssistant:\n"
-            )
-
-            print(
-                reply
-            )
+            print("\nAssistant:\n")
+            print(message)
 
             threading.Thread(
                 target=speak,
-                args=(reply,),
+                args=(message,),
                 daemon=True
             ).start()
 
-            print(
-                f"\nTIME: {time.time() - start:.2f}s"
-            )
-
-            return
+            return {"status": "not_executed", "reason": message} if _collect_execution_result else None
 
 
         
@@ -560,11 +695,13 @@ async def handle_command(command):
 
         
 
+        execution_results = []
         for step in plan.tasks:
 
             result = execute_intent(
                 step
             )
+            execution_results.append(result)
 
             # --------------------------------
             # CAPABILITY CLARIFICATION
@@ -601,7 +738,7 @@ async def handle_command(command):
                     daemon=True
                 ).start()
 
-                return
+                return result if _collect_execution_result else None
 
             response = (
                 response_agent
@@ -621,6 +758,31 @@ async def handle_command(command):
                 daemon=True
             ).start()
 
+            # Stop the remaining plan when a task fails or its
+            # outcome cannot be verified. Preserve the original result
+            # so the response distinguishes failure from uncertainty.
+            if isinstance(result, dict) and (
+                result.get("status") in ("failed", "unverified", "uncertain")
+                or result.get("success") is False
+                or result.get("verified") is False
+            ):
+                break
+
+        if _collect_execution_result:
+            failed = any(
+                isinstance(item, dict)
+                and (
+                    item.get("status") in ("failed", "unverified", "uncertain")
+                    or item.get("success") is False
+                    or item.get("verified") is False
+                )
+                for item in execution_results
+            )
+            return {
+                "status": "failed_or_unverified" if failed else "result_captured",
+                "results": execution_results,
+            }
+
     except Exception as e:
 
         print(
@@ -630,3 +792,9 @@ async def handle_command(command):
         log_error(
             str(e)
         )
+        if _collect_execution_result:
+            return {
+                "status": "failed",
+                "success": False,
+                "error": f"{type(e).__name__}: {e}",
+            }

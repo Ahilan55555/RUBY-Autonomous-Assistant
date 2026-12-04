@@ -62,5 +62,17 @@ class TestCapabilityRegistryContracts(unittest.TestCase):
         )
 
 
+    def test_registered_file_capabilities_have_descriptive_planner_metadata(self):
+        # Import performs the normal Runtime V2 capability registrations.
+        import core.register_capabilities  # noqa: F401
+
+        for target in ("read", "list"):
+            definition = get_capability_definition("file", target)
+            self.assertIsNotNone(definition)
+            self.assertTrue(definition["purpose"], target)
+            self.assertTrue(definition["limitations"], target)
+            self.assertTrue(definition["examples"], target)
+
+
 if __name__ == "__main__":
     unittest.main()

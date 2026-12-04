@@ -11,6 +11,9 @@ from configs.settings import (
 OLLAMA_URL = "http://localhost:11434/api/generate"
 
 
+# Legacy planner prompt retained for historical experiment imports only.
+# Runtime requests provide their complete, capability-specific prompt.
+# ask_llm() deliberately does not prepend this obsolete capability list.
 SYSTEM_PROMPT = """
 You are Ruby's planning system.
 
@@ -382,7 +385,7 @@ def ask_llm(user_input):
 
         "keep_alive": "30m",
         
-        "prompt": f"{SYSTEM_PROMPT}\n\nUser: {user_input}",
+        "prompt": user_input,
 
         "stream": False,
 
@@ -391,7 +394,7 @@ def ask_llm(user_input):
         },
     }
 
-    full_prompt = f"{SYSTEM_PROMPT}\n\nUser: {user_input}"
+    full_prompt = user_input
 
     print(
         "PROMPT SIZE:",
@@ -404,8 +407,11 @@ def ask_llm(user_input):
 
     response = requests.post(
         OLLAMA_URL,
-        json=payload
+        json=payload,
+        timeout=(10, 180),
     )
+    if hasattr(response, "raise_for_status"):
+        response.raise_for_status()
 
     print(
         "POST TIME:",
@@ -413,5 +419,28 @@ def ask_llm(user_input):
     )
 
     data = response.json()
+    if not isinstance(data, dict):
+        raise RuntimeError("Ollama returned a non-object response payload.")
 
-    return data["response"]
+    raw_response = data.get("response")
+    thinking = data.get("thinking")
+    thinking_chars = len(thinking) if isinstance(thinking, str) else 0
+    diagnostics = {
+        "done_reason": data.get("done_reason"),
+        "prompt_eval_count": data.get("prompt_eval_count"),
+        "eval_count": data.get("eval_count"),
+        "response_chars": len(raw_response) if isinstance(raw_response, str) else None,
+        "thinking_chars": thinking_chars,
+        "total_duration": data.get("total_duration"),
+    }
+    print("[Ollama generation]", diagnostics)
+
+    if not isinstance(raw_response, str) or not raw_response.strip():
+        raise RuntimeError(
+            "Ollama returned an empty planner response "
+            f"(done_reason={data.get('done_reason')!r}, "
+            f"eval_count={data.get('eval_count')!r}, "
+            f"thinking_chars={thinking_chars})."
+        )
+
+    return raw_response.strip()
