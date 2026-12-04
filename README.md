@@ -509,7 +509,7 @@ ruby/
 │   └── voice/                # Speech-related components
 ├── data/                     # Runtime state and memory data
 ├── docs/
-│   └── images/               # screenshots
+│   └── images/               # screenshot 
 ├── experiments/              # Evaluation and experimental code
 ├── tests/                    # Unit, integration and diagnostic tests
 └── requirements.txt
