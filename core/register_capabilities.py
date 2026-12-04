@@ -41,6 +41,17 @@ register_capability(
     "file",
     FileReadCapability(),
     "read",
+    purpose="Read the contents of an existing file at the supplied path.",
+    limitations=(
+        "The query must contain only the file path. Preserve the user's "
+        "relative, absolute, or ~ path. This capability reads an existing "
+        "file and does not create or modify it."
+    ),
+    examples=[
+        "read notes.txt",
+        "read /tmp/report.txt",
+        "show the contents of ~/ruby/README.md",
+    ],
     parameters=REQUIRED_QUERY,
 )
 
@@ -88,6 +99,16 @@ register_capability(
     "file",
     FileListCapability(),
     "list",
+    purpose="List files and directories in the current working directory.",
+    limitations=(
+        "No query is required. The capability lists the current working "
+        "directory and does not create, edit, or delete files."
+    ),
+    examples=[
+        "list files",
+        "show the files in the current directory",
+        "what files are in this folder",
+    ],
     parameters=NO_PARAMETERS,
 )
 

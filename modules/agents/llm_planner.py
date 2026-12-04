@@ -1170,6 +1170,28 @@ IMPORTANT:
 SCREEN CAPABILITIES
 ========================================
 
+SCREEN CONTROL INTERPRETATION
+
+The screen.click_text capability is not limited to static text nodes or OCR-only
+text. Ruby's screen capability observes accessible UI elements and can click a
+visible, enabled interactive element by its accessible name. This includes
+buttons and media-player controls when they are exposed through accessibility.
+
+A button's accessible name is a valid target for screen.click_text. For example,
+if the current browser context is YouTube and the user asks to pause the video,
+the existing screen/click_text capability can target "Pause". The browser may
+expose the control as "Pause (k)"; the accessible-name matcher treats the
+one-letter shortcut suffix as metadata while preserving exact-match priority.
+
+Do NOT mark a request unsupported merely because the target is a media-player
+control, icon, or button. First determine whether screen/click_text can act on
+its accessible name. Do not invent a label or assume that a control is present:
+execution perception must find one visible, enabled, unambiguous control. If it
+cannot, let execution return a clear failure rather than claiming the whole
+capability is unavailable. A successful click must still be verified using a
+fresh observation of the changed control state.
+
+========================================
 For:
 
 screen / click_text

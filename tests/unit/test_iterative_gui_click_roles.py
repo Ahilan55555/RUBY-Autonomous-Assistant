@@ -16,7 +16,12 @@ class TestIterativeGUIClickRoleNormalization(unittest.TestCase):
             return IterativeGUIPlanner().next_decision(
                 "Search math on YouTube",
                 {"remaining_goal": "Search math", "action_history": []},
-                {"success": True, "identity_verified": True, "inputs": [{"name": "Search"}]},
+                {
+                    "success": True,
+                    "identity_verified": True,
+                    "url": "https://www.youtube.com",
+                    "inputs": [{"name": "Search"}],
+                },
             )
 
     def test_accepts_searchbox_alias_and_normalizes(self):

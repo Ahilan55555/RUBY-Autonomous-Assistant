@@ -60,6 +60,8 @@ from modules.agents.iterative_gui import (
 from core.intent_executor import (
     execute_intent
 )
+from core.screen_observe_router import is_screen_observation_request
+from core.browser_observe_router import is_browser_observation_request
 
 from modules.agents.response_agent import (
     ResponseAgent
@@ -85,11 +87,16 @@ from core.code_handlers import (
 )
 
 import asyncio
+import re
 import time
 import threading
 from types import SimpleNamespace
 
-from modules.llm.classifier_client import classify, decompose_mixed
+from modules.llm.classifier_client import (
+    classify,
+    decompose_mixed,
+    mixed_chat_contains_environment_action,
+)
 
 chat_agent = ChatAgent()
 
@@ -199,6 +206,125 @@ def _run_iterative_gui_goal(command, follow_up_answer=""):
     return iterative_result
 
 
+
+
+def _observe_browser_for_response(command):
+    """Collect a fresh verified Firefox observation for a read-only question."""
+    from modules.agents.iterative_gui import IterativeGUIObserver
+
+    try:
+        raw_observation = IterativeGUIObserver().observe()
+    except Exception as exc:
+        return {
+            "success": False,
+            "verified": False,
+            "status": "failed",
+            "error": (
+                "I could not inspect the current Firefox page. "
+                f"Observation raised {type(exc).__name__}."
+            ),
+        }
+
+    success = getattr(raw_observation, "success", False) is True
+    identity_verified = (
+        getattr(raw_observation, "identity_verified", False) is True
+    )
+
+    if not success or not identity_verified:
+        uncertainties = getattr(raw_observation, "uncertainties", []) or []
+        detail = " ".join(str(item) for item in uncertainties[:4]).strip()
+        message = "I could not safely verify and read the current Firefox page."
+        if detail:
+            message += " " + detail
+        return {
+            "success": False,
+            "verified": False,
+            "status": "failed",
+            "error": message,
+        }
+
+    # Convert the Observation object into a small, purpose-built payload.
+    # Never pass the raw accessibility tree or form/input state to the LLM.
+    raw_tree = getattr(raw_observation, "accessibility_tree", None) or []
+    elements = []
+    for item in raw_tree:
+        if not isinstance(item, dict):
+            continue
+        text_value = str(
+            item.get("name") or item.get("text") or item.get("label") or ""
+        ).strip()
+        if not text_value:
+            continue
+        elements.append({
+            "text": text_value[:240],
+            "role": str(item.get("role") or "unknown")[:80],
+            "source": str(item.get("source") or "accessibility")[:40],
+        })
+        if len(elements) >= 120:
+            break
+
+    window_title = str(
+        getattr(raw_observation, "window_title", None)
+        or getattr(raw_observation, "document_name", None)
+        or "Mozilla Firefox"
+    )
+    observation = {
+        "source": "browser",
+        "success": True,
+        "identity_verified": True,
+        "identity_verification_reason": str(
+            getattr(raw_observation, "identity_verification_reason", "") or ""
+        )[:500],
+        "url": str(getattr(raw_observation, "url", None) or "")[:1200],
+        "page_title": str(getattr(raw_observation, "page_title", None) or "")[:300],
+        "window_title": window_title[:300],
+        "window": {"title": window_title[:300]},
+        "active_app": "Firefox",
+        "elements": elements,
+        "visible_text": [
+            str(item).strip()[:240]
+            for item in (getattr(raw_observation, "visible_text", []) or [])
+            if str(item).strip()
+        ][:120],
+        "page_text": [
+            str(item).strip()[:240]
+            for item in (getattr(raw_observation, "page_text", []) or [])
+            if str(item).strip()
+        ][:80],
+        "headings": [
+            str(item).strip()[:240]
+            for item in (getattr(raw_observation, "headings", []) or [])
+            if str(item).strip()
+        ][:40],
+        "links": [
+            str(item).strip()[:240]
+            for item in (getattr(raw_observation, "links", []) or [])
+            if str(item).strip()
+        ][:80],
+        "uncertainties": [
+            str(item)[:300]
+            for item in (getattr(raw_observation, "uncertainties", []) or [])[:12]
+        ],
+    }
+    return {
+        "success": True,
+        "verified": True,
+        "status": "verified",
+        "observation": observation,
+    }
+
+
+def _respond_from_browser_observation(command):
+    """Read the active browser page and synthesize an answer from its evidence."""
+    result = _observe_browser_for_response(command)
+    response = ResponseAgent().respond(result, user_request=command)
+    return {
+        "status": "browser_observed" if result.get("success") else "browser_observation_failed",
+        "result": result,
+        "response": response,
+    }
+
+
 async def _enqueue_command_event(event, collect_result=False):
     completion_future = None
     if collect_result:
@@ -212,32 +338,140 @@ async def _enqueue_command_event(event, collect_result=False):
     return None
 
 
-async def _run_mixed_request(original_command, command_text, chat_text):
-    """Execute the action clause first, then answer using only captured evidence."""
-    action_result = await handle_command(
-        command_text,
-        _internal=True,
-        _collect_execution_result=True,
+
+def _mixed_decomposition_drops_gui_objectives(original_request, command_fragment):
+    """Detect when MIXED decomposition omits required browser operations.
+
+    This checks objective coverage, not whether the chat fragment is phrased as
+    an imperative. For example, "What are the search results for math?" is a
+    question grammatically, but it cannot be answered from a decomposition whose
+    command is only "Open Google" when the original request also asked Ruby to
+    search, open Videos, and play a numbered result.
+    """
+    import re
+
+    if not isinstance(original_request, str) or not isinstance(command_fragment, str):
+        return True
+
+    original = " ".join(original_request.casefold().split())
+    command = " ".join(command_fragment.casefold().split())
+    if not original or not command:
+        return True
+
+    # Preserve the exact search phrase extracted by the iterative planner.
+    requested_query = IterativeGUIPlanner._extract_explicit_search_query(original_request)
+    command_query = IterativeGUIPlanner._extract_explicit_search_query(command_fragment)
+    def normalize_query(value):
+        text = " ".join(str(value or "").split()).casefold()
+        # Strip an answer-only clause that a MIXED decomposition may leave
+        # outside the executable search command.
+        text = re.split(
+            r"\s+(?:and|then)(?:\s+after\s+that)?\s+"
+            r"(?:summari[sz]e|describe|explain|report|tell\s+me|list)\b",
+            text,
+            maxsplit=1,
+        )[0]
+        return text.strip(" ,;.")
+
+    if requested_query and normalize_query(requested_query) != normalize_query(command_query):
+        return True
+
+    # Preserve an explicitly requested Google/YouTube Videos filter operation.
+    video_filter_pattern = re.compile(
+        r"\b(?:videos?\s+(?:section|tab|filter)|"
+        r"(?:go|navigate|switch|open|select|click|choose)\s+(?:to\s+)?"
+        r"(?:the\s+)?videos?\b)",
+        re.IGNORECASE,
     )
+    if video_filter_pattern.search(original_request) and not video_filter_pattern.search(command_fragment):
+        return True
+
+    # Keep the requested ordinal with the action clause, not in the chat clause.
+    requested_ordinal = IterativeGUIPlanner._requested_video_ordinal(original_request)
+    command_ordinal = IterativeGUIPlanner._requested_video_ordinal(command_fragment)
+    if requested_ordinal is not None and command_ordinal != requested_ordinal:
+        return True
+
+    # If the original goal requires playback, the command fragment must retain it.
+    requests_playback = bool(re.search(r"\b(?:play|watch)\b", original))
+    command_has_playback = bool(re.search(r"\b(?:play|watch)\b", command))
+    if requests_playback and not command_has_playback:
+        return True
+
+    # Also preserve explicit scroll/pause/resume/download/upload operations.
+    for action in ("scroll", "pause", "resume", "download", "upload"):
+        if re.search(rf"\b{action}\b", original) and not re.search(rf"\b{action}\b", command):
+            return True
+
+    return False
+
+
+
+def _mixed_chat_repeats_completed_gui_action(original_command, chat_text):
+    """Narrowly detect a capability question repeating the just-executed GUI action."""
+    import re
+    if not isinstance(original_command, str) or not isinstance(chat_text, str):
+        return False
+    original = " ".join(original_command.casefold().split())
+    chat = " ".join(chat_text.casefold().split())
+    if not original or not chat:
+        return False
+    capability_question = bool(
+        re.search(r"\b(?:can|could|would|are|is|do|does)\b", chat)
+        and (re.search(r"\b(?:you|ruby)\b", chat) or re.search(r"\b(?:able|capable)\b", chat))
+    )
+    shared_action = any(
+        re.search(rf"\b{word}\b", original) and re.search(rf"\b{word}\b", chat)
+        for word in ("play", "watch", "pause", "resume", "open", "search", "click", "control")
+    )
+    media_context = any(x in original or x in chat for x in ("video", "youtube", "media player", "browser", "firefox"))
+    return capability_question and shared_action and media_context
+
+
+def _mixed_action_success_response(original_command, action_result):
+    """Return a deterministic response only for a verified completed action."""
+    import re
+    if not isinstance(action_result, dict) or action_result.get("status") != "completed":
+        return None
+    verified = action_result.get("goal_verification")
+    if not isinstance(verified, dict) or verified.get("status") != "success":
+        return None
+    evidence = verified.get("evidence")
+    evidence = evidence if isinstance(evidence, dict) else {}
+    request = str(original_command or "").casefold()
+    if re.search(r"\b(?:play|watch)\b", request) and re.search(r"\b(?:video|youtube|media)\b", request) and evidence.get("pause_control") is True:
+        title = evidence.get("result_name")
+        if isinstance(title, str) and title.strip():
+            return f"Done — I started playback of '{title.strip()}' and verified that the video is playing in Firefox."
+        return "Done — I started playback of the video in Firefox and verified that it is playing."
+    return "Done — I completed the requested browser action and verified its result."
+
+
+async def _run_mixed_request(original_command, command_text, chat_text):
+    """Execute the action clause, then answer without contradicting its outcome."""
+    action_result = await handle_command(command_text, _internal=True, _collect_execution_result=True)
     extra_context = {
         "original_request": original_command,
         "executed_command": command_text,
         "action_result": action_result,
     }
-    response = chat_agent.reply(chat_text, extra_context=extra_context)
-
+    browser_result = None
+    repeated_action_response = None
+    if _mixed_chat_repeats_completed_gui_action(original_command, chat_text):
+        repeated_action_response = _mixed_action_success_response(original_command, action_result)
+    if repeated_action_response is not None:
+        # A verified action outcome takes precedence over generic capability
+        # wording or a read-only browser-observation classification.
+        response = repeated_action_response
+    elif is_browser_observation_request(chat_text):
+        browser_result = _respond_from_browser_observation(chat_text)
+        response = browser_result["response"]
+    else:
+        response = chat_agent.reply(chat_text, extra_context=extra_context)
     print("\nAssistant:\n")
     print(response)
-    threading.Thread(
-        target=speak,
-        args=(response,),
-        daemon=True,
-    ).start()
-    return {
-        "status": "mixed_completed",
-        "action_result": action_result,
-        "response": response,
-    }
+    threading.Thread(target=speak, args=(response,), daemon=True).start()
+    return {"status": "mixed_completed", "action_result": action_result, "response": response}
 
 
 async def handle_command(command, _internal=False, _collect_execution_result=False):
@@ -332,6 +566,49 @@ async def handle_command(command, _internal=False, _collect_execution_result=Fal
                     follow_up_answer
                 )
 
+        if not _internal and is_browser_observation_request(command):
+            save_command(command)
+            store_experience(command)
+            print("[Request Classification] COMMAND (deterministic browser.observe route)")
+            browser_result = _respond_from_browser_observation(command)
+            response = browser_result["response"]
+            print("\nAssistant:\n")
+            print(response)
+            threading.Thread(target=speak, args=(response,), daemon=True).start()
+            return browser_result
+
+        # Explicit screen-observation requests are routed deterministically.
+        # Do not let the chat classifier or free-form planner reinterpret them.
+        if is_screen_observation_request(command):
+            save_command(command)
+            store_experience(command)
+            print(
+                "[Request Classification] COMMAND "
+                "(deterministic screen.observe route)"
+            )
+
+            observation_task = SimpleNamespace(
+                intent="screen",
+                target="observe",
+                query=None,
+            )
+            result = execute_intent(observation_task)
+            response = ResponseAgent().respond(result, user_request=command)
+
+            print("\nAssistant:\n")
+            print(response)
+            threading.Thread(
+                target=speak,
+                args=(response,),
+                daemon=True,
+            ).start()
+
+            return {
+                "status": "screen_observed",
+                "result": result,
+                "response": response,
+            }
+
         if not _internal:
             try:
                 request_type = classify(command)
@@ -382,11 +659,32 @@ async def handle_command(command, _internal=False, _collect_execution_result=Fal
                     ).start()
                     return {"status": "decomposition_error", "error": str(exc)}
 
-                return await _run_mixed_request(
-                    command,
-                    parts["command"],
-                    parts["chat"],
-                )
+                # A decomposer must not turn a later UI operation into a
+                # conversational request. For browser goals, preserve the
+                # original request and let the observe-act-observe controller
+                # plan every action against the same complete goal.
+                if (
+                    should_use_iterative_gui_goal(command, None)
+                    and (
+                        mixed_chat_contains_environment_action(parts["chat"])
+                        or _mixed_decomposition_drops_gui_objectives(
+                            command,
+                            parts.get("command", ""),
+                        )
+                    )
+                ):
+                    print(
+                        "[MIXED ROUTING GUARD] The chat fragment contains an "
+                        "unexecuted computer action. Preserving the original "
+                        "goal for the browser controller."
+                    )
+                    request_type = "COMMAND"
+                else:
+                    return await _run_mixed_request(
+                        command,
+                        parts["command"],
+                        parts["chat"],
+                    )
 
             if request_type != "COMMAND":
                 message = "I received an unsupported classification, so I did not execute anything."
@@ -639,6 +937,27 @@ async def handle_command(command, _internal=False, _collect_execution_result=Fal
             if _collect_execution_result:
                 return iterative_result
             return
+
+        if (
+            isinstance(plan, dict)
+            and plan.get("status") == "unsupported"
+        ):
+            message = (
+                plan.get("message")
+                or "Ruby could not map that request to an available action."
+            )
+            print("\nAssistant:\n")
+            print(message)
+            threading.Thread(
+                target=speak,
+                args=(message,),
+                daemon=True
+            ).start()
+            return (
+                {"status": "unsupported", "reason": message, "message": message}
+                if _collect_execution_result
+                else None
+            )
 
         if not plan:
 

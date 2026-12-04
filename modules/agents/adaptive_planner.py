@@ -318,6 +318,14 @@ class AdaptivePlanner:
 
             return plan
 
+        # Unsupported is a planner outcome, not an executable Plan.
+        # Return it before PlannerValidator or any access to plan.tasks.
+        if (
+            isinstance(plan, dict)
+            and plan.get("status") == "unsupported"
+        ):
+            return plan
+
         validator = PlannerValidator()
 
         validation = validator.validate(

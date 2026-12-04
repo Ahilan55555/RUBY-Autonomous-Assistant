@@ -1,4 +1,5 @@
 import json
+import re
 import requests
 
 OLLAMA_URL = (
@@ -9,6 +10,34 @@ from configs.settings import OLLAMA_NUM_CTX, OLLAMA_CLASSIFIER_MODEL
 
 
 VALID_LABELS = {"CHAT", "COMMAND", "MIXED"}
+
+
+# A MIXED request may contain a post-action explanation or summary, but a
+# follow-up computer operation must never be sent to ChatAgent as conversation.
+_OPERATIONAL_ACTION = (
+    r"open|launch|start|search|find|look\s+up|look\s+for|"
+    r"click|double[- ]click|right[- ]click|scroll|play|watch|"
+    r"navigate|visit|go\s+to|type|enter|download|upload|"
+    r"run|execute|create|delete|install|close|switch\s+to"
+)
+_MIXED_CHAT_ACTION_RE = re.compile(
+    rf"^\s*(?:(?:and|then|after\s+that)\s+)?(?:please\s+)?(?:{_OPERATIONAL_ACTION})\b"
+    rf"|\b(?:and|then|after\s+that|followed\s+by)\s+(?:please\s+)?(?:{_OPERATIONAL_ACTION})\b",
+    re.IGNORECASE,
+)
+
+
+def mixed_chat_contains_environment_action(chat_text):
+    """Return True when a MIXED chat fragment still asks Ruby to act on a UI.
+
+    This is a routing guard, not a general intent classifier. It deliberately
+    checks imperative action positions (the start of the fragment or after an
+    action connector) so explanatory phrases such as "why open-source projects
+    matter" are not mistaken for executable instructions.
+    """
+    if not isinstance(chat_text, str) or not chat_text.strip():
+        return False
+    return bool(_MIXED_CHAT_ACTION_RE.search(chat_text))
 
 
 def _post_ollama(payload):
@@ -32,43 +61,80 @@ def classify(text):
 
     payload = {
         "model": OLLAMA_CLASSIFIER_MODEL,
+        "stream": False,
         "prompt": f"""
 You are Ruby's request router. Classify the USER REQUEST into exactly one label.
-Return only the label, with no explanation and no punctuation.
+Return only CHAT, COMMAND, or MIXED, with no explanation or punctuation.
 
-CHAT: The user wants information, an explanation, a conversation, or a memory
-operation that ChatAgent can handle. No external desktop/browser/file/terminal
-action is requested.
-COMMAND: The user asks Ruby to perform one or more actions in the computer
-environment. Questions that explicitly request Ruby to search, open, run, create,
-read, edit, navigate, click, or otherwise operate are COMMAND even if the action
-contains a question as its search text.
-MIXED: The user asks for at least one computer action AND a separate answer,
-explanation, analysis, or summary from Ruby in the same request.
+Classify by WHAT RUBY MUST DO to satisfy the request, not by grammar alone.
+The words "tell me", "give me", "show me", or a question mark do not by
+themselves mean that a computer action is required.
 
-Examples:
+CHAT:
+The user wants information, an explanation, a calculation, creative text,
+ordinary conversation, or a memory operation that ChatAgent can handle from
+the conversation or general model knowledge. No external computer state or
+external lookup is required.
+
+COMMAND:
+The user asks Ruby to interact with, inspect, or retrieve information from the
+computer or an external service. This includes opening applications or sites,
+searching the web, reading/listing files, running programs, observing the current
+screen, or checking the current state of the device. A question about the live
+computer environment is still COMMAND.
+A sequence of computer operations is still one COMMAND, even when the user
+connects the operations with "and", "then", commas, or other sequencing words.
+Do not classify a task as MIXED merely because it contains multiple actions.
+
+MIXED:
+The user asks for at least one computer/external action AND a separate answer,
+explanation, analysis, or summary based on the action or its results.
+
+CHAT examples:
 hello -> CHAT
 What is robotics? -> CHAT
 Explain how a transistor works -> CHAT
-Remember that I prefer Python -> CHAT
+Tell me the formula for Einstein's mass-energy equation -> CHAT
+Give me 100 random words -> CHAT
+What is 2 + 2? -> CHAT
+What is Firefox? -> CHAT
+
+COMMAND examples:
+Open Firefox -> COMMAND
 Search Google for robotics -> COMMAND
 Search Google for "what is robotics?" -> COMMAND
-Open Firefox -> COMMAND
-What is my current working directory? -> COMMAND
 Create a folder named robotics -> COMMAND
+Read ~/ruby/README.md -> COMMAND
+List the files in the current directory -> COMMAND
+Open YouTube, search for math, and play the third video -> COMMAND
+Search Google, open the first result, and scroll down -> COMMAND
+What is open on my screen? -> COMMAND
+Observe my screen and describe the visible state -> COMMAND
+
+MIXED examples:
 Open Firefox and explain what Firefox is -> MIXED
 Search Google for robotics and summarize the results -> MIXED
 Open the project folder and tell me what files are inside -> MIXED
+Open YouTube and tell me which video titles are visible -> MIXED
+Open YouTube, inspect the current page, and report the videos shown -> MIXED
 
-Do not classify a search query as CHAT merely because the query is phrased as a
-question. Classify by what the user is asking RUBY to DO.
+IMPORTANT DISTINCTIONS:
+- "What is Firefox?" asks for general knowledge: CHAT.
+- "What is open in Firefox right now?" asks for live application state: COMMAND.
+- "What is currently on my screen?" requires screen observation: COMMAND.
+- "Open YouTube and tell me what videos are visible" requires an action and
+  a separate report grounded in the resulting observation: MIXED.
+- Do not infer that an action is needed merely because a browser or application
+  happens to be open. Current context is not itself a user instruction.
+- Do not classify a search as CHAT merely because its search phrase is a question.
+- Do not classify a knowledge question as COMMAND merely because it begins with
+  "tell me", "give me", "what is", or "show me".
 
 USER REQUEST:
 {text}
 
 LABEL:
 """,
-        "stream": False,
         "options": {
             "num_ctx": OLLAMA_NUM_CTX,
             "temperature": 0,
@@ -110,7 +176,12 @@ Split the user's MIXED request into two concise parts:
 
 Preserve the user's original intent. Do not invent actions, targets, facts, or
 queries. Do not turn a question that is merely a search phrase into the chat part.
-The command part must be executable as a standalone natural-language request.
+The command part must preserve EVERY computer operation requested by the user,
+including later operations after "and", "then", or commas.
+Never move an executable computer operation (for example open, search, click,
+scroll, play, watch, type, navigate, or download) into the chat part.
+The chat part may request a summary, explanation, description, or report based on
+the evidence collected after the command has completed.
 The chat part must be a standalone request that can be answered after the action.
 Return JSON only, matching the supplied schema.
 
@@ -123,6 +194,9 @@ Input: Search Google for robotics and summarize the results.
 
 Input: Open the project folder and tell me what files are inside.
 {{"command":"Open the project folder","chat":"Tell me what files are inside."}}
+
+Input: Open YouTube and tell me which video titles are visible.
+{{"command":"Open YouTube and inspect the currently visible page","chat":"Report the video titles visible on the page."}}
 
 USER REQUEST:
 {text}

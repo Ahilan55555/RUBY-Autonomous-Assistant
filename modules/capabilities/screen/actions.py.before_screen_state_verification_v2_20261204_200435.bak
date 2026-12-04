@@ -1,0 +1,610 @@
+from datetime import datetime, timezone
+
+from core.plan import Plan
+from core.decision import Decision
+from core.task import Task
+from core.action import Action
+from core.action_queue import ActionQueue
+from core.world_state import get_state
+from modules.capabilities.base import Capability
+from modules.automation.mouse_controller import scroll
+from modules.perception.manager import PerceptionManager
+from modules.agents.reasoning_agent import ReasoningAgent
+from modules.agents.ui_agent import UIAgent
+from modules.automation.screen_actions import (
+    click_text,
+    double_click_text,
+    right_click_text,
+    type_at_text
+)
+
+
+class ScreenCapability(Capability):
+
+    def __init__(self):
+
+        self.perception = PerceptionManager()
+
+        self.reasoner = ReasoningAgent()
+
+        self.ui_agent = UIAgent()
+
+        self.last_execution = None
+        self._requested_target = None
+        self._last_observation = None
+        
+    def prepare(
+        self,
+        step,
+        mission
+    ):
+        pass
+
+
+    def build_plan(
+        self,
+        step,
+        mission
+    ):
+
+        target = step.target
+        self._requested_target = target
+        self._last_observation = None
+
+        # ---------------------------------
+        # READ-ONLY SCREEN OBSERVATION
+        # ---------------------------------
+
+        if target == "observe":
+
+            task = Task(
+                name="Observe Screen",
+                capability="screen.observe",
+                parameters={}
+            )
+
+            plan = Plan(
+                goal="Observe current screen"
+            )
+
+            plan.add_task(task)
+            return plan
+
+        # ---------------------------------
+        # SCROLL
+        # ---------------------------------
+
+        if target == "scroll":
+
+            direction = (
+                step.query
+                .lower()
+                .strip()
+            )
+
+            if direction == "down":
+
+                amount = -5
+
+            elif direction == "up":
+
+                amount = 5
+
+            else:
+
+                try:
+
+                    amount = int(direction)
+
+                except ValueError:
+
+                    return None
+
+            queue = ActionQueue()
+
+            queue.add(
+                Action(
+                    action="scroll",
+                    amount=amount
+                )
+            )
+
+            task = Task(
+                name="Scroll",
+                action_queue=queue
+            )
+
+            plan = Plan(
+                goal="Scroll screen"
+            )
+
+            plan.add_task(
+                task
+            )
+
+            return plan
+
+
+        # ---------------------------------
+        # CLICK TEXT
+        # ---------------------------------
+
+        if target == "click_text":
+
+            text = (
+                step.query
+                .strip()
+            )
+
+            if not text:
+                return None
+
+            task = Task(
+                name="Click Text",
+                capability="screen.click_text",
+                parameters={
+                    "text": text,
+                    "app": getattr(
+                        mission,
+                        "app",
+                        None
+                    )
+                }
+            )
+
+            plan = Plan(
+                goal=f"Click '{text}'"
+            )
+
+            plan.add_task(
+                task
+            )
+
+            return plan
+
+
+        # ---------------------------------
+        # DOUBLE CLICK TEXT
+        # ---------------------------------
+
+        if target == "double_click_text":
+
+            text = (
+                step.query
+                .strip()
+            )
+
+            if not text:
+                return None
+
+            task = Task(
+                name="Double Click Text",
+                capability="screen.double_click_text",
+                parameters={
+                    "text": text
+                }
+            )
+
+            plan = Plan(
+                goal=f"Double click '{text}'"
+            )
+
+            plan.add_task(
+                task
+            )
+
+            return plan
+
+
+        # ---------------------------------
+        # RIGHT CLICK TEXT
+        # ---------------------------------
+
+        if target == "right_click_text":
+
+            text = (
+                step.query
+                .strip()
+            )
+
+            if not text:
+                return None
+
+            task = Task(
+                name="Right Click Text",
+                capability="screen.right_click_text",
+                parameters={
+                    "text": text
+                }
+            )
+
+            plan = Plan(
+                goal=f"Right click '{text}'"
+            )
+
+            plan.add_task(
+                task
+            )
+
+            return plan
+
+
+        # ---------------------------------
+        # TYPE AT TEXT
+        # ---------------------------------
+
+        if target == "type_at_text":
+
+            # Expected format:
+            #
+            # "textbox | text to type"
+            #
+
+            if "|" not in step.query:
+                return None
+
+            text_to_find, text_to_type = (
+                step.query.split(
+                    "|",
+                    1
+                )
+            )
+
+            text_to_find = text_to_find.strip()
+            text_to_type = text_to_type.strip()
+
+            if not text_to_find:
+                return None
+
+            task = Task(
+                name="Type At Text",
+                capability="screen.type_at_text",
+                parameters={
+                    "text_to_find": text_to_find,
+                    "text_to_type": text_to_type
+                }
+            )
+
+            plan = Plan(
+                goal=f"Type into '{text_to_find}'"
+            )
+
+            plan.add_task(
+                task
+            )
+
+            return plan
+
+
+        return None
+
+
+    def execute(
+        self,
+        task,
+        mission
+    ):
+
+        capability = task.capability
+
+        parameters = task.parameters
+
+        # ---------------------------------
+        # READ-ONLY SCREEN OBSERVATION
+        # ---------------------------------
+
+        if capability == "screen.observe":
+            # The actual read happens in the pipeline's observe phase.
+            # This execution step deliberately performs no UI action.
+            return {
+                "success": True,
+                "read_only": True,
+                "message": "Read-only screen observation requested."
+            }
+
+        # ---------------------------------
+        # SCROLL
+        # ---------------------------------
+
+        if capability == "screen.scroll":
+
+            return scroll(
+                parameters.get(
+                    "amount"
+                )
+            )
+
+
+        # ---------------------------------
+        # CLICK TEXT
+        # ---------------------------------
+
+        if capability == "screen.click_text":
+
+            target = parameters.get(
+                "text"
+            )
+
+            state = get_state()
+
+            app_name = state.get(
+                "active_app"
+            )
+
+            if not app_name:
+
+                return {
+                    "success": False,
+                    "error": "No active application."
+                }
+
+            elements = self.perception.observe(
+                app_name
+            )
+
+            semantic_result = (
+                self.reasoner.find_semantic_target(
+                    elements,
+                    target,
+                    action="click"
+                )
+            )
+
+            if not semantic_result.get(
+                "success",
+                False
+            ):
+
+                return semantic_result
+
+            element = semantic_result[
+                "element"
+            ]
+
+            result = self.ui_agent.click(
+                element
+            )
+
+            if result.get("success"):
+
+                result["method"] = "semantic_ui"
+                result["target"] = target
+                result["semantic"] = semantic_result.get(
+                    "semantic"
+                )
+                result["score"] = semantic_result.get(
+                    "score"
+                )
+
+            return result
+
+
+        # ---------------------------------
+        # DOUBLE CLICK TEXT
+        # ---------------------------------
+
+        if capability == "screen.double_click_text":
+
+            return double_click_text(
+                parameters.get(
+                    "text"
+                )
+            )
+
+
+        # ---------------------------------
+        # RIGHT CLICK TEXT
+        # ---------------------------------
+
+        if capability == "screen.right_click_text":
+
+            return right_click_text(
+                parameters.get(
+                    "text"
+                )
+            )
+
+
+        # ---------------------------------
+        # TYPE AT TEXT
+        # ---------------------------------
+
+        if capability == "screen.type_at_text":
+
+            return type_at_text(
+                parameters.get(
+                    "text_to_find"
+                ),
+                parameters.get(
+                    "text_to_type"
+                )
+            )
+
+
+        return {
+            "success": False,
+            "error": (
+                f"Unknown screen capability: "
+                f"{capability}"
+            )
+        }
+
+
+    def observe(self):
+        """Return a serializable, read-only observation of the foreground window."""
+        try:
+            snapshot = self.perception.observe_active_window()
+        except Exception as exc:
+            snapshot = {
+                "success": False,
+                "active_app": None,
+                "window": None,
+                "elements": [],
+                "uncertainties": [
+                    f"Active-window perception failed ({type(exc).__name__})."
+                ],
+            }
+
+        if not isinstance(snapshot, dict):
+            snapshot = {
+                "success": False,
+                "active_app": None,
+                "window": None,
+                "elements": [],
+                "uncertainties": [
+                    "Active-window perception returned an invalid result."
+                ],
+            }
+
+        uncertainties = list(snapshot.get("uncertainties") or [])
+        raw_elements = snapshot.get("elements") or []
+        safe_elements = []
+        visible_text = []
+        seen_text = set()
+        counts = {"accessibility": 0, "ocr": 0, "other": 0}
+
+        for element in raw_elements:
+            if not isinstance(element, dict):
+                continue
+            text = element.get("name")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            text = " ".join(text.split())
+
+            role = element.get("role")
+            role = role.strip() if isinstance(role, str) else "unknown"
+            source = element.get("source")
+            source = source.strip().lower() if isinstance(source, str) else "other"
+            if source not in counts:
+                source = "other"
+            counts[source] += 1
+
+            # Strip live AT-SPI proxies before the observation is serialized.
+            safe_elements.append({
+                "text": text,
+                "role": role,
+                "source": source,
+            })
+            normalized = text.casefold()
+            if normalized not in seen_text:
+                seen_text.add(normalized)
+                visible_text.append(text)
+
+        window = snapshot.get("window")
+        if not isinstance(window, dict):
+            window = None
+
+        success = bool(snapshot.get("success") is True and safe_elements)
+        result = {
+            "success": success,
+            "source": "screen",
+            "read_only": True,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "active_app": snapshot.get("active_app"),
+            "window": window,
+            "visible_text": visible_text,
+            "elements": safe_elements,
+            "evidence_counts": counts,
+            "uncertainties": uncertainties,
+        }
+        if not success:
+            result["error"] = (
+                "Ruby could not collect reliable content from the foreground window."
+            )
+        self._last_observation = result
+        return result
+
+
+    def interpret(self, observation):
+        return observation
+
+
+    def decide(self, interpretation, mission):
+        # Preserve the existing success behavior for click/type/scroll tasks.
+        if self._requested_target != "observe":
+            return Decision(
+                action="continue",
+                reason="Screen action completed."
+            )
+
+        if not isinstance(interpretation, dict) or not interpretation.get("success"):
+            reason = (
+                interpretation.get("error")
+                if isinstance(interpretation, dict)
+                else None
+            ) or "Ruby could not collect reliable screen evidence."
+            return Decision(action="stop", reason=reason)
+
+        return Decision(
+            action="continue",
+            reason="Read-only screen observation collected."
+        )
+
+
+    @staticmethod
+    def _format_observation(observation):
+        lines = ["Screen observation captured."]
+        lines.append(f"Application: {observation.get('active_app') or 'Unknown'}")
+
+        window = observation.get("window") or {}
+        if window.get("title"):
+            lines.append(f"Window: {window['title']}")
+
+        elements = observation.get("elements") or []
+        lines.append("Visible content:")
+        if not elements:
+            lines.append("- No readable text or accessible UI elements were detected.")
+        else:
+            for element in elements[:40]:
+                source = element.get("source", "unknown")
+                role = element.get("role", "unknown")
+                text = element.get("text", "")
+                lines.append(f"- [{source}/{role}] {text}")
+            if len(elements) > 40:
+                lines.append(
+                    f"- ...and {len(elements) - 40} additional visible items."
+                )
+
+        counts = observation.get("evidence_counts") or {}
+        lines.append(
+            "Evidence: "
+            f"{counts.get('accessibility', 0)} accessibility, "
+            f"{counts.get('ocr', 0)} OCR, "
+            f"{counts.get('other', 0)} other."
+        )
+
+        uncertainties = observation.get("uncertainties") or []
+        if uncertainties:
+            lines.append("Uncertainties:")
+            lines.extend(f"- {item}" for item in uncertainties)
+
+        return "\n".join(lines)
+
+
+    def apply_result(self, mission, decision):
+        if self._requested_target == "observe":
+            observation = self._last_observation or {}
+            return {
+                "action": decision.action,
+                "reason": decision.reason,
+                "verified": decision.action == "continue",
+                "observation": observation,
+                "output": (
+                    self._format_observation(observation)
+                    if decision.action == "continue"
+                    else decision.reason
+                ),
+            }
+
+        return {
+            "action": decision.action,
+            "reason": decision.reason
+        }
+
+
+    def cleanup(
+        self,
+        mission
+    ):
+
+        pass

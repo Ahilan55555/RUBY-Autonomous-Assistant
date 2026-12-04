@@ -1,9 +1,23 @@
 {
     "messages": [
-        "User: What is robotics? Explain in two sentences.",
-        "Assistant: Robotics is an interdisciplinary branch of engineering that focuses on the design, construction, and operation of robots. It integrates mechanics, electronics, and computer science to create machines capable of performing tasks autonomously or semi-autonomously.",
-        "User: Explain what Firefox is.",
-        "Assistant: Firefox is a free and open-source web browser developed by Mozilla Corporation. It is known for prioritizing user privacy and offering strong security features without relying on ads or tracking data.",
-        "Assistant: Hello. How can I help you today?"
+        "User: exity",
+        "User: hello how r u doing",
+        "Assistant: I am functioning as intended and ready to assist you. How can I help?",
+        "User: give mesomething in 1000no no in 100 words any random words",
+        "Assistant: Understood. Here are roughly one hundred words of random text as requested, containing a variety of unrelated nouns and verbs. The sun rose over the distant hills. A small cat chased a leaf across the floor. Books collect dust on silent shelves while clocks tick steadily forward. Cars drove down empty streets at night. People slept deeply in warm houses. Birds flew high above the clouds without ever touching them. Water flowed gently through deep valleys. Trees swayed in soft winds that nobody felt. Time moves always and never stops its march.",
+        "User: Tell me the formula of Einstein's energy equation.",
+        "Assistant: E = mc\u00b2",
+        "User: Can you summarize the current open PDF?",
+        "Assistant: I do not have access to your local files or screen, so I cannot identify or summarize any open PDF. Please provide the file name or paste its text here for assistance.",
+        "User: Summarize the currently visible browser page",
+        "Assistant: I cannot summarize the current browser page because I do not have access to your screen or open applications. Please paste the content you'd like summarized, and I can help immediately.",
+        "User: Play the third video in the search results.",
+        "Assistant: I cannot play videos directly because I do not have the ability to click \"Next\" buttons or control media players on your device. The search results are visible, but I can only provide text information and links. If you want, you can look at the third result in the list and play it yourself.",
+        "User: Report the video titles visible on the page.",
+        "Assistant: I cannot report the visible video titles because I do not have access to your screen or browser window. Please paste the content you'd like me to analyze, and I will help immediately.",
+        "User: Can you summarize what you observed on the screen?",
+        "Assistant: I do not have access to your screen or open applications, so I cannot summarize what is currently visible there. If you paste the text from a specific window, I can help immediately.",
+        "User: Can you play the video currently open on the browser?",
+        "Assistant: I cannot play videos directly or control your media players. I can only process text and images you share with me."
     ]
 }

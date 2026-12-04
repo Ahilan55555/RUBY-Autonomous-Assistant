@@ -1,3 +1,4 @@
+import time
 import uuid
 
 from modules.agents.action_validator import ActionValidator
@@ -105,6 +106,49 @@ class GoalExecutionController:
 
         result.update(extra)
         return result
+
+    def _wait_for_numbered_video_navigation(self, task, after, execution_result):
+        """Poll fresh observations briefly; never repeat the selected-result click."""
+        if not (
+            isinstance(task, dict)
+            and task.get("intent") == "browser"
+            and task.get("target") == "click_element"
+            and isinstance(task.get("result_ordinal"), int)
+            and not isinstance(task.get("result_ordinal"), bool)
+            and task.get("result_ordinal") > 0
+            and isinstance(task.get("result_href"), str)
+            and task.get("result_href").strip()
+            and isinstance(execution_result, dict)
+            and execution_result.get("success") is True
+        ):
+            return after
+        same_destination = getattr(self.verifier, "_same_video_destination", None)
+        if not callable(same_destination):
+            return after
+        expected_href = task["result_href"].strip()
+        def matches(observation):
+            if not isinstance(observation, dict) or observation.get("success") is not True or observation.get("identity_verified") is not True:
+                return False
+            try:
+                return same_destination(observation.get("url"), expected_href) is True
+            except Exception:
+                return False
+        if matches(after):
+            return after
+        latest = after
+        max_refreshes = 4
+        for attempt in range(1, max_refreshes + 1):
+            print("[GoalExecutionController] Waiting for selected video navigation:", f"refresh={attempt}/{max_refreshes}")
+            time.sleep(0.35)
+            candidate = self._observe()
+            if candidate is None:
+                continue
+            latest = candidate
+            if matches(latest):
+                print(f"[GoalExecutionController] Selected video destination verified after refresh {attempt}.")
+                return latest
+        print(f"[GoalExecutionController] Selected video destination did not appear after {max_refreshes} bounded refreshes.")
+        return latest
 
     def run(self, goal):
 
@@ -314,6 +358,9 @@ class GoalExecutionController:
 
             # 5. Observe the environment after execution.
             after = self._observe()
+            # Wait briefly for the selected video destination if Firefox still
+            # exposes the pre-navigation page. This never repeats the click.
+            after = self._wait_for_numbered_video_navigation(task, after, execution_result)
 
             if after is None:
                 verification = {

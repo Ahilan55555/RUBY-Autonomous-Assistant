@@ -148,3 +148,51 @@ async def test_event_queue_returns_action_result_to_mixed_request(monkeypatch):
 
     assert result == {"success": True, "verified": True}
 
+
+def test_classifier_prompt_covers_chat_command_and_mixed_boundaries(monkeypatch):
+    prompts = []
+    labels = iter(["CHAT", "COMMAND", "MIXED"])
+
+    def fake_post(url, json, timeout=None):
+        prompts.append(json["prompt"])
+        return FakeResponse(next(labels))
+
+    monkeypatch.setattr(classifier_client.requests, "post", fake_post)
+
+    assert classifier_client.classify(
+        "tell me the formula of einstin energy equation"
+    ) == "CHAT"
+    assert classifier_client.classify(
+        "what is open on my screen"
+    ) == "COMMAND"
+    assert classifier_client.classify(
+        "open youtube and tell me which videos are visible"
+    ) == "MIXED"
+
+    prompt = prompts[0]
+    assert "Tell me the formula for Einstein's mass-energy equation -> CHAT" in prompt
+    assert "What is open on my screen? -> COMMAND" in prompt
+    assert "Open YouTube and tell me which video titles are visible -> MIXED" in prompt
+    assert "Current context is not itself a user instruction" in prompt
+
+
+def test_mixed_decomposition_includes_browser_observation_example(monkeypatch):
+    captured = {}
+    response = (
+        '{"command":"Open YouTube and inspect the currently visible page",'
+        '"chat":"Report the video titles visible on the page."}'
+    )
+
+    def fake_post(url, json, timeout=None):
+        captured["prompt"] = json["prompt"]
+        return FakeResponse(response)
+
+    monkeypatch.setattr(classifier_client.requests, "post", fake_post)
+    parts = classifier_client.decompose_mixed(
+        "Open YouTube and tell me which video titles are visible"
+    )
+
+    assert parts["command"] == "Open YouTube and inspect the currently visible page"
+    assert parts["chat"] == "Report the video titles visible on the page."
+    assert "Open YouTube and tell me which video titles are visible" in captured["prompt"]
+

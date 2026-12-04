@@ -117,15 +117,10 @@ class UIAgent:
         )
 
     def click(self, element):
-
         if element is None:
-            return {
-                "success": False,
-                "error": "Element not found",
-            }
+            return {"success": False, "error": "Element not found"}
 
         center = self._get_valid_element_center(element)
-
         if center is None:
             return {
                 "success": False,
@@ -133,16 +128,17 @@ class UIAgent:
             }
 
         x, y = center
-
         move_mouse(x, y)
         left_click()
 
+        # The event was issued, but its resulting UI state has not been verified.
         return {
             "success": True,
             "x": x,
             "y": y,
-            "verified": False,
+            "verified": None,
         }
+
 
     def find(
         self,

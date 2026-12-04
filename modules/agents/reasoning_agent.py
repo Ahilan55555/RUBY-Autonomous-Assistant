@@ -8,6 +8,30 @@ TEXT_INPUT_ROLES = {
     "search box",
 }
 
+
+ACCESSIBLE_INTERACTIVE_ROLES = {
+    "push button",
+    "toggle button",
+    "button",
+    "menu item",
+    "link",
+    "check box",
+    "radio button",
+    "tab",
+    "page tab",
+}
+
+
+def _normalize_accessible_label(label):
+    """Remove only a trailing one-letter keyboard hint, e.g. ``Pause (k)``."""
+    normalized = str(label or "").strip()
+    if normalized.endswith(")") and " (" in normalized:
+        base, suffix = normalized.rsplit(" (", 1)
+        shortcut = suffix[:-1].strip()
+        if len(shortcut) == 1 and shortcut.isalpha():
+            return base.strip().casefold()
+    return normalized.casefold()
+
 SEMANTIC_TARGETS = {
 
     "search_button": {
@@ -261,62 +285,80 @@ class ReasoningAgent:
 
         target = target.lower().strip()
                 # ---------------------------------
-        # Literal visible-text matching
-        # ---------------------------------
+        # Literal visible-text matching.
+        # Prefer exact labels. Some applications append a keyboard shortcut
+        # to an otherwise exact accessible name, e.g. YouTube's "Pause (k)".
+        # Only normalize that narrow suffix form, and only for interactive roles.
+        shortcut_candidates = []
 
         for element in elements:
+            if not isinstance(element, dict):
+                continue
 
-            name = (
-                element.get("name")
-                or ""
-            ).strip()
+            name = str(element.get("name") or "").strip()
+            role = (
+                str(element.get("role") or "")
+                .strip()
+                .casefold()
+                .replace("_", " ")
+            )
+            bounds = element.get("bounds")
+            states = element.get("states")
+
+            if not bounds or not isinstance(states, (list, tuple, set)):
+                continue
+
+            state_text = " ".join(str(state).casefold() for state in states)
+            if not all(
+                required in state_text
+                for required in ("showing", "visible", "enabled")
+            ):
+                continue
+
+            if name.casefold() == target:
+                print("\n========== LITERAL TARGET ==========")
+                print("Target:", target)
+                print("Matched:", name)
+                print("Role:", element.get("role"))
+                print("====================================\n")
+                return {
+                    "success": True,
+                    "element": element,
+                    "semantic": "literal_text",
+                    "score": 200,
+                }
 
             if (
-                name.lower() == target
-                and element.get("bounds")
-                and element.get("states")
+                role in ACCESSIBLE_INTERACTIVE_ROLES
+                and _normalize_accessible_label(name) == target
             ):
+                shortcut_candidates.append(element)
 
-                states = " ".join(
-                    str(state).lower()
-                    for state in element.get("states", [])
-                )
+        if len(shortcut_candidates) == 1:
+            element = shortcut_candidates[0]
+            print("\n========== LITERAL TARGET (SHORTCUT SUFFIX) ==========")
+            print("Target:", target)
+            print("Matched:", element.get("name"))
+            print("Role:", element.get("role"))
+            print("======================================================\n")
+            return {
+                "success": True,
+                "element": element,
+                "semantic": "literal_text_shortcut_suffix",
+                "score": 198,
+            }
 
-                if (
-                    "showing" in states
-                    and "visible" in states
-                    and "enabled" in states
-                ):
+        if len(shortcut_candidates) > 1:
+            return {
+                "success": False,
+                "ambiguous": True,
+                "error": (
+                    f"Multiple visible controls matched '{target}' "
+                    "after keyboard-shortcut normalization."
+                ),
+                "candidates": shortcut_candidates[:5],
+            }
 
-                    print(
-                        "\n========== LITERAL TARGET =========="
-                    )
-
-                    print(
-                        "Target:",
-                        target
-                    )
-
-                    print(
-                        "Matched:",
-                        name
-                    )
-
-                    print(
-                        "Role:",
-                        element.get("role")
-                    )
-
-                    print(
-                        "====================================\n"
-                    )
-
-                    return {
-                        "success": True,
-                        "element": element,
-                        "semantic": "literal_text",
-                        "score": 200
-                    }
         print(
             "\n========== SEMANTIC REASONING INPUT =========="
         )

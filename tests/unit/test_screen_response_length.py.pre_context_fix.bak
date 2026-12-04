@@ -1,0 +1,83 @@
+import unittest
+from unittest.mock import patch
+
+from modules.agents.screen_response_synthesizer import ScreenResponseSynthesizer
+
+
+class FakeResponse:
+    def __init__(self, text, done_reason="stop", eval_count=20):
+        self.payload = {
+            "response": text,
+            "done": True,
+            "done_reason": done_reason,
+            "eval_count": eval_count,
+        }
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.payload
+
+
+class TestScreenResponseLength(unittest.TestCase):
+    def setUp(self):
+        self.synth = ScreenResponseSynthesizer()
+        self.observation = {
+            "success": True,
+            "source": "screen",
+            "active_app": "terminal",
+            "window": {"title": "Terminal - ~/ruby"},
+            "visible_text": ["31 passed", "0.43s"],
+            "elements": [],
+            "evidence_counts": {"accessibility": 0, "ocr": 2, "other": 0},
+            "uncertainties": [],
+        }
+
+    @patch("modules.agents.screen_response_synthesizer.requests.post")
+    def test_normal_response_uses_larger_budget_without_retry(self, post):
+        post.return_value = FakeResponse("The terminal is open in the Ruby project. 31 tests passed.")
+        result = self.synth.summarize(self.observation, "Tell me the screen state")
+        self.assertEqual(result, "The terminal is open in the Ruby project. 31 tests passed.")
+        self.assertEqual(post.call_count, 1)
+        self.assertEqual(post.call_args.kwargs["json"]["options"]["num_predict"], 512)
+
+    @patch("modules.agents.screen_response_synthesizer.requests.post")
+    def test_unfinished_response_is_retried_and_completed(self, post):
+        post.side_effect = [
+            FakeResponse("The terminal is open. I can see that the window"),
+            FakeResponse("The terminal is open in the Ruby project directory. The latest test run passed with 31 tests."),
+        ]
+        result = self.synth.summarize(self.observation, "Explain the screen state")
+        self.assertEqual(
+            result,
+            "The terminal is open in the Ruby project directory. The latest test run passed with 31 tests.",
+        )
+        self.assertEqual(post.call_count, 2)
+        self.assertEqual(post.call_args.kwargs["json"]["options"]["num_predict"], 768)
+
+    @patch("modules.agents.screen_response_synthesizer.requests.post")
+    def test_length_stop_is_retried_even_if_text_has_punctuation(self, post):
+        post.side_effect = [
+            FakeResponse("The page is open.", done_reason="length"),
+            FakeResponse("The page is open and its title is YouTube.", done_reason="stop"),
+        ]
+        result = self.synth.summarize(self.observation, "Describe the page")
+        self.assertEqual(result, "The page is open and its title is YouTube.")
+        self.assertEqual(post.call_count, 2)
+
+    def test_clean_response_does_not_clip_at_old_900_character_limit(self):
+        long_text = ("A detailed but complete explanation. " * 35).strip()
+        self.assertGreater(len(long_text), 900)
+        self.assertEqual(self.synth._clean_response(long_text), long_text)
+
+    def test_incomplete_text_keeps_only_complete_sentences(self):
+        text = "The terminal is open. The command is still"
+        self.assertEqual(
+            self.synth._complete_sentences(text),
+            "The terminal is open.",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
