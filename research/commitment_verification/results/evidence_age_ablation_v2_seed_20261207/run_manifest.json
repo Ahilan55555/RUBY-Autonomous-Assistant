@@ -1,5 +1,5 @@
 {
-  "experiment": "evidence_age_ablation_v1",
+  "experiment": "evidence_age_ablation_v2",
   "seed": 20261207,
   "trees": 400,
   "ece_bins": 10,

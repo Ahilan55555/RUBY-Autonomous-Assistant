@@ -1,5 +1,5 @@
 {
-  "experiment": "evidence_age_ablation_v1",
+  "experiment": "evidence_age_ablation_v2",
   "role": "exploratory development analysis; v1 test split is not an untouched confirmatory test set",
   "seed": 20261207,
   "trees": 400,
