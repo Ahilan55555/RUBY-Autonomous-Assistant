@@ -1,0 +1,492 @@
+{
+  "experiment": "evidence_age_ablation_v1",
+  "role": "exploratory development analysis; v1 test split is not an untouched confirmatory test set",
+  "seed": 20261207,
+  "trees": 400,
+  "ece_bins": 10,
+  "model_inputs": [
+    "execution_status",
+    "confirmation_status",
+    "postcondition_state",
+    "evidence_source",
+    "observation_age_ms",
+    "time_since_action_ms"
+  ],
+  "excluded_evaluator_metadata": [
+    "channel_regime",
+    "commit_prior_setting",
+    "simulation_seed"
+  ],
+  "models": {
+    "global_lr_all": {
+      "overall": {
+        "samples": 6000,
+        "commit_prevalence": 0.49866666666666665,
+        "roc_auc": 0.9427213704630788,
+        "pr_auc_average_precision": 0.9388453818095477,
+        "brier_score": 0.09539163260026862,
+        "log_loss": 0.29828208405183704,
+        "ece": 0.015423252359676074,
+        "accuracy_at_0_5": 0.855,
+        "balanced_accuracy_at_0_5": 0.8550789694504495
+      },
+      "channel_regime": {
+        "degraded": {
+          "samples": 1477,
+          "commit_prevalence": 0.4915368991198375,
+          "roc_auc": 0.8819150223943832,
+          "pr_auc_average_precision": 0.8551813971504085,
+          "brier_score": 0.13533656281955228,
+          "log_loss": 0.4251901822975352,
+          "ece": 0.03336013004272284,
+          "accuracy_at_0_5": 0.8131347325660122,
+          "balanced_accuracy_at_0_5": 0.8142962734719181
+        },
+        "healthy": {
+          "samples": 3345,
+          "commit_prevalence": 0.5037369207772795,
+          "roc_auc": 0.997856708734046,
+          "pr_auc_average_precision": 0.9970963832574897,
+          "brier_score": 0.0143167689330798,
+          "log_loss": 0.07059627616968803,
+          "ece": 0.03460591461400645,
+          "accuracy_at_0_5": 0.9835575485799701,
+          "balanced_accuracy_at_0_5": 0.9835946158521326
+        },
+        "outage": {
+          "samples": 896,
+          "commit_prevalence": 0.4888392857142857,
+          "roc_auc": 0.506949013977787,
+          "pr_auc_average_precision": 0.4876056443732309,
+          "brier_score": 0.2836420728232922,
+          "log_loss": 0.7973005484264427,
+          "ece": 0.10047767716369722,
+          "accuracy_at_0_5": 0.5122767857142857,
+          "balanced_accuracy_at_0_5": 0.513653765627804
+        },
+        "stale": {
+          "samples": 282,
+          "commit_prevalence": 0.5070921985815603,
+          "roc_auc": 0.6845600442722746,
+          "pr_auc_average_precision": 0.6808342037155419,
+          "brier_score": 0.24973334392308963,
+          "log_loss": 0.7487970563115735,
+          "ece": 0.1408885571409897,
+          "accuracy_at_0_5": 0.6382978723404256,
+          "balanced_accuracy_at_0_5": 0.6369170397947377
+        }
+      },
+      "commit_prior_setting": {
+        "0.3": {
+          "samples": 2000,
+          "commit_prevalence": 0.2965,
+          "roc_auc": 0.9411470711966547,
+          "pr_auc_average_precision": 0.8806586003175957,
+          "brier_score": 0.09991803837901511,
+          "log_loss": 0.3071257820589235,
+          "ece": 0.07710084897084868,
+          "accuracy_at_0_5": 0.841,
+          "balanced_accuracy_at_0_5": 0.8489448685265554
+        },
+        "0.5": {
+          "samples": 2000,
+          "commit_prevalence": 0.518,
+          "roc_auc": 0.9449937118505582,
+          "pr_auc_average_precision": 0.9455561675038411,
+          "brier_score": 0.0927763723679626,
+          "log_loss": 0.29058100637635936,
+          "ece": 0.016354117407103456,
+          "accuracy_at_0_5": 0.8575,
+          "balanced_accuracy_at_0_5": 0.8560354219067912
+        },
+        "0.7": {
+          "samples": 2000,
+          "commit_prevalence": 0.6815,
+          "roc_auc": 0.9398708408246192,
+          "pr_auc_average_precision": 0.9652943487593051,
+          "brier_score": 0.09348048705382818,
+          "log_loss": 0.29713946372022815,
+          "ece": 0.06806043755310746,
+          "accuracy_at_0_5": 0.8665,
+          "balanced_accuracy_at_0_5": 0.857318501642996
+        }
+      }
+    },
+    "global_lr_no_age": {
+      "overall": {
+        "samples": 6000,
+        "commit_prevalence": 0.49866666666666665,
+        "roc_auc": 0.9425503692470703,
+        "pr_auc_average_precision": 0.9380689519055674,
+        "brier_score": 0.09541591045202845,
+        "log_loss": 0.29827750920646473,
+        "ece": 0.016947965326329632,
+        "accuracy_at_0_5": 0.853,
+        "balanced_accuracy_at_0_5": 0.8530958442371146
+      },
+      "channel_regime": {
+        "degraded": {
+          "samples": 1477,
+          "commit_prevalence": 0.4915368991198375,
+          "roc_auc": 0.8806907594282005,
+          "pr_auc_average_precision": 0.8519158256268993,
+          "brier_score": 0.1355177717594137,
+          "log_loss": 0.4254622357631074,
+          "ece": 0.03383945724618895,
+          "accuracy_at_0_5": 0.8083953960731212,
+          "balanced_accuracy_at_0_5": 0.8095670419238994
+        },
+        "healthy": {
+          "samples": 3345,
+          "commit_prevalence": 0.5037369207772795,
+          "roc_auc": 0.9979232061778269,
+          "pr_auc_average_precision": 0.9973935615932965,
+          "brier_score": 0.014329835056701733,
+          "log_loss": 0.07062987494187008,
+          "ece": 0.03625827184384871,
+          "accuracy_at_0_5": 0.9838565022421525,
+          "balanced_accuracy_at_0_5": 0.983891351757177
+        },
+        "outage": {
+          "samples": 896,
+          "commit_prevalence": 0.4888392857142857,
+          "roc_auc": 0.5146881418117286,
+          "pr_auc_average_precision": 0.4942004763879896,
+          "brier_score": 0.2833954237137141,
+          "log_loss": 0.7967063577990781,
+          "ece": 0.10427696678262006,
+          "accuracy_at_0_5": 0.5089285714285714,
+          "balanced_accuracy_at_0_5": 0.5112260971864968
+        },
+        "stale": {
+          "samples": 282,
+          "commit_prevalence": 0.5070921985815603,
+          "roc_auc": 0.685993862252855,
+          "pr_auc_average_precision": 0.6872985925959636,
+          "brier_score": 0.24992948904738113,
+          "log_loss": 0.7487642012345733,
+          "ece": 0.16162680019429546,
+          "accuracy_at_0_5": 0.6276595744680851,
+          "balanced_accuracy_at_0_5": 0.6263269104995723
+        }
+      },
+      "commit_prior_setting": {
+        "0.3": {
+          "samples": 2000,
+          "commit_prevalence": 0.2965,
+          "roc_auc": 0.9419554839629843,
+          "pr_auc_average_precision": 0.8821204185231212,
+          "brier_score": 0.09978423567863601,
+          "log_loss": 0.3067090578088059,
+          "ece": 0.07719674614193497,
+          "accuracy_at_0_5": 0.8425,
+          "balanced_accuracy_at_0_5": 0.8548890095415479
+        },
+        "0.5": {
+          "samples": 2000,
+          "commit_prevalence": 0.518,
+          "roc_auc": 0.9445941940755219,
+          "pr_auc_average_precision": 0.9434220550959257,
+          "brier_score": 0.09277754355058601,
+          "log_loss": 0.29061308955915954,
+          "ece": 0.02170839570756019,
+          "accuracy_at_0_5": 0.8535,
+          "balanced_accuracy_at_0_5": 0.8518860443134302
+        },
+        "0.7": {
+          "samples": 2000,
+          "commit_prevalence": 0.6815,
+          "roc_auc": 0.9387766619712956,
+          "pr_auc_average_precision": 0.9646219925277318,
+          "brier_score": 0.09368595212686333,
+          "log_loss": 0.29751038025142873,
+          "ece": 0.06799923886574784,
+          "accuracy_at_0_5": 0.863,
+          "balanced_accuracy_at_0_5": 0.8505697216524174
+        }
+      }
+    },
+    "global_lr_age_interactions": {
+      "overall": {
+        "samples": 6000,
+        "commit_prevalence": 0.49866666666666665,
+        "roc_auc": 0.9431122621316419,
+        "pr_auc_average_precision": 0.9404322182438649,
+        "brier_score": 0.09517446083597653,
+        "log_loss": 0.29763759536990797,
+        "ece": 0.012567921597972107,
+        "accuracy_at_0_5": 0.8556666666666667,
+        "balanced_accuracy_at_0_5": 0.8556807515075663
+      },
+      "channel_regime": {
+        "degraded": {
+          "samples": 1477,
+          "commit_prevalence": 0.4915368991198375,
+          "roc_auc": 0.8857189495732044,
+          "pr_auc_average_precision": 0.8607493336019474,
+          "brier_score": 0.13407317146701264,
+          "log_loss": 0.42238362101427007,
+          "ece": 0.03335062685446655,
+          "accuracy_at_0_5": 0.8131347325660122,
+          "balanced_accuracy_at_0_5": 0.8138148217436438
+        },
+        "healthy": {
+          "samples": 3345,
+          "commit_prevalence": 0.5037369207772795,
+          "roc_auc": 0.9981920560580602,
+          "pr_auc_average_precision": 0.9980169133138795,
+          "brier_score": 0.014339718954027365,
+          "log_loss": 0.07021448977450297,
+          "ece": 0.03570332082031523,
+          "accuracy_at_0_5": 0.9823617339312407,
+          "balanced_accuracy_at_0_5": 0.9824166100604197
+        },
+        "outage": {
+          "samples": 896,
+          "commit_prevalence": 0.4888392857142857,
+          "roc_auc": 0.5000199397818588,
+          "pr_auc_average_precision": 0.48234499706426814,
+          "brier_score": 0.2842189800194216,
+          "log_loss": 0.7986595785374033,
+          "ece": 0.0916000871637504,
+          "accuracy_at_0_5": 0.5234375,
+          "balanced_accuracy_at_0_5": 0.5226765169189049
+        },
+        "stale": {
+          "samples": 282,
+          "commit_prevalence": 0.5070921985815603,
+          "roc_auc": 0.6858680887457865,
+          "pr_auc_average_precision": 0.6684435738892506,
+          "brier_score": 0.24962455588814964,
+          "log_loss": 0.7499947280714367,
+          "ece": 0.1439039155064759,
+          "accuracy_at_0_5": 0.6312056737588653,
+          "balanced_accuracy_at_0_5": 0.6303265080243498
+        }
+      },
+      "commit_prior_setting": {
+        "0.3": {
+          "samples": 2000,
+          "commit_prevalence": 0.2965,
+          "roc_auc": 0.9404782879147985,
+          "pr_auc_average_precision": 0.8809871530355045,
+          "brier_score": 0.09945908785159682,
+          "log_loss": 0.30605838351515563,
+          "ece": 0.07590531267075735,
+          "accuracy_at_0_5": 0.8505,
+          "balanced_accuracy_at_0_5": 0.8483797586387504
+        },
+        "0.5": {
+          "samples": 2000,
+          "commit_prevalence": 0.518,
+          "roc_auc": 0.9459329290760826,
+          "pr_auc_average_precision": 0.9483942258670655,
+          "brier_score": 0.09244071379226657,
+          "log_loss": 0.28943142810552996,
+          "ece": 0.013986309855548582,
+          "accuracy_at_0_5": 0.86,
+          "balanced_accuracy_at_0_5": 0.8594218106666239
+        },
+        "0.7": {
+          "samples": 2000,
+          "commit_prevalence": 0.6815,
+          "roc_auc": 0.9400608824149334,
+          "pr_auc_average_precision": 0.9656721420598171,
+          "brier_score": 0.09362358086406616,
+          "log_loss": 0.2974229744890383,
+          "ece": 0.06784516428421618,
+          "accuracy_at_0_5": 0.8565,
+          "balanced_accuracy_at_0_5": 0.855835025471332
+        }
+      }
+    },
+    "global_lr_age_interactions_shuffled_age": {
+      "overall": {
+        "samples": 6000,
+        "commit_prevalence": 0.49866666666666665,
+        "roc_auc": 0.9422869229292297,
+        "pr_auc_average_precision": 0.9383050304995324,
+        "brier_score": 0.0954902204164907,
+        "log_loss": 0.29817961789681624,
+        "ece": 0.016574756103545342,
+        "accuracy_at_0_5": 0.8528333333333333,
+        "balanced_accuracy_at_0_5": 0.8529020650813517
+      },
+      "channel_regime": {
+        "degraded": {
+          "samples": 1477,
+          "commit_prevalence": 0.4915368991198375,
+          "roc_auc": 0.8826101469849201,
+          "pr_auc_average_precision": 0.8547938731271629,
+          "brier_score": 0.1354212554789727,
+          "log_loss": 0.42406480670956426,
+          "ece": 0.032955788194056396,
+          "accuracy_at_0_5": 0.8090724441435342,
+          "balanced_accuracy_at_0_5": 0.8100952632486345
+        },
+        "healthy": {
+          "samples": 3345,
+          "commit_prevalence": 0.5037369207772795,
+          "roc_auc": 0.9977791283829681,
+          "pr_auc_average_precision": 0.996534224977964,
+          "brier_score": 0.014418811122043962,
+          "log_loss": 0.07077501069561114,
+          "ece": 0.03606147901907863,
+          "accuracy_at_0_5": 0.9838565022421525,
+          "balanced_accuracy_at_0_5": 0.983891351757177
+        },
+        "outage": {
+          "samples": 896,
+          "commit_prevalence": 0.4888392857142857,
+          "roc_auc": 0.5068044505593109,
+          "pr_auc_average_precision": 0.4839835472457276,
+          "brier_score": 0.28363570367066127,
+          "log_loss": 0.7971600577647932,
+          "ece": 0.10367123663554763,
+          "accuracy_at_0_5": 0.5078125,
+          "balanced_accuracy_at_0_5": 0.508938007218201
+        },
+        "stale": {
+          "samples": 282,
+          "commit_prevalence": 0.5070921985815603,
+          "roc_auc": 0.68657242038537,
+          "pr_auc_average_precision": 0.6819763952689246,
+          "brier_score": 0.25019721441259607,
+          "log_loss": 0.7508374657333234,
+          "ece": 0.1728234451154025,
+          "accuracy_at_0_5": 0.624113475177305,
+          "balanced_accuracy_at_0_5": 0.6228304070030689
+        }
+      },
+      "commit_prior_setting": {
+        "0.3": {
+          "samples": 2000,
+          "commit_prevalence": 0.2965,
+          "roc_auc": 0.9414526979652449,
+          "pr_auc_average_precision": 0.8830170007420158,
+          "brier_score": 0.10020293510011982,
+          "log_loss": 0.30736967661145753,
+          "ece": 0.07739500606543254,
+          "accuracy_at_0_5": 0.844,
+          "balanced_accuracy_at_0_5": 0.8520526732753961
+        },
+        "0.5": {
+          "samples": 2000,
+          "commit_prevalence": 0.518,
+          "roc_auc": 0.9442777840080745,
+          "pr_auc_average_precision": 0.9433008047911281,
+          "brier_score": 0.0926387638139716,
+          "log_loss": 0.2900722507828916,
+          "ece": 0.02333408826052706,
+          "accuracy_at_0_5": 0.8525,
+          "balanced_accuracy_at_0_5": 0.8512091670805364
+        },
+        "0.7": {
+          "samples": 2000,
+          "commit_prevalence": 0.6815,
+          "roc_auc": 0.939164807522422,
+          "pr_auc_average_precision": 0.9650439976156528,
+          "brier_score": 0.09362896233538075,
+          "log_loss": 0.2970969262960996,
+          "ece": 0.06781360235586141,
+          "accuracy_at_0_5": 0.862,
+          "balanced_accuracy_at_0_5": 0.8544350524226847
+        }
+      }
+    },
+    "global_random_forest": {
+      "overall": {
+        "samples": 6000,
+        "commit_prevalence": 0.49866666666666665,
+        "roc_auc": 0.9350232046094551,
+        "pr_auc_average_precision": 0.9320892135997181,
+        "brier_score": 0.10504668868744928,
+        "log_loss": 0.33738918418334,
+        "ece": 0.035928376398365366,
+        "accuracy_at_0_5": 0.847,
+        "balanced_accuracy_at_0_5": 0.8470371344862897
+      },
+      "channel_regime": {
+        "degraded": {
+          "samples": 1477,
+          "commit_prevalence": 0.4915368991198375,
+          "roc_auc": 0.8639344051824381,
+          "pr_auc_average_precision": 0.8386737003881317,
+          "brier_score": 0.15324372217849652,
+          "log_loss": 0.5078922852041335,
+          "ece": 0.060394655797430044,
+          "accuracy_at_0_5": 0.7799593771157752,
+          "balanced_accuracy_at_0_5": 0.7800911915425897
+        },
+        "healthy": {
+          "samples": 3345,
+          "commit_prevalence": 0.5037369207772795,
+          "roc_auc": 0.9969146616138143,
+          "pr_auc_average_precision": 0.9967687989105058,
+          "brier_score": 0.02050376796381525,
+          "log_loss": 0.0753584536136407,
+          "ece": 0.019613975254461593,
+          "accuracy_at_0_5": 0.9754857997010463,
+          "balanced_accuracy_at_0_5": 0.9755067748739766
+        },
+        "outage": {
+          "samples": 896,
+          "commit_prevalence": 0.4888392857142857,
+          "roc_auc": 0.5315497198460648,
+          "pr_auc_average_precision": 0.5006490958281321,
+          "brier_score": 0.29793491718263837,
+          "log_loss": 0.8818543870154107,
+          "ece": 0.1758182782918991,
+          "accuracy_at_0_5": 0.5301339285714286,
+          "balanced_accuracy_at_0_5": 0.5316195090825706
+        },
+        "stale": {
+          "samples": 282,
+          "commit_prevalence": 0.5070921985815603,
+          "roc_auc": 0.701464003622277,
+          "pr_auc_average_precision": 0.665222710903918,
+          "brier_score": 0.2425686696186181,
+          "log_loss": 0.8225625593975128,
+          "ece": 0.15986987601886649,
+          "accuracy_at_0_5": 0.6808510638297872,
+          "balanced_accuracy_at_0_5": 0.6802837450319466
+        }
+      },
+      "commit_prior_setting": {
+        "0.3": {
+          "samples": 2000,
+          "commit_prevalence": 0.2965,
+          "roc_auc": 0.9291832813767827,
+          "pr_auc_average_precision": 0.8554553116835726,
+          "brier_score": 0.11135883165202555,
+          "log_loss": 0.3672085443243734,
+          "ece": 0.08220572383817226,
+          "accuracy_at_0_5": 0.835,
+          "balanced_accuracy_at_0_5": 0.8368756075081111
+        },
+        "0.5": {
+          "samples": 2000,
+          "commit_prevalence": 0.518,
+          "roc_auc": 0.9387846649257436,
+          "pr_auc_average_precision": 0.9413011331595632,
+          "brier_score": 0.10146899840794518,
+          "log_loss": 0.3209906107756674,
+          "ece": 0.03858734094372624,
+          "accuracy_at_0_5": 0.8535,
+          "balanced_accuracy_at_0_5": 0.852606978644323
+        },
+        "0.7": {
+          "samples": 2000,
+          "commit_prevalence": 0.6815,
+          "roc_auc": 0.9377803833311642,
+          "pr_auc_average_precision": 0.9671159191484108,
+          "brier_score": 0.1023122360023771,
+          "log_loss": 0.3239683974499792,
+          "ece": 0.07757122901627389,
+          "accuracy_at_0_5": 0.8525,
+          "balanced_accuracy_at_0_5": 0.8499736821191595
+        }
+      }
+    }
+  }
+}

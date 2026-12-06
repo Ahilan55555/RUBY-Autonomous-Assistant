@@ -1,0 +1,54 @@
+{
+  "experiment": "age_channel_leakage_audit_v1",
+  "scope": "evaluator-only diagnostic; hidden channel is the target and is never a commitment-model feature",
+  "samples": 6000,
+  "age_only_random_forest_5fold": {
+    "accuracy_mean": 0.5246666666666667,
+    "accuracy_std": 0.007666666666666672,
+    "balanced_accuracy_mean": 0.2482849338622743,
+    "balanced_accuracy_std": 0.004080065033081169
+  },
+  "majority_class_baseline_5fold": {
+    "accuracy_mean": 0.5575,
+    "balanced_accuracy_mean": 0.25
+  },
+  "age_distribution_by_channel": [
+    {
+      "channel_regime": "degraded",
+      "count": 1477,
+      "mean": 14905.528774542992,
+      "std": 8748.493828557632,
+      "min": 106,
+      "median": 14599.0,
+      "max": 29999
+    },
+    {
+      "channel_regime": "healthy",
+      "count": 3345,
+      "mean": 14869.218834080717,
+      "std": 8552.500471297675,
+      "min": 104,
+      "median": 14853.0,
+      "max": 29983
+    },
+    {
+      "channel_regime": "outage",
+      "count": 896,
+      "mean": 14970.95200892857,
+      "std": 8434.63453053042,
+      "min": 133,
+      "median": 14820.0,
+      "max": 29977
+    },
+    {
+      "channel_regime": "stale",
+      "count": 282,
+      "mean": 15088.18439716312,
+      "std": 8278.03159687746,
+      "min": 346,
+      "median": 14901.0,
+      "max": 29950
+    }
+  ],
+  "warning": "This evaluates only whether age reveals the simulated channel. It does not establish real-world freshness validity."
+}

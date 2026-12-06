@@ -1,0 +1,29 @@
+{
+  "experiment": "soft_regime_mixture_of_experts_v1",
+  "seed": 20261207,
+  "trees": 400,
+  "bins": 10,
+  "python": "3.12.3",
+  "numpy": "1.26.4",
+  "pandas": "2.3.3",
+  "scikit_learn": "1.9.1",
+  "joblib": "1.6.0",
+  "dataset_directory_argument": "research/commitment_verification/outputs/evidence_dataset_v2_age_overlap_seed_20261207",
+  "dataset_sha256": {
+    "dataset_manifest.json": "b1e70181ec8a1cf3afd402f7597d7aa23ec49690d97365826bc36811265b5a28",
+    "train_features.csv": "8c8ee05a30f458a79ac4575b1a7bc348d5136b0d5ca4a149afe91db73f3a07cc",
+    "train_labels.csv": "cfc4c3f5ac47ff7092ab5c2f5da4824cba16753078a43deea2252d1c0fdd1fea",
+    "train_metadata.csv": "d292e002e45d76bb0c25e09a77001e99d263e1fd120045e0180059aa3d695d10",
+    "calibration_features.csv": "2dcfbc7059e0a39aaf25c9de566d3bd445709eba9b0a5d213854b8b3e68aa24b",
+    "calibration_labels.csv": "82218f9a8eba6d59b8587672a3e4c42be492417a831815bd1af7792b5b001d8c",
+    "calibration_metadata.csv": "62e6221bff7f9bb38d7cac1465fce585e7e27748fe43024d67c8c1f08cff7bd5",
+    "test_features.csv": "a7789bcb9a57f51aff6560e056986e357e581135653b6af1d97cd3d0b8ace765",
+    "test_labels.csv": "4766576b2bebabc24fe6e0c22b57dcf9af4301092e8984d1a8830bf0a51f522b",
+    "test_metadata.csv": "f8eab6ed106fdc9147b22f87a3f2c980012c8f36173cf52a2fbd92118028972f"
+  },
+  "outputs": [
+    "mixture_report.json",
+    "metrics.csv",
+    "test_predictions_evaluator_only.csv"
+  ]
+}

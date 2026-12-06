@@ -1,0 +1,83 @@
+{
+  "dataset": "synthetic_post_action_commitment_evidence_v2_age_overlap",
+  "generator_version": "evidence_dataset_v2_age_overlap",
+  "base_seed": 20261207,
+  "split_strategy": "independent RNG seeds for train, calibration, and test; each split balances three hidden prior strata",
+  "samples_per_split": 6000,
+  "total_samples": 18000,
+  "action_type": "non_idempotent_create_record",
+  "feature_columns": [
+    "execution_status",
+    "confirmation_status",
+    "postcondition_state",
+    "observation_age_ms",
+    "time_since_action_ms",
+    "evidence_source"
+  ],
+  "label_columns": [
+    "committed"
+  ],
+  "evaluation_only_metadata_columns": [
+    "split",
+    "simulation_seed",
+    "channel_regime",
+    "commit_prior_setting",
+    "action_type"
+  ],
+  "hidden_commit_prior_settings": [
+    0.3,
+    0.5,
+    0.7
+  ],
+  "age_design": {
+    "distribution": "uniform integer distribution shared by every hidden channel regime",
+    "common_range_ms": [
+      100,
+      30000
+    ],
+    "channel_independent": true,
+    "time_since_action_design": "observation_age_ms plus an independent uniform 100-1500 ms delay",
+    "freshness_multiplier": "linear from 1.0 at 100 ms to 0.65 at 30000 ms"
+  },
+  "postcondition_design": {
+    "effective_accuracy": "channel_accuracy * source_accuracy * freshness_multiplier(age)",
+    "hidden_channel_still_affects_baseline_reliability": true,
+    "missingness_still_depends_on_hidden_channel": true
+  },
+  "separation_rule": "Features, labels, and evaluation metadata are separate. sample_id is a join key, not a model feature. Hidden channel, prior, and commitment labels must never be estimator inputs.",
+  "limitations": [
+    "Synthetic controlled data, not measured observations from real GUI agents.",
+    "The shared uniform age distribution and linear freshness multiplier are explicit design assumptions.",
+    "The hidden channel still affects execution, confirmation, postcondition baseline accuracy, and missingness.",
+    "Only one non-idempotent create-record action type is represented."
+  ],
+  "splits": {
+    "train": {
+      "samples": 6000,
+      "committed": 2997,
+      "not_committed": 3003,
+      "simulation_seed": 20261308,
+      "features_file": "train_features.csv",
+      "labels_file": "train_labels.csv",
+      "metadata_file": "train_metadata.csv"
+    },
+    "calibration": {
+      "samples": 6000,
+      "committed": 3054,
+      "not_committed": 2946,
+      "simulation_seed": 20261409,
+      "features_file": "calibration_features.csv",
+      "labels_file": "calibration_labels.csv",
+      "metadata_file": "calibration_metadata.csv"
+    },
+    "test": {
+      "samples": 6000,
+      "committed": 2992,
+      "not_committed": 3008,
+      "simulation_seed": 20261510,
+      "features_file": "test_features.csv",
+      "labels_file": "test_labels.csv",
+      "metadata_file": "test_metadata.csv"
+    }
+  }
+}
