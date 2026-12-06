@@ -1,0 +1,16 @@
+{
+  "experiment": "evidence_age_ablation_v1",
+  "seed": 20261206,
+  "trees": 400,
+  "ece_bins": 10,
+  "dataset_directory": "research/commitment_verification/outputs/evidence_dataset_v1_seed_20261206",
+  "dataset_file_sha256": {
+    "train_features.csv": "a9dfb4ba2fb20174b9555edbeb0b1ad0cd0b75e7ddae938f2913392548fdd21f",
+    "train_labels.csv": "cd5c4029b67ad029ef642544a709307e888df6339d49bbccd256eeab02aaa0b3",
+    "train_metadata.csv": "e3f93cb8b1b1140a195def785a17b48d87e7116481ed3b50750165f474186a1b",
+    "test_features.csv": "c52146833b07f1781fc45a21a7390e212fa6c643bc3b5161cea18a52d49da449",
+    "test_labels.csv": "b397aa08069942f4743b36ab50c24d143f3c2806fa01c0f1ce3059adc24f8267",
+    "test_metadata.csv": "eef9694c5ec7cf6529686a84543c74cec5723bacfd85e52bb3fcc5e808d75007"
+  },
+  "note": "Predictions file is evaluator-only because it includes ground-truth labels and hidden subgroup metadata. Do not feed it to any estimator."
+}
