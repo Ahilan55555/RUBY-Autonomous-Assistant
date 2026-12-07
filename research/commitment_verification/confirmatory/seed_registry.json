@@ -1,0 +1,91 @@
+{
+  "protocol_id": "calibrated_post_action_verification_confirmatory_v1",
+  "registry_version": 1,
+  "created_for": "pre-registered confirmatory synthetic evaluation",
+  "dataset_generator": "evidence_dataset_v2_age_overlap",
+  "samples_per_split": 6000,
+  "splits": [
+    "train",
+    "calibration",
+    "test"
+  ],
+  "split_seed_offsets": {
+    "train": 101,
+    "calibration": 202,
+    "test": 303
+  },
+  "development_seeds_excluded": [
+    20261206,
+    20261207,
+    20261208,
+    20261209,
+    20261210
+  ],
+  "base_seeds": [
+    20261220,
+    20261221,
+    20261222,
+    20261223,
+    20261224,
+    20261225,
+    20261226,
+    20261227,
+    20261228,
+    20261229
+  ],
+  "confirmatory_parameters": {
+    "recovery_success_probabilities": [
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "actual_false_not_found_rates": [
+      0.0,
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1
+    ],
+    "assumed_false_not_found_rates": [
+      0.0,
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1
+    ],
+    "primary_fixed_assumed_false_not_found_rate": 0.05,
+    "query_availability": 0.98,
+    "false_positive_rate": 0.0,
+    "random_forest_trees": 400,
+    "calibration_bins": 10,
+    "cost_profile": {
+      "false_success": 10.0,
+      "duplicate_side_effect": 20.0,
+      "recovery_attempt": 1.0,
+      "failed_recovery": 8.0,
+      "abstention": 6.0
+    }
+  },
+  "primary_estimators": [
+    "soft_mixture_raw",
+    "global_lr_raw"
+  ],
+  "secondary_estimators": [
+    "soft_mixture_platt",
+    "global_lr_platt"
+  ],
+  "primary_claim_a_metric": "brier_score",
+  "primary_claim_b_metrics": [
+    "realized_cost_per_action",
+    "duplicate_action_rate",
+    "task_completion_rate"
+  ],
+  "primary_operational_assumption": "Use the fixed 5% assumed false-NOT_FOUND rate for primary operational comparisons across all actual error-rate conditions. The matched/oracle diagonal is secondary and not presented as deployable knowledge.",
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 20269999,
+  "runner_seed_offset": 20000,
+  "runner_seed_rule": "base_seed + 20000; the miscalibration runner uses this root seed for model fitting and derives separate deterministic simulation RNG streams internally"
+}
