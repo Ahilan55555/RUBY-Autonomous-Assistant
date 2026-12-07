@@ -9,6 +9,7 @@ from research.commitment_verification.confirmatory.run_confirmatory_evaluation i
     _calc_policy_tables,
     _calc_prediction_tables,
     _holm_adjust,
+    expected_bootstrap_parameters,
     _normalise_subrun_metadata,
     _paired_inference,
     prediction_metrics,
@@ -177,3 +178,22 @@ def test_predictive_tables_create_paired_seed_inference(tmp_path):
     assert set(inference["n_seed_replicates"]) == {10}
     brier = inference[(inference["metric"] == "brier_score") & (inference["probability_variant"] == "raw")].iloc[0]
     assert brier["mean_paired_difference"] < 0
+
+
+def test_bootstrap_settings_are_read_from_top_level_registry_fields():
+    registry = {
+        "confirmatory_parameters": {"calibration_bins": 10},
+        "bootstrap_replicates": 10000,
+        "bootstrap_seed": 20269999,
+    }
+    assert expected_bootstrap_parameters(registry) == {
+        "bootstrap_replicates": 10000,
+        "bootstrap_seed": 20269999,
+    }
+
+
+def test_bootstrap_settings_reject_missing_or_invalid_registry_values():
+    with pytest.raises(ValueError, match="top-level"):
+        expected_bootstrap_parameters({"confirmatory_parameters": {}})
+    with pytest.raises(ValueError, match="positive"):
+        expected_bootstrap_parameters({"bootstrap_replicates": 0, "bootstrap_seed": 1})

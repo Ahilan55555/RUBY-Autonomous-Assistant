@@ -89,6 +89,8 @@ Primary outcomes are realized cost, duplicate-action rate, and task-completion r
 
 The inference unit is the dataset seed, not each of the 60,000 test rows treated as an independent replicate. Condition-specific intervals are reported; do not pool all actions and claim `n=60000` independent replications.
 
+The bootstrap settings (`bootstrap_replicates` and `bootstrap_seed`) are top-level registry fields; the runner reads them from those exact locations. The per-experiment parameters such as `calibration_bins` remain under `confirmatory_parameters`.
+
 ## Resuming after an interruption
 
 If the process is interrupted after one or more complete seeds, preserve the output directory and logs. Re-run the same command with `--resume` only if completed seed markers and hashes validate:

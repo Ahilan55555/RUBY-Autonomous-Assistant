@@ -94,6 +94,21 @@ def expected_cost_parameters(registry: dict[str, Any]) -> dict[str, Any]:
     return registry["confirmatory_parameters"]
 
 
+def expected_bootstrap_parameters(registry: dict[str, Any]) -> dict[str, int]:
+    """Read bootstrap settings from their registered top-level locations."""
+    try:
+        replicates = int(registry["bootstrap_replicates"])
+        seed = int(registry["bootstrap_seed"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(
+            "Confirmatory registry must define top-level bootstrap_replicates "
+            "and bootstrap_seed values"
+        ) from exc
+    if replicates <= 0 or seed < 0:
+        raise ValueError("Bootstrap replicates must be positive and bootstrap seed non-negative")
+    return {"bootstrap_replicates": replicates, "bootstrap_seed": seed}
+
+
 def _ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
     edges = np.linspace(0.0, 1.0, bins + 1)
     # Include p=1 in the final bin.
@@ -456,6 +471,7 @@ def run_confirmatory_evaluation(
     output_root = output_root.resolve()
     registry = load_registry(repo_root / REGISTRY_PATH)
     params = expected_cost_parameters(registry)
+    bootstrap_params = expected_bootstrap_parameters(registry)
     registered_costs = {key: float(value) for key, value in params["cost_profile"].items()}
     implementation_costs = {key: float(value) for key, value in asdict(DEFAULT_COST_PROFILE).items()}
     if implementation_costs != registered_costs:
@@ -542,8 +558,8 @@ def run_confirmatory_evaluation(
         "primary_fixed_assumed_false_not_found_rate": fixed_assumed_rate,
         "query_availability": query_availability,
         "false_positive_rate": false_positive_rate,
-        "bootstrap_replicates": int(params["bootstrap_replicates"]),
-        "bootstrap_seed": int(params["bootstrap_seed"]),
+        "bootstrap_replicates": bootstrap_params["bootstrap_replicates"],
+        "bootstrap_seed": bootstrap_params["bootstrap_seed"],
         "working_tree_clean_at_evaluation": True,
         "dataset_audit": audit,
         "source_sha256": current_source_hashes,
@@ -644,8 +660,8 @@ def run_confirmatory_evaluation(
     if len(seed_outputs) != 10:
         raise RuntimeError(f"Expected ten completed seed runs, found {len(seed_outputs)}")
 
-    bootstrap_replicates = int(params["bootstrap_replicates"])
-    bootstrap_seed = int(params["bootstrap_seed"])
+    bootstrap_replicates = bootstrap_params["bootstrap_replicates"]
+    bootstrap_seed = bootstrap_params["bootstrap_seed"]
     per_seed_prediction, prediction_inference = _calc_prediction_tables(
         seed_outputs, bins=int(params["calibration_bins"]),
         bootstrap_replicates=bootstrap_replicates, bootstrap_seed=bootstrap_seed,
